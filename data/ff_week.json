@@ -1,7 +1,7 @@
 {
  "source": "forexfactory",
  "feed": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
- "fetchedAt": "2026-12-02T05:48:41.672Z",
+ "fetchedAt": "2026-12-03T10:16:45.255Z",
  "events": [
   {
    "title": "Spanish Parliamentary Election",
@@ -736,7 +736,7 @@
    "country": "USD",
    "date": "2026-12-03T10:30:00-05:00",
    "impact": "Low",
-   "forecast": "-21B",
+   "forecast": "-22B",
    "previous": "-24B"
   },
   {

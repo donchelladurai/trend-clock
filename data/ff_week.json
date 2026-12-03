@@ -1,7 +1,7 @@
 {
  "source": "forexfactory",
  "feed": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
- "fetchedAt": "2026-12-03T10:16:45.255Z",
+ "fetchedAt": "2026-12-03T21:33:34.751Z",
  "events": [
   {
    "title": "Spanish Parliamentary Election",
@@ -674,14 +674,6 @@
    "impact": "Low",
    "forecast": "1.5%",
    "previous": "2.5%"
-  },
-  {
-   "title": "French 10-y Bond Auction",
-   "country": "EUR",
-   "date": "2026-12-03T05:18:00-05:00",
-   "impact": "Low",
-   "forecast": "",
-   "previous": ""
   },
   {
    "title": "Challenger Job Cuts y/y",

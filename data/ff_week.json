@@ -1,7 +1,7 @@
 {
  "source": "forexfactory",
  "feed": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
- "fetchedAt": "2026-12-09T23:28:32.119Z",
+ "fetchedAt": "2026-12-10T10:25:05.209Z",
  "events": [
   {
    "title": "ANZ Job Advertisements m/m",
@@ -604,22 +604,6 @@
    "previous": ""
   },
   {
-   "title": "M2 Money Supply y/y",
-   "country": "CNY",
-   "date": "2026-12-10T04:03:00-05:00",
-   "impact": "Low",
-   "forecast": "7.1%",
-   "previous": "7.1%"
-  },
-  {
-   "title": "New Loans",
-   "country": "CNY",
-   "date": "2026-12-10T04:03:00-05:00",
-   "impact": "Low",
-   "forecast": "220B",
-   "previous": "-100B"
-  },
-  {
    "title": "Eurogroup Meetings",
    "country": "EUR",
    "date": "2026-12-10T05:15:00-05:00",
@@ -770,6 +754,22 @@
    "impact": "Low",
    "forecast": "-0.2%",
    "previous": "1.2%"
+  },
+  {
+   "title": "M2 Money Supply y/y",
+   "country": "CNY",
+   "date": "2026-12-11T04:03:00-05:00",
+   "impact": "Low",
+   "forecast": "7.1%",
+   "previous": "7.1%"
+  },
+  {
+   "title": "New Loans",
+   "country": "CNY",
+   "date": "2026-12-11T04:03:00-05:00",
+   "impact": "Low",
+   "forecast": "220B",
+   "previous": "-100B"
   },
   {
    "title": "Consumer Inflation Expectations",

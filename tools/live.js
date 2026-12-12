@@ -8,24 +8,28 @@
 //
 //   GET /live.json     the last 120 bars of the 2-, 5- and 15-minute charts for the 21
 //                      instruments, each instrument's daily ATR by the generator's rule
-//                      (CLAUDE.md §1b), its feed delay and update mode, and how old its data is.
+//                      (CLAUDE.md §1b), its feed delay and update mode, how old its data is, and
+//                      `run`: the trend in progress on each chart as the range study reads it
+//                      (CLAUDE.md §13) — origin wick, furthest wick, entry — or null when flat.
 //                      Sent with Access-Control-Allow-Origin: * so the GitHub Pages copy of the
 //                      board can read it from http://localhost:8787/live.json as well as the
 //                      local copy.
 //   GET /live/status   a plain-text summary of the store
 //   GET /<anything>    the repo's static files (index.html for /)
 //
-//   node tools/live.js [--port 8787] [--poll 30] [--source tradingview|yahoo] [--root <dir>]
+//   node tools/live.js [--port 8787] [--poll 30] [--source tradingview|yahoo] [--feed ig|oanda] [--root <dir>]
 //
 // Then open http://localhost:8787/. Ctrl-C stops it. Node 24 or later (built-in fetch and
 // WebSocket), no packages.
 //
 // Sources:
-//   tradingview (default)  TradingView's public websocket, streaming real-time 1-minute bars for
-//                          the OANDA CFD symbols that match the board's instruments — the
-//                          European indices and gold included, which Yahoo only gives delayed —
-//                          on 24-hour CFD sessions (17:00-17:00 New York) like the histdata feeds
-//                          the climatology was built from. It is an unofficial, undocumented
+//   tradingview (default)  TradingView's public websocket, streaming real-time 1-minute bars —
+//                          the European indices and gold included, which Yahoo only gives delayed —
+//                          on round-the-clock CFD sessions like the histdata feeds the climatology
+//                          was built from. --feed chooses whose quotes: `ig` (default since 12 Dec
+//                          2026), IG's own feed, the prices ProRealTime shows the owner and the
+//                          scale the trend-range table is on; or `oanda`, the OANDA CFD symbols
+//                          the helper used until then. It is an unofficial, undocumented
 //                          feed that may change or block at any time, which is why the second
 //                          source stays. Without --source it is tried first and yahoo takes over
 //                          by itself when the stream has not come up within 45 s or three
@@ -50,60 +54,65 @@ const path = require('path');
 // Instruments and constants
 // ---------------------------------------------------------------------------------------------
 
-// Board label, Yahoo symbol, Yahoo feed delay in minutes, TradingView symbol. On Yahoo the
+// Board label, Yahoo symbol, Yahoo feed delay in minutes, TradingView symbol on OANDA's feed and on
+// IG's. On Yahoo the
 // European cash indices are 15 minutes delayed and trade 08:00-16:30 UK, the US cash indices
 // are real-time and trade 14:30-21:00 UK, gold futures are 10 minutes delayed, FX is real-time
 // and continuous. TradingView's delay comes from the stream itself (see series_completed below).
 // The page reads `delayMin` and `updateMode` and says so.
 const INSTRUMENTS = [
-  ['FTSE 100',    '^FTSE',    15, 'OANDA:UK100GBP'],
-  ['Germany 40',  '^GDAXI',   15, 'OANDA:DE30EUR'],
-  ['France 40',   '^FCHI',    15, 'OANDA:FR40EUR'],
-  ['Wall Street', '^DJI',      0, 'OANDA:US30USD'],
-  ['US Tech 100', '^NDX',      0, 'OANDA:NAS100USD'],
-  ['US 500',      '^GSPC',     0, 'OANDA:SPX500USD'],
-  ['Spot Gold',   'GC=F',     10, 'OANDA:XAUUSD'],
-  ['EUR/USD',     'EURUSD=X',  0, 'OANDA:EURUSD'],
-  ['GBP/USD',     'GBPUSD=X',  0, 'OANDA:GBPUSD'],
-  ['AUD/USD',     'AUDUSD=X',  0, 'OANDA:AUDUSD'],
-  ['USD/CAD',     'CAD=X',     0, 'OANDA:USDCAD'],
-  ['USD/JPY',     'JPY=X',     0, 'OANDA:USDJPY'],
-  ['USD/CHF',     'CHF=X',     0, 'OANDA:USDCHF'],
-  ['NZD/USD',     'NZDUSD=X',  0, 'OANDA:NZDUSD'],
-  ['EUR/GBP',     'EURGBP=X',  0, 'OANDA:EURGBP'],
-  ['EUR/AUD',     'EURAUD=X',  0, 'OANDA:EURAUD'],
-  ['EUR/JPY',     'EURJPY=X',  0, 'OANDA:EURJPY'],
-  ['EUR/CAD',     'EURCAD=X',  0, 'OANDA:EURCAD'],
-  ['EUR/CHF',     'EURCHF=X',  0, 'OANDA:EURCHF'],
-  ['EUR/NZD',     'EURNZD=X',  0, 'OANDA:EURNZD'],
-  ['AUD/JPY',     'AUDJPY=X',  0, 'OANDA:AUDJPY'],
+  ['FTSE 100',    '^FTSE',    15, 'OANDA:UK100GBP',   'IG:FTSE'],
+  ['Germany 40',  '^GDAXI',   15, 'OANDA:DE30EUR',    'IG:DAX'],
+  ['France 40',   '^FCHI',    15, 'OANDA:FR40EUR',    'IG:CAC'],
+  ['Wall Street', '^DJI',      0, 'OANDA:US30USD',    'IG:DOW'],
+  ['US Tech 100', '^NDX',      0, 'OANDA:NAS100USD',  'IG:NASDAQ'],
+  ['US 500',      '^GSPC',     0, 'OANDA:SPX500USD',  'IG:SPTRD'],
+  ['Spot Gold',   'GC=F',     10, 'OANDA:XAUUSD',     'IG:SPOTGOLD'],
+  ['EUR/USD',     'EURUSD=X',  0, 'OANDA:EURUSD',     'IG:EURUSD'],
+  ['GBP/USD',     'GBPUSD=X',  0, 'OANDA:GBPUSD',     'IG:GBPUSD'],
+  ['AUD/USD',     'AUDUSD=X',  0, 'OANDA:AUDUSD',     'IG:AUDUSD'],
+  ['USD/CAD',     'CAD=X',     0, 'OANDA:USDCAD',     'IG:USDCAD'],
+  ['USD/JPY',     'JPY=X',     0, 'OANDA:USDJPY',     'IG:USDJPY'],
+  ['USD/CHF',     'CHF=X',     0, 'OANDA:USDCHF',     'IG:USDCHF'],
+  ['NZD/USD',     'NZDUSD=X',  0, 'OANDA:NZDUSD',     'IG:NZDUSD'],
+  ['EUR/GBP',     'EURGBP=X',  0, 'OANDA:EURGBP',     'IG:EURGBP'],
+  ['EUR/AUD',     'EURAUD=X',  0, 'OANDA:EURAUD',     'IG:EURAUD'],
+  ['EUR/JPY',     'EURJPY=X',  0, 'OANDA:EURJPY',     'IG:EURJPY'],
+  ['EUR/CAD',     'EURCAD=X',  0, 'OANDA:EURCAD',     'IG:EURCAD'],
+  ['EUR/CHF',     'EURCHF=X',  0, 'OANDA:EURCHF',     'IG:EURCHF'],
+  ['EUR/NZD',     'EURNZD=X',  0, 'OANDA:EURNZD',     'IG:EURNZD'],
+  ['AUD/JPY',     'AUDJPY=X',  0, 'OANDA:AUDJPY',     'IG:AUDJPY'],
 ];
 
 const MINUTE = 60000;
 const CHARTS = [2, 5, 15];              // minutes per bar of the charts served
 const BARS_SERVED = 120;                // bars per chart, the in-progress one included
 const KEEP_MS = 7 * 86400000;           // 1-minute bars older than this are dropped from memory
-const KEEP_HISTORY_MS = 120 * 86400000; // and the ATR history older than this
+const KEEP_HISTORY_MS = 400 * 86400000; // and the ATR history older than this
 const FETCH_TIMEOUT_MS = 20000;
 const ATR_LEN = 14;                     // Wilder length, the generator's ATR_DAYS
 const ATR_MIN_DAYS = 5;                 // with fewer completed trading days the ATR is null
 const ATR_MIN_HOURS = 6;                // six hours of bars make a trading day (CLAUDE.md §1b)
+const REGIME_DAYS = 5;                  // atr5: the ATR in force this many trading days earlier (CLAUDE.md §13)
+const TV_HISTORY_MIN = 60;              // tradingview: the bar length of the ATR's history series
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36';
 
 // ---------------------------------------------------------------------------------------------
 // Command line
 // ---------------------------------------------------------------------------------------------
 
-const USAGE = 'usage: node tools/live.js [--port 8787] [--poll 30] [--source tradingview|yahoo] [--root <dir>]';
+const USAGE = 'usage: node tools/live.js [--port 8787] [--poll 30] [--source tradingview|yahoo] [--feed ig|oanda] [--root <dir>]';
 const SOURCE_NAMES = ['tradingview', 'yahoo'];
+const FEED_NAMES = ['ig', 'oanda'];
 
 function parseArgs(argv){
-  const opt = { port: 8787, poll: 30, source: null, root: path.resolve(__dirname, '..') };
+  const opt = { port: 8787, poll: 30, source: null, feed: 'ig', root: path.resolve(__dirname, '..') };
   for (let i = 0; i < argv.length; i++){
     const flag = argv[i], value = argv[i + 1];
     if (flag === '--port'){ opt.port = Number(value); i++; }
     else if (flag === '--poll'){ opt.poll = Number(value); i++; }
     else if (flag === '--source'){ opt.source = String(value); i++; }
+    else if (flag === '--feed'){ opt.feed = String(value).toLowerCase(); i++; }
     else if (flag === '--root'){ opt.root = path.resolve(String(value)); i++; }
     else if (flag === '--help' || flag === '-h'){ console.log(USAGE); process.exit(0); }
     else { console.error(`unknown argument ${flag}\n${USAGE}`); process.exit(1); }
@@ -113,6 +122,7 @@ function parseArgs(argv){
   opt.fallback = opt.source === null;
   if (opt.source === null) opt.source = 'tradingview';
   if (!SOURCE_NAMES.includes(opt.source)){ console.error(`unknown source "${opt.source}"; known: ${SOURCE_NAMES.join(', ')}`); process.exit(1); }
+  if (!FEED_NAMES.includes(opt.feed)){ console.error(`unknown feed "${opt.feed}"; known: ${FEED_NAMES.join(', ')}`); process.exit(1); }
   return opt;
 }
 
@@ -156,10 +166,11 @@ function tidy(x){
 // Store
 // ---------------------------------------------------------------------------------------------
 // One state per instrument. Both sources feed the same minute store; the ATR history holds the
-// source's longer bars — 5-minute from yahoo, 15-minute from tradingview — with its bar length
+// source's longer bars — 5-minute from yahoo, 60-minute from tradingview — with its bar length
 // recorded so the ATR can apply the same day rule to either.
 
-function makeState([label, yahooSymbol, yahooDelay, tvSymbol]){
+function makeState([label, yahooSymbol, yahooDelay, oandaSymbol, igSymbol]){
+  const tvSymbol = opt.feed === 'oanda' ? oandaSymbol : igSymbol;
   const st = {
     label, yahooSymbol, yahooDelay, tvSymbol,
     symbol: null,             // the active source's symbol
@@ -179,7 +190,7 @@ function makeState([label, yahooSymbol, yahooDelay, tvSymbol]){
 
 function setSource(st, name){
   if (name === 'yahoo'){ st.symbol = st.yahooSymbol; st.delayMin = st.yahooDelay; st.history.minutes = 5; }
-  else { st.symbol = st.tvSymbol; st.delayMin = 0; st.history.minutes = 15; }
+  else { st.symbol = st.tvSymbol; st.delayMin = 0; st.history.minutes = TV_HISTORY_MIN; }
   st.updateMode = null;
 }
 
@@ -388,17 +399,21 @@ function runYahoo(){
 //              l, c, volume]. symbol_error / series_error / critical_error [cs, ...] name the
 //              session that failed.
 //   limits     without a login: 9,856 one-minute bars (seven days) and 7,191 fifteen-minute
-//              bars (75 days) however many are asked for; resolution "2" is refused, so the
-//              2-minute chart is built from the minute store as it is for yahoo; 42 sessions on
-//              one socket were accepted when tested.
+//              bars (75 days) on OANDA's symbols however many are asked for, and about 5,000 bars
+//              of a longer series on IG's; resolution "2" is refused, so the 2-minute chart is
+//              built from the minute store as it is for yahoo; 42 sessions on one socket were
+//              accepted when tested.
 // Each instrument gets two sessions: a 1-minute series that feeds the minute store, and a
-// 15-minute series that is the ATR's history. Everything is keyed by the session id, so a
-// message for a session this socket did not open (a stale one after a reconnect) is ignored.
+// 60-minute series that is the ATR's history - hourly, as the range study's ATR is (CLAUDE.md
+// §13): 5,000 fifteen-minute bars are 52 trading days of FX, on which the Wilder average still
+// carries 6% of its seed and sat up to 1.2% from the table's ATR; 5,000 hourly bars are about
+// 200. Everything is keyed by the session id, so a message for a session this socket did not
+// open (a stale one after a reconnect) is ignored.
 
 const TV_URL = 'wss://data.tradingview.com/socket.io/websocket?from=chart%2F&date=2026_10_13-18_00&type=chart';
 const TV_ORIGIN = 'https://www.tradingview.com';
 const TV_TOKEN = 'unauthorized_user_token';
-const TV_BARS_1M = 10000, TV_BARS_15M = 8000;
+const TV_BARS_1M = 10000, TV_BARS_HISTORY = 5000;
 const TV_SEND_GAP_MS = 30;          // between sessions while subscribing
 const TV_READY_MS = 45000;          // a socket without most instruments streaming by then has failed
 const TV_SILENCE_MS = 60000;        // no frame for this long (heartbeats come every ~10 s) and it is dead
@@ -494,7 +509,7 @@ async function tvSubscribeAll(ws){
   tvSend(ws, 'set_auth_token', [TV_TOKEN]);
   tvSend(ws, 'set_locale', ['en', 'US']);
   for (const st of states){
-    for (const [minutes, bars] of [[1, TV_BARS_1M], [15, TV_BARS_15M]]){
+    for (const [minutes, bars] of [[1, TV_BARS_1M], [TV_HISTORY_MIN, TV_BARS_HISTORY]]){
       if (ws !== tv.ws || ws.readyState !== WebSocket.OPEN) return;
       const cs = tvSessionId();
       tv.sessions.set(cs, { st, minutes, completed: false });
@@ -678,11 +693,13 @@ function chartBars(st, minutes){
 // ATR — the generator's daily scale (CLAUDE.md §1b), from the source's history bars
 // ---------------------------------------------------------------------------------------------
 // Bars are grouped into Europe/London calendar days. A trading day is Mon-Fri with at least six
-// hours of bars (72 five-minute bars on yahoo, 24 fifteen-minute bars on tradingview). For each
+// hours of bars (72 five-minute bars on yahoo, 6 hourly bars on tradingview). For each
 // completed trading day (today is never one) TR = max(high - low, |high - prevClose|,
 // |low - prevClose|), prevClose the previous trading day's last close, and the ATR is the 14-day
 // Wilder average: the mean of the first 14 TRs, then atr = (atr * 13 + tr) / 14 for each further
-// day.
+// day. atr5 is the ATR that was in force five trading days earlier - the one after the sixth
+// completed day back - which the range study's regime multiplier reads (CLAUDE.md §13); null
+// until that one rests on a full 14 days.
 
 // The Europe/London date and weekday of a UTC instant. The UK offset is constant inside any UTC
 // hour (the clock changes at 01:00 UTC), so Intl is consulted once per hour and cached.
@@ -740,6 +757,7 @@ function atrFor(st, now){
 
   // True range and the Wilder recursion.
   let prevClose = NaN, atr = NaN, sum = 0, n = 0;
+  const after = [];                                   // the ATR after each completed trading day
   for (const d of trading){
     let tr = d.high - d.low;
     if (!isNaN(prevClose)) tr = Math.max(tr, Math.abs(d.high - prevClose), Math.abs(d.low - prevClose));
@@ -747,12 +765,62 @@ function atrFor(st, now){
     n++;
     if (n <= ATR_LEN){ sum += tr; atr = sum / n; }
     else atr = (atr * (ATR_LEN - 1) + tr) / ATR_LEN;
+    after.push(atr);
   }
+  const back = n - 1 - REGIME_DAYS;                   // in force REGIME_DAYS trading days before today
   return {
     atr: n >= ATR_MIN_DAYS ? Number(atr.toPrecision(6)) : null,
+    atr5: back >= ATR_LEN - 1 ? Number(after[back].toPrecision(6)) : null,
     atrDays: n,
     atrAsOf: n ? trading[n - 1].date : null,
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The trend in progress, as the range study reads it (CLAUDE.md §13)
+// ---------------------------------------------------------------------------------------------
+// tools/range_lib.js detect() over the whole minute store aggregated to the chart, with today's
+// ATR as the scale throughout and the board's thresholds (data/th_fit.json): the trend enters
+// when the 20SMA's 15-minute move reaches the trending level and lasts while it holds half of it.
+// Served per chart, or null when no trend is open at the last bar:
+//   { dir, entry (utc ms of the bar the trend entered at), o: [utc ms, price] the origin wick,
+//     x: [utc ms, price] the furthest wick so far, since: bars since that wick, age: bars since
+//     the entry, bar }
+// The page turns |x - o| into points and sets it against the table in ranges.js. The last bar of
+// the series is the one still forming, and the trend is read with it, as the board's live state
+// is. The table of what bars like this one went on to do was counted on completed bars, so
+// `bar` carries the last completed bar's inputs as the study measured them:
+//   { t (utc ms), x (the furthest wick as it stood at that bar), since (bars from that wick to
+//     the bar), gb (the share of the run the bar's close had given back from the wick), r (the
+//     20SMA's 15-minute move at the bar over the trending level) }
+// or null when no completed bar lies inside the trend yet (it was confirmed by the forming bar).
+
+let RANGE = null, RANGE_TH = null;
+try {
+  RANGE = require('./range_lib.js');
+  RANGE_TH = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'th_fit.json'), 'utf8')).sma20.th;
+} catch (e){ RANGE = null; console.error(`trend runs are off: ${e.message}`); }
+
+function runFor(st, minutes, atr, now){
+  if (!RANGE || !RANGE_TH || !(RANGE_TH[minutes] > 0) || !(atr > 0)) return null;
+  const bars = aggregate(minuteBars(st), minutes * MINUTE), n = bars.length;
+  if (n < 60) return null;
+  const S = { n, t: new Int32Array(n), h: new Float64Array(n), l: new Float64Array(n), c: new Float64Array(n), atr };
+  for (let i = 0; i < n; i++){ const b = bars[i]; S.t[i] = Math.round(b.t / MINUTE); S.h[i] = b.h; S.l[i] = b.l; S.c[i] = b.c; }
+  let det;
+  try { det = RANGE.detect(S, minutes, RANGE_TH[minutes]); } catch (err){ return null; }
+  const e = det.open;
+  if (!e) return null;
+  // The last completed bar: the last of the series once its time is up, else the one before it.
+  const k = bars[n - 1].t + minutes * MINUTE <= now ? n - 1 : n - 2, up = e.dir > 0;
+  let bar = null;
+  if (k >= e.iE){
+    let px = up ? S.h[e.iO] : S.l[e.iO], ix = e.iO;
+    for (let i = e.iO + 1; i <= k; i++) if (up ? S.h[i] > px : S.l[i] < px){ px = up ? S.h[i] : S.l[i]; ix = i; }
+    const run = Math.abs(px - e.pO), slope = Math.abs(det.ma[k] - det.ma[k - det.L]) / (RANGE_TH[minutes] * atr);
+    if (run > 0 && isFinite(slope)) bar = { t: bars[k].t, x: px, since: k - ix, gb: Number(((up ? px - S.c[k] : S.c[k] - px) / run).toFixed(4)), r: Number(slope.toFixed(4)) };
+  }
+  return { dir: e.dir, entry: bars[e.iE].t, o: [bars[e.iO].t, e.pO], x: [bars[e.iX].t, e.pX], since: n - 1 - e.iX, age: n - 1 - e.iE, bar };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -760,11 +828,11 @@ function atrFor(st, now){
 // ---------------------------------------------------------------------------------------------
 
 function buildLive(now){
-  const out = { at: now, source: active, poll: opt.poll, started: STARTED, instruments: {} };
+  const out = { at: now, source: active, feed: active.startsWith('tradingview') ? opt.feed : 'yahoo', poll: opt.poll, started: STARTED, instruments: {} };
   for (const st of states){
     const a = atrFor(st, now);
-    const bars = {};
-    for (const minutes of CHARTS) bars[minutes] = chartBars(st, minutes);
+    const bars = {}, run = {};
+    for (const minutes of CHARTS){ bars[minutes] = chartBars(st, minutes); run[minutes] = runFor(st, minutes, a.atr, now); }
     out.instruments[st.label] = {
       symbol: st.symbol,
       delayMin: st.delayMin,
@@ -773,9 +841,11 @@ function buildLive(now){
       updated: st.updated,
       ageSec: ageOf(st, now),
       atr: a.atr,
+      atr5: a.atr5,
       atrDays: a.atrDays,
       atrAsOf: a.atrAsOf,
       bars,
+      run,
       error: st.error,
     };
   }
@@ -793,7 +863,7 @@ function sourceStatus(){
 function statusText(now){
   const pad = (s, n) => String(s).padEnd(n);
   const lines = [];
-  lines.push(`TrendClock live helper — source ${active}, ${sourceStatus()}; poll ${opt.poll} s, started ${new Date(STARTED).toISOString()}, up ${fmtAge(Math.floor((now - STARTED) / 1000))}, ${cycles} cycles`);
+  lines.push(`TrendClock live helper — source ${active}${active.startsWith('tradingview') ? ` (${opt.feed === 'ig' ? "IG's feed" : "OANDA's feed"})` : ''}, ${sourceStatus()}; poll ${opt.poll} s, started ${new Date(STARTED).toISOString()}, up ${fmtAge(Math.floor((now - STARTED) / 1000))}, ${cycles} cycles`);
   lines.push('');
   lines.push(pad('instrument', 13) + pad('symbol', 17) + pad('mode', 11) + pad('1m bars', 9) + pad('hist', 6) + pad('last bar (UK)', 19) + pad('age', 8) + pad('ATR', 11) + pad('days', 6) + pad('as of', 12) + 'error');
   for (const st of states){

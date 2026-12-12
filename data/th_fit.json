@@ -13,5 +13,21 @@
   "maLen": 20,
   "instruments": 20,
   "fitted": "2026-10-22"
+ },
+ "swing20": {
+  "th": {
+   "30": 0.0129,
+   "60": 0.0194,
+   "240": 0.0399
+  },
+  "share": 0.45,
+  "from": "2026-01-26",
+  "to": "2026-10-09",
+  "hours": "every weekday hour",
+  "L": 1,
+  "ma": "sma",
+  "maLen": 20,
+  "instruments": 20,
+  "fitted": "2026-12-12"
  }
 }

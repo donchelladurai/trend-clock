@@ -8,3 +8,13 @@ data/*_m5.json
 data/*_m15.json
 data/*_h.json
 rig_*.html
+
+# The trend-range study (CLAUDE.md §13): IG's bars from TradingView (tools/fetch_tv.js), Yahoo's wheat
+# future, Dukascopy's Dow minutes and the episode files tools/range_study.js writes from them. The
+# table (data/range_table.json, the RANGE_DATA literal in ranges.js) and data/us_events.json are
+# committed; these are re-fetchable or rebuilt.
+data/tv/
+data/yahoo/
+data/ranges/
+data/*_m1.json
+ranges-a4.pdf

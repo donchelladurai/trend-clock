@@ -84,9 +84,10 @@ const Ranges = (function (D){
   function dayFactor(label, ch, type, id){ const c = chart(label, ch), k = fxIndex(id == null ? -1 : id); if (!c || !c.fx || type == null || type < 0 || k < 0) return 1;
     const r = c.fx[type], m = r ? r[k] : null; return m > 0 ? m : 1; }
   // For two or three weeks in March and one at the turn of October the US clocks are an hour ahead of the UK's
-  // and the US hours arrive an hour early on the UK clock. Measured on those weeks (12 Dec 2026): the US indices
-  // and gold follow the US clock from noon on (their usual hourly profile an hour later fits 4-7 times better
-  // than the UK-clock one); FX and the European indices do so only in the hour of the US data (12:00-13:00 UK),
+  // and the US hours arrive an hour early on the UK clock. Measured on those weeks (12 Dec 2026, range_stats.js
+  // --deep): the US indices and gold follow the US clock from noon on (over 12:00-20:00 UK their usual hourly
+  // profile an hour later fits 1.5-6.5 times better than the UK-clock one, gold's 1.4-2 times); FX and the
+  // European indices are mixed over the afternoon and move only the hour of the US data (12:00-13:00 UK),
   // which then belongs to the US open. cellHour gives the hour to look the cell up by.
   const nthSunday = (y, m, n) => { const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); return `${y}-${pad(m)}-${pad(1 + (7 - first) % 7 + 7 * (n - 1))}`; };
   const lastSunday = (y, m) => { const last = new Date(Date.UTC(y, m, 0)); return `${y}-${pad(m)}-${pad(last.getUTCDate() - last.getUTCDay())}`; };

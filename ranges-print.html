@@ -110,7 +110,7 @@ const VOICE = {
   title: "Trend ranges",
   lede: "How far a trend travels from its swing low to its furthest high, or high to low, wick to wick, in ProRealTime's points — on the three charts you day-trade and the three you swing-trade.",
   ledeShort: "swing low to furthest high, or high to low, wick to wick, in ProRealTime's points",
-  metaAtr: "Points at the daily ATR {src}", atrAsOf: "as of {date}", atrLive: "from IG's feed, as of {date}",
+  metaAtr: "Points at the daily ATR {src}", atrAsOf: "as of {date}", atrOldTag: ", {n} trading days old", atrLive: "from IG's feed, as of {date}",
   metaPrinted: "printed {date} · TrendClock",
   p1h: "Every chart, all day", p1s: "average, and best: the range one trend in four exceeds · day-trading charts: trends confirmed 08:00–21:00 UK · swing charts: at any weekday hour",
   grpDay: "Day trading", grpSwing: "Swing",
@@ -118,7 +118,7 @@ const VOICE = {
   readH: "How to read it",
   read: "A trend starts when the 20SMA's move reaches the trending level and lasts while the move holds half of it. Its range runs from the swing low before the 20SMA confirmed it to the furthest high before it ends — the reverse for a falling trend — wick to wick: what the chart shows, not what a trade could have taken. The middle trend falls about {gap} short of the average, because a few long trends pull the average up; a run past <b>Best</b> has already gone further than three trends in four.",
   atrH: "When the ATR moves",
-  atr: "Every figure is a multiple of the daily ATR, so a row moves with it: if an instrument's ATR now stands a tenth above the one printed, its figures are a tenth larger. The ATR printed serves for two or three trading days; the lookup page follows it each day. In a week when the ATR has climbed 10%, trends run {up} the size the ATR alone suggests, and {dn} when it has fallen 10%; the lookup page and the board allow for that, this sheet does not. ProRealTime's own ATR(14) reads lower where its daily chart carries a Sunday candle: go by the change in it, not its level.",
+  atr: "Every figure is a multiple of the daily ATR, so a row moves with it: if an instrument's ATR now stands a tenth above the one printed, its figures are a tenth larger. The ATR moves about 2% a day: three trading days on it stands more than 5% from the one printed four times in ten and more than 10% one time in twelve; the lookup page follows it while the helper runs. In a week when the ATR has climbed 10%, trends run {up} the size the ATR alone suggests, and {dn} when it has fallen 10%; the lookup page and the board allow for that, this sheet does not. ProRealTime's own ATR(14) reads lower where its daily chart carries a Sunday candle: go by the change in it, not its level.",
   dayH: "Days and months",
   day: "This sheet is for any day. Payroll days and Fed decision days run trends larger in the US hours, and Mondays smaller; page 4 has the multipliers, and the lookup page and the board apply each instrument's own. Months: {months}",
   highH: "Is the high in?",
@@ -128,7 +128,7 @@ const VOICE = {
   keyLent: "† part of the weight lent by its sibling indices, its own history being short",
   keyDag: "‡ ATR from the table, as of {date}: the live feed does not carry it",
   keyDash: "— too few trends, or too scattered, to print: use the trading day's figure",
-  keyPlain: "Plain figures: no day type and no ATR trend applied, so the lookup page can differ by a few percent.",
+  keyPlain: "Plain figures, no day type or ATR trend applied: on a weekday the lookup page's run {wday} these, on a payroll, Fed or Fed-minutes day {eday}, the most in the US hours (page 4).",
   p2h: "{chart} chart, by part of the day",
   sesSub: "average and best by the part of the UK day the 20SMA confirmed the trend in; outside the trading day, the average",
   p3h: "Top 10%, and what is left after confirmation",
@@ -263,6 +263,9 @@ function facts(){
   const cal = D.cal && D.cal["5"] ? Object.keys(D.cal["5"]).map(k => { const h = D.cal["5"][k].holiday; return h && h.m ? `${CLS[k] || k} ${x2(h.m)} the size (±${h.se.toFixed(2)}), ${x2(h.perDay)} as many a day` : null; }).filter(Boolean) : [];
   const n = D.rows.reduce((a, r) => a + ALL.reduce((b, ch) => b + ((R.chart(r.label, ch) || {}).n || 0), 0), 0);
   const from = D.rows.reduce((a, r) => ALL.reduce((b, ch) => { const c = R.chart(r.label, ch); return c && c.from && c.from < b ? c.from : b; }, a), "9999");
+  // What the lookup page's day types do to these figures: every day chart, instrument and part of the day.
+  const wf = [], ef = [], ids = [-1, ...(D.sessions || []).map((s, i) => i), "night", "early", "late"];
+  for (const r of D.rows) for (const ch of DAYC) for (let t = 0; t < R.TYPES.length; t++) for (const id of ids) (t < 5 ? wf : ef).push(R.dayFactor(r.label, ch, t, id));
   const th = DEF.th || {}, thp = chs => andList(chs.map(ch => th[ch] != null ? (th[ch] * 100).toFixed(2) + "%" : "—"));
   return {
     gap: gap > 0.125 && gap < 0.155 ? "a seventh" : gap > 0.155 && gap < 0.18 ? "a sixth" : Math.round(gap * 100) + "%",
@@ -270,18 +273,19 @@ function facts(){
     dirTxt: dlist.length ? fill(VOICE.dir, { list: dlist.join("; ") }) : "",
     up: reg.length ? xSpan(Math.min(...up), Math.max(...up)) : "×1", dn: reg.length ? xSpan(Math.min(...dn), Math.max(...dn)) : "×1",
     xmas: cal.length ? fill(VOICE.xmas, { list: cal.join("; ") }) : "",
+    wday: xSpan(Math.min(...wf), Math.max(...wf)), eday: xSpan(Math.min(...ef), Math.max(...ef)),
     src: fill(VOICE.src, { n: n.toLocaleString("en-GB"), from: from.slice(0, 4), thDay: thp(DAYC), thSwing: thp(SWC) })
   };
 }
 
 // ---- the four pages ---------------------------------------------------------------------------------------------------------
 function render(){
-  const src = LIVE.ok ? fill(VOICE.atrLive, { date: dmy(LIVE.asOf || D.atrAsOf) }) : fill(VOICE.atrAsOf, { date: dmy(D.atrAsOf) }), K = facts();
+  const lag = R.atrLag(D.atrAsOf, ukNow().date), src = LIVE.ok ? fill(VOICE.atrLive, { date: dmy(LIVE.asOf || D.atrAsOf) }) : fill(VOICE.atrAsOf, { date: dmy(D.atrAsOf) }) + (lag >= 2 ? fill(VOICE.atrOldTag, { n: lag }) : ""), K = facts();
   // Page 1: the table to keep, and how to read it.
   const notes1 = `<div class="notes">`
     + `<div><h3>${VOICE.readH}</h3><p>${fill(VOICE.read, { gap: K.gap })}</p><h3>${VOICE.highH}</h3><p>${fill(VOICE.high, { made: K.made, nomore: K.nomore })}</p></div>`
     + `<div><h3>${VOICE.atrH}</h3><p>${fill(VOICE.atr, { up: K.up, dn: K.dn })}</p><h3>${VOICE.dayH}</h3><p>${fill(VOICE.day, { months: K.months })}</p></div>`
-    + `<div class="wide">${keyLine([VOICE.keyPlain])}</div></div>`;
+    + `<div class="wide">${keyLine([fill(VOICE.keyPlain, K)])}</div></div>`;
   const p1 = `<div class="sheet"><div class="pad">${head(1, src)}<h2>${VOICE.p1h}<small>${VOICE.p1s}</small></h2>${mainTable()}${notes1}</div>${foot(1, src)}</div>`;
   // Page 2: the 5- and 2-minute charts by part of the day.
   const ses = ch => `<h2>${fill(VOICE.p2h, { chart: R.chartName(ch) })}<small>${VOICE.sesSub}</small></h2>${sessionTable(ch)}`;

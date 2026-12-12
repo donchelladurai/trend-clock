@@ -173,13 +173,13 @@ const dmy = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); retur
 function rangeLine(label, tf){
   const F = RANGES ? RANGES.figures(label, RANGE_CH[tf.key], {}) : null, c = F && RANGES.chart(label, RANGE_CH[tf.key]);
   if (!F || !c) return null;
-  const a = document.createElement('a'), f = RANGES.fmt;
+  const a = document.createElement('a'), f = RANGES.fmt, asOf = (RANGES.row(label).atr || {}).asOf || RANGES.D.atrAsOf, lag = RANGES.atrLag(asOf, RANGES.ukAt(Date.now()).ymd);
   a.className = 'rng';
   a.href = 'ranges.html?charts=swing#' + encodeURIComponent(label);
   a.innerHTML = f(F.avg) + ' · <b>' + f(F.best) + '</b>';
   a.title = `${label} on the ${tf.title} chart: a trend runs ${f(F.avg)} points on average from its swing low to its furthest high, or high to low; `
     + `one in four runs past ${f(F.best)}, one in ten past ${f(F.top10)}. ${F.n.toLocaleString('en-GB')} trends confirmed at any weekday hour from ${dmy(c.from)}, `
-    + `in points at the daily ATR of ${f(F.atr)} as of ${dmy(RANGES.row(label).atr && RANGES.row(label).atr.asOf)}.`;
+    + `in points at the daily ATR of ${f(F.atr)} as of ${dmy(asOf)}` + (lag >= 2 ? `, which is ${lag} trading days old` : '') + '.';
   return a;
 }
 

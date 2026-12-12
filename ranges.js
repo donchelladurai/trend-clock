@@ -98,6 +98,26 @@ const Ranges = (function (D){
   function cellSpan(label, id, ymd){ const c = cellInfo(id); if (!c) return null; if (id === -1 || !clockGap(ymd)) return [c.from, c.to];
     const r = row(label), k = r && r.cls, f = h => k === 'US' || k === 'Gold' ? (h >= 13 && h < 24 ? h - 1 : h) : (k === 'FX' || k === 'Europe') && h === 13 ? 12 : h;
     return [f(c.from), f(c.to)]; }
+  // ---- US market holidays: a note, never a day type ------------------------------------------------------
+  // The NYSE's full-day holidays on which IG's index CFDs and FX still quote (the CME's equity futures halt at
+  // 13:00 New York, 18:00 UK): Martin Luther King Day, Presidents' Day, Memorial Day, Juneteenth (from 2022),
+  // Independence Day, Labor Day and Thanksgiving, a Saturday's moved to the Friday and a Sunday's to the Monday.
+  // Good Friday, Christmas Day and New Year's Day shut the index CFDs and are not counted.
+  const nthWd = (y, m, wd, n) => 1 + (wd - new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 7) % 7 + 7 * (n - 1);     // wd: 0 Sun ... 6 Sat
+  const lastWd = (y, m, wd) => { const last = new Date(Date.UTC(y, m, 0)); return last.getUTCDate() - (last.getUTCDay() - wd + 7) % 7; };
+  const observed = (y, m, d) => { const s = `${y}-${pad(m)}-${pad(d)}`, w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); return w === 6 ? addDays(s, -1) : w === 0 ? addDays(s, 1) : s; };
+  function usHoliday(ymd){ if (!ymd) return null; const y = parts(ymd)[0], at = (m, d) => `${y}-${pad(m)}-${pad(d)}`;
+    const H = [[at(1, nthWd(y, 1, 1, 3)), 'Martin Luther King Day'], [at(2, nthWd(y, 2, 1, 3)), "Presidents' Day"], [at(5, lastWd(y, 5, 1)), 'Memorial Day'],
+      [y >= 2022 ? observed(y, 6, 19) : '', 'Juneteenth'], [observed(y, 7, 4), 'Independence Day'], [at(9, nthWd(y, 9, 1, 1)), 'Labor Day'], [at(11, nthWd(y, 11, 4, 4)), 'Thanksgiving']];
+    const h = H.find(x => x[0] === ymd); return h ? h[1] : null; }
+  // What such a day did on the day charts, hour for hour against the ordinary days, over the 53 from 2019 to
+  // 2026 (tools/range_holidays.js, 12 Dec 2026): [the size of a trend, the trends a day], both as ratios, per
+  // class and chart. The study holds none of these days for the US indices and gold (its valid-day rule drops
+  // them) and most of them, inside their weekdays, for FX and Europe; the pages print the note, never apply it.
+  const HOLIDAY = { US: { 15: [0.65, 0.25], 5: [0.70, 0.22], 2: [0.70, 0.21] }, Gold: { 15: [0.70, 0.22], 5: [0.64, 0.37], 2: [0.68, 0.33] },
+    FX: { 15: [0.75, 0.59], 5: [0.76, 0.57], 2: [0.78, 0.55] }, Europe: { 15: [0.79, 0.49], 5: [0.81, 0.46], 2: [0.80, 0.49] } };
+  function holiday(label, ymd, ch){ const name = usHoliday(ymd); if (!name) return null; const r = row(label), h = r && HOLIDAY[r.cls] ? HOLIDAY[r.cls][ch] : null;
+    return { name, cls: r ? r.cls : null, m: h ? h[0] : null, perDay: h ? h[1] : null }; }
   // The UK date, weekday name and hour (fractional) of an instant.
   const UKF = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
   function ukAt(ms){ const o = {}; for (const p of UKF.formatToParts(new Date(ms))) o[p.type] = p.value; return { ymd: o.year + '-' + o.month + '-' + o.day, wd: o.weekday, hour: (+o.hour % 24) + (+o.minute) / 60 }; }
@@ -204,7 +224,7 @@ const Ranges = (function (D){
     const R = read(label, ch, { run: pts, entryHour: en.hour, ymd: en.ymd, type, atr: o.atr, atr5: o.atr5, bar });
     return R ? { R, pts, entry: en, type, bar, barState } : null;
   }
-  const api = { D, TYPES, KEYS, CHARTS, isSwing, chartName, row, chart, cellIdAt, cellInfo, cellSpan, fxIndex, pick, eventKey, feedSpan, dayType, typeName, dayFactor, clockGap, cellHour, wdOf, addDays, ukAt,
+  const api = { D, TYPES, KEYS, CHARTS, isSwing, chartName, row, chart, cellIdAt, cellInfo, cellSpan, fxIndex, pick, eventKey, feedSpan, dayType, typeName, dayFactor, clockGap, cellHour, usHoliday, holiday, wdOf, addDays, ukAt,
     atrPts, lookup, regime, atrLag, fmt, fmtX, figures, hours, share, quant, beyond, barSes, ext, read, runRead };
   if (typeof window !== 'undefined') window.Ranges = api;
   return api;

@@ -76,9 +76,9 @@
   .row .lab .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;padding:1px 5px;border-radius:3px;margin-right:5px;vertical-align:middle;background:#3a2114;color:#ffb38a;border:1px solid #6e3a1f;visibility:hidden}
   .row.turn .lab .tag{visibility:visible}
   .strips{position:relative}
-  .news{position:absolute;left:0;right:0;top:0;height:4px;pointer-events:none;z-index:1}
-  .news i{position:absolute;top:0;height:100%;pointer-events:auto}
-  .news i.H{background:var(--spike)} .news i.M{background:#d9dfe7} .news i.L{background:#6a7889}
+  .strips .news{position:absolute;left:0;right:0;top:0;height:4px;pointer-events:none;z-index:1}
+  .strips .news i{position:absolute;top:0;height:100%;pointer-events:auto}
+  .strips .news i.H{background:var(--spike)} .strips .news i.M{background:#d9dfe7} .strips .news i.L{background:#6a7889}
   .chip.n{background:#2b2616;color:#f0dfa8;border:1px solid #6a5420}
   .chip.n.soft{background:transparent;color:#cdbf95}
   .chip.n b{color:var(--amber);font-size:1em}
@@ -198,10 +198,10 @@
   /* The trend-range line (ranges.js): the average and the best range of a trend in points, and, with the
      helper running, the run so far on a meter whose two ticks are the average and the best, then what bars
      like the last completed one went on to do. .wd names a multiplier at work, .old an ATR past its date. */
-  .cell .l4{display:block;color:#b9c4d1;font-size:.92em;white-space:nowrap;margin-top:2px}
+  .cell .l4{display:block;color:#b9c4d1;font-size:.92em;margin-top:2px}
   .cell .l4:empty{display:none}
   .cell .l4 b{color:#e6ecf3;font-weight:700;font-family:"JetBrains Mono","SF Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
-  .cell .l4 .wd{color:var(--amber)}
+  .cell .l4 .wd{color:var(--amber)} .wd .m{white-space:nowrap}
   .cell .l4 .old,.row .rng .old,.readout .old{color:#ff9d7a;white-space:nowrap}
   .cell .l4 .xt{display:block;color:#aab6c5;font-size:.94em}
   .cell.hist .l4 .xt{color:#e3eaf2}
@@ -216,7 +216,7 @@
   .chip.run{background:#3a1d12;color:#ffd9c7;border:1px solid #9a4a22} .chip.run b{color:var(--spike)}
   .row .lab .rng,.row .lab2 .rng{display:block;font-size:max(11px, calc(var(--pv, 9px) * .5));color:#8e9aa9;font-weight:500}
   .row .lab .rng b,.row .lab2 .rng b{color:#c9d2dd;font-weight:700}
-  .row .rng .wd{color:var(--amber);white-space:nowrap}
+  .row .rng .wd{color:var(--amber)}
   .row .lab .rng:empty,.row .lab2 .rng:empty{display:none}
   .dnews{padding:4px 6px;display:flex;flex-wrap:wrap;align-items:center;align-content:center}
   .dnews .chip{font-size:clamp(11px,.48vw,16px);margin:.1em .3em .1em 0;padding:.2em .5em}
@@ -880,6 +880,11 @@ const MV = {
     "dayMark": "{day} ×{factor}",
     "atrUp": "ATR rising ×{factor}",
     "atrDown": "ATR falling ×{factor}",
+    "holidayMark": "{name}: ×{m} not applied",
+    "holidayMarkNone": "{name}: not allowed for",
+    "holidayWho": { "US": "the US indices'", "Europe": "the European indices'", "FX": "the pairs'", "Gold": "gold's" },
+    "titleHoliday": " {name}: the US markets are shut and the index futures stop at 18:00 UK. On such days since 2019 {who} trends ran about ×{m} their usual size, hour for hour, and {f} as many a day; these figures do not allow for it.",
+    "titleHolidayNone": " {name}: the US markets are shut; trends on such days were not measured for this instrument, and these figures do not allow for it.",
     "old": "ATR of {date}",
     "label": "avg <b>{avg}</b> · best <b>{best}</b>",
     "readout": "trend range avg <b>{avg}</b> · best <b>{best}</b> <span class=\"d\">points · {session} · one in ten past {top10}</span>",
@@ -1109,8 +1114,12 @@ function rangeInfo(label, ch, hour, live, ls){
   const marks = [];
   if (F.factor !== 1) marks.push(fill(M.dayMark, { day: Ranges.typeName(type), factor: Ranges.fmtX(F.factor) }));
   if (Math.abs(F.regime - 1) >= 0.02) marks.push(fill(F.ratio > 1 ? M.atrUp : M.atrDown, { factor: F.regime.toFixed(2) }));
-  const markHtml = (marks.length ? ` <span class="wd">${marks.join(" · ")}</span>` : "") + (lag >= 2 ? ` <span class="old">${fill(M.old, { date: dayMonth(row.atr.asOf) })}</span>` : "");
-  let title = fill(M.title, v) + (c.shrunk ? fill(M.titleThin, { days: c.shrunk.days, own: pct(c.shrunk.own) }) : "")
+  // A US market holiday is named with what such days did (ranges.js HOLIDAY), and never applied.
+  const hol = Ranges.holiday(label, ymd, ch);
+  if (hol) marks.push(fill(hol.m ? M.holidayMark : M.holidayMarkNone, { name: hol.name, m: Ranges.fmtX(hol.m) }));
+  const markHtml = (marks.length ? ` <span class="wd">${marks.map(x => `<span class="m">${x}</span>`).join(" · ")}</span>` : "") + (lag >= 2 ? ` <span class="old">${fill(M.old, { date: dayMonth(row.atr.asOf) })}</span>` : "");
+  // A holiday leads the tooltip: the browser may show only about a thousand characters of a title.
+  let title = (hol ? fill(hol.m ? M.titleHoliday : M.titleHolidayNone, { name: hol.name, who: M.holidayWho[hol.cls] || "its", m: Ranges.fmtX(hol.m), f: pct(hol.perDay) }).trim() + " " : "") + fill(M.title, v) + (c.shrunk ? fill(M.titleThin, { days: c.shrunk.days, own: pct(c.shrunk.own) }) : "")
     + (F.factor !== 1 ? fill(M.titleDay, { days: M.dayNames[type] || Ranges.typeName(type), factor: Ranges.fmtX(F.factor) }) : "")
     + (Math.abs(F.regime - 1) >= 0.005 && F.ratio > 0 ? fill(M.titleRegime, { chg: `${chgTxt(F.ratio)} ${F.ratio >= 1 ? M.above : M.below}`, factor: F.regime.toFixed(2) }) : "")
     + (lag >= 2 ? fill(M.titleOld, { n: lag }) : "");

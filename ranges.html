@@ -45,6 +45,7 @@
   main{padding:8px var(--pad-x) 40px;max-width:var(--wrap);margin:0 auto}
   section{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px 14px;overflow-x:auto}
   section.tsec{overflow:visible}
+  @media (max-width:1240px){ section.tsec{overflow-x:auto} }
   section h2{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
   section h2 small{font-weight:400;text-transform:none;letter-spacing:.2px;opacity:.9}
   section h2 b{color:var(--text);font-size:16px;letter-spacing:0;text-transform:none}
@@ -228,6 +229,7 @@ const VOICE = {
   dayWhere: "Where {days} reliably run larger or smaller for an instrument, its figures are scaled and marked ×.",
   daySet: "You chose {days}: where they reliably run larger or smaller for an instrument, its figures are scaled and marked ×.",
   dayAny: "No day type is applied.",
+  holiday: "{day} is {name}: the US markets are shut and the index futures stop at 18:00 UK. On such days since 2019 trends ran ×{lo}–{hi} their usual size and {flo}–{fhi} as many a day, the US indices and gold at the low end; the figures here do not allow for it.",
   atrLive: "The points follow today's daily ATR from IG's feed.",
   atrTable: "The points follow the daily ATR as of {date}.",
   atrOld: "The points follow the daily ATR as of {date}, which is {n} trading days old: start the helper, or refresh the table's ATR, to bring them up to date.",
@@ -250,13 +252,13 @@ const VOICE = {
   cellTitle: "{label}, {chart} chart, {cell}: average {avg}, typical (the middle trend) {med}, one in four past {best}, one in ten past {top10}{u}. {n} trends on {days} days, {perDay} a day.{notes}",
   dayTitle: " {days} run ×{x} here, applied.",
   nowNone: "No trend in progress on this chart.", nowOff: "No live run: {why}.",
-  nowWhyOff: "the helper is not running", nowWhyStale: "the feed's bars are old", nowWhyOld: "the helper sends no runs",
+  nowWhyOff: "the helper is not running", nowWhyAbsent: "the live feed does not carry this instrument", nowWhyStale: "the feed's bars are old", nowWhyOld: "the helper sends no runs",
   nowTitle: "{dir} trend on the {chart} chart, confirmed {when}: {run} {u} from the swing {ext0} at {o} to the {ext} at {x}, further than {pctl} of {trends} go. Of those that got this far, half went on past {half} and a quarter past {quarter}.{bar}",
   nowBar: " On the last completed bar, {since}, with {gb} of the run given back and the 20SMA {slope}, the {ext} was already in on {done} of bars like it.",
   barMade: "which made the {ext}", barOne: "one bar after the {ext}", barN: "{n} bars after the {ext}",
   nowFresh: " The bar now forming holds a new {ext}, so there is no bar-level reading yet.",
   nowJust: " The trend was confirmed on the bar now forming.",
-  vs: "vs {name}",
+  vs: "vs {name} {avg}–{best}",
   rising: "rising", falling: "falling", high: "high", low: "low", moving: "still moving", fading: "fading",
   foot: "<b>A trend</b> begins when the 20SMA's move reaches the trending level — {thDay} of a daily ATR on the 15-, 5- and 2-minute charts (its move over fifteen minutes) and {thSwing} on the 30-minute, 1-hour and 4-hour charts (its move over one bar) — and lasts while the move holds half of it. <b>Its range</b> runs from the swing low before the 20SMA confirmed it to the furthest high before it ends (the reverse for a falling trend), wick to wick: what the chart shows, not what a trade could have taken. <b>Best</b> is the range one trend in four exceeds. On the day-trading charts a trend belongs to the part of the day it was confirmed in, and a part whose figures are not pinned down to {seMax} falls back to the trading day's, marked “all day”; the swing charts count every weekday hour together, with weekends bridged as ProRealTime's average bridges them. Every range was measured in units of that day's ATR — IG's own bars for the latest months, histdata's, Dukascopy's and Yahoo's back to {from} before them — and is turned into points with the current ATR, so the table moves with the market. Hatched: fewer than {thinDays} days of its own. †: part of the weight lent by its sibling indices. Nothing here says which way price goes next.",
   datr: "Daily ATR <b>{atr}</b> points ({src}). On eight days in ten over the last year it sat between {lo} and {hi}, typically {med}.",
@@ -279,9 +281,12 @@ const VOICE = {
   withinHour: "within the hour", withinBars: "within the next {n} bars",
   calcGrid: "The {ext} already in, by how far price has pulled back (rows) and bars since the {ext} (columns), for this run with the 20SMA {slope}:",
   calcFoot: "Counted on every completed bar of every trend from {from} on {ins} instruments, {n} trends: the share of bars whose trend made no further {ext}. The run enters sized against the middle trend of its part of the day; how far price has pulled back, how long since the {ext} and whether the 20SMA is still moving say more about whether the {ext} is in than the run's size does.",
-  calcFootSwing: "Counted on every completed bar of every trend from {from} on {ins} instruments, {n} trends: the share of bars whose trend made no further {ext}, by how far price has pulled back, how long since the {ext} and whether the 20SMA is still moving. The swing charts hold too few trends to split by the run's size as well.",
+  calcFootSwing: "Counted on every completed bar of every trend from {from} on {ins} instruments, {n} trends: the share of bars whose trend made no further {ext}, by how far price has pulled back, how long since the {ext} and whether the 20SMA is still moving. The 4-hour chart holds too few trends to split by the run's size as well.",
+  calcFootSwingRun: "Counted on every completed bar of every trend from {from} on {ins} instruments, {n} trends: the share of bars whose trend made no further {ext}, by the run's size against the middle trend, how far price has pulled back, how long since the {ext} and whether the 20SMA is still moving.",
   calcNoLive: "No live run on this chart.", calcNoLiveSwing: "The live helper reads the day-trading charts only.", calcLiveFill: "Filled from the live {dir} run on the {chart} chart, read against {trends} as the Now column reads it.",
   calcLiveForming: " The bar now forming holds a new {ext}: it is read as if it closed there.",
+  calcLiveJust: " The trend was confirmed on the bar now forming, {nbars} after its {ext}: enter how far price has pulled back since.",
+  calcLiveNoBar: " The helper sends no completed bar to read: enter the bars since the {ext} and how far price has pulled back.",
   calcNoData: "No figures for this instrument on this chart.",
   hoursHead: "By the hour the trend is confirmed", hoursSub: "{chart} chart · average, best as a tick", hoursNone: "Too few trends hour by hour on this instrument to draw.",
   hoursSwing: "The swing charts count every weekday hour together: a trend there runs for hours or days.",
@@ -411,7 +416,7 @@ function matches(label, q){ const toks = norm(q).split(" ").filter(Boolean); if 
 function showNow(){ return S.grp === "day" && LV.state === "ok" && LV.nFresh > 0; }
 function nowCell(label, ch){
   const e = LV.state === "ok" ? LV.ins[label] : null;
-  if (!e) return { html: "—", cls: "none", title: fill(VOICE.nowOff, { why: VOICE.nowWhyOff }) };
+  if (!e) return { html: "—", cls: "none", title: fill(VOICE.nowOff, { why: LV.state === "ok" ? VOICE.nowWhyAbsent : VOICE.nowWhyOff }) };
   if (!e.fresh) return { html: "—", cls: "none", title: fill(VOICE.nowOff, { why: VOICE.nowWhyStale }) };
   if (!e.run) return { html: "—", cls: "none", title: fill(VOICE.nowOff, { why: VOICE.nowWhyOld }) };
   const run = e.run[ch]; if (!run) return { html: "—", cls: "none", title: VOICE.nowNone };
@@ -423,7 +428,11 @@ function nowCell(label, ch){
   const ukT = ms => { const k = R.ukAt(ms); return `${k.wd} ${hm(k.hour)}`; }, px = p => String(+(+p).toPrecision(6));
   const title = fill(VOICE.nowTitle, { dir: up ? "A rising" : "A falling", chart: chartName(ch), when: ukT(run.entry), run: fmtV(val), u, ext0: up ? VOICE.low : VOICE.high, ext, o: `${px(run.o[1])} (${ukT(run.o[0])})`, x: `${px(run.x[1])} (${ukT(run.x[0])})`,
     trends: trendsOf(X.cellId), pctl: pct(X.pctl), half: fmtV(S.unit === "atr" ? X.half / F.atr * 100 : X.half), quarter: fmtV(S.unit === "atr" ? X.quarter / F.atr * 100 : X.quarter), bar });
-  const tag = X.cellId === -1 ? "" : `<small>${esc(fill(VOICE.vs, { name: cellName(X.cellId).replace(/^the /, "") }))}</small>`;
+  // The colour is against the figures of the part of the day and the day the trend was confirmed in: where those
+  // are not the row's Average and Best, the tag names them.
+  const t2 = typeNow(), RF = R.figures(label, ch, { cell: cellFor(label), type: t2 == null ? undefined : t2, atr: A.atr, atr5: A.atr5 }), cv = v => fmtV(S.unit === "atr" ? v / F.atr * 100 : v);
+  const same = RF && RF.cellId === X.cellId && Math.abs(RF.avg - F.avg) <= 0.005 * F.avg && Math.abs(RF.best - F.best) <= 0.005 * F.best;
+  const tag = same ? "" : `<small>${esc(fill(VOICE.vs, { name: cellName(X.cellId).replace(/^the /, ""), avg: cv(F.avg), best: cv(F.best) }))}</small>`;
   return { html: `${up ? "▲" : "▼"} ${fmtV(val)}${tag}`, cls: "lv" + X.level, title };
 }
 function renderTable(){
@@ -541,8 +550,8 @@ function renderSide(){
 
 // ---- the calculator: is the high in? -------------------------------------------------------------------------------
 // cell and ses: the part of the day and the bar's session of a run filled from the live helper (null: the part of the day now).
-const calc = { label: null, ch: "5", dir: 1, run: "", since: "", back: "", slope: 1, note: "", cell: null, ses: null };
-function calcReset(){ calc.run = ""; calc.since = ""; calc.back = ""; calc.slope = 1; calc.note = ""; calc.cell = null; calc.ses = null; $("crun").value = ""; $("csince").value = ""; $("cback").value = ""; }
+const calc = { label: null, ch: "5", dir: 1, run: "", since: "", back: "", slope: 1, note: "", cell: null, ses: null, entry: null };
+function calcReset(){ calc.run = ""; calc.since = ""; calc.back = ""; calc.slope = 1; calc.note = ""; calc.cell = null; calc.ses = null; calc.entry = null; $("crun").value = ""; $("csince").value = ""; $("cback").value = ""; }
 function buildChseg(){ $("chseg").innerHTML = ALLCH.map(ch => `<button type="button" data-ch="${ch}">${esc(chartName(ch))}</button>`).join(""); }
 function renderCalc(){
   const label = S.sel; if (calc.label !== label){ calc.label = label; calcReset(); }
@@ -556,7 +565,9 @@ function renderCalc(){
   if (!F0){ $("cout").textContent = VOICE.calcNoData; $("cgrid").innerHTML = ""; $("mlab").innerHTML = ""; $("cmeter").firstElementChild.style.width = "0"; $("cfoot").textContent = ""; return; }
   const eg = calc.run === "" || !(+calc.run > 0), runPts = eg ? F0.avg : +calc.run, since = calc.since === "" ? 0 : Math.max(0, Math.round(+calc.since) || 0), back = calc.back === "" ? 0 : Math.max(0, +calc.back || 0), gb = runPts > 0 ? Math.min(1, back / runPts) : 0;
   const ses = sw ? 0 : calc.ses != null ? calc.ses : typeof cell === "number" ? (cell >= 0 ? cell + 1 : 0) : (D.sessions || []).length + 1;
-  const X = R.read(label, ch, { run: runPts, cell, type: t == null ? undefined : t, atr: A.atr, atr5: A.atr5, bar: { run: runPts, since, gb, slopeOn: calc.slope === 1, ses } });
+  // A run filled from the live helper is read as the Now column reads it: for the day and the hour it was confirmed in.
+  const en = !sw && calc.entry ? calc.entry : null;
+  const X = R.read(label, ch, Object.assign({ run: runPts, cell, type: en ? en.type : t == null ? undefined : t, atr: A.atr, atr5: A.atr5, bar: { run: runPts, since, gb, slopeOn: calc.slope === 1, ses } }, en ? { entryHour: en.hour, ymd: en.ymd } : {}));
   if (!X){ $("cout").textContent = VOICE.calcNoData; return; }
   const F = X.F, show = v => R.fmt(v);
   // the meter: the run against the average and the best
@@ -575,7 +586,7 @@ function renderCalc(){
     let g = `<tr><td class="h"></td>${sl.map(x => `<th>${x}</th>`).join("")}</tr>`;
     E.gb.forEach((gv, i) => { g += `<tr><td class="h">${gl[i]}</td>` + E.since.map((sv, j) => { const x = R.ext(ch, { run: rel, gb: gv, since: sv, slopeOn: calc.slope === 1, ses }); return `<td class="mono${i === gi && j === si ? " cur" : ""}"${x ? ` title="${x.n} bars"` : ""}>${x && x.done != null ? pc0(x.done) : "—"}</td>`; }).join("") + "</tr>"; });
     $("cgrid").innerHTML = `<caption class="d" style="caption-side:top;text-align:left;font-size:12px;padding-bottom:4px">${esc(fill(VOICE.calcGrid, { ext, slope: calc.slope === 1 ? VOICE.moving : VOICE.fading }))}</caption>` + g;
-    $("cfoot").textContent = fill(sw ? VOICE.calcFootSwing : VOICE.calcFoot, { from: E.from, ins: E.instruments || "—", n: (E.trends || 0).toLocaleString("en-GB"), ext }); }
+    $("cfoot").textContent = fill(!sw ? VOICE.calcFoot : E.run && E.run.length ? VOICE.calcFootSwingRun : VOICE.calcFootSwing, { from: E.from, ins: E.instruments || "—", n: (E.trends || 0).toLocaleString("en-GB"), ext }); }
   else { $("cgrid").innerHTML = ""; $("cfoot").textContent = ""; }
 }
 function useLive(){
@@ -583,9 +594,15 @@ function useLive(){
   const A = atrOf(label), RR = R.runRead(label, ch, run, { atr: A.atr, atr5: A.atr5, feed: NEWS.week }); if (!RR) return;
   calc.dir = run.dir > 0 ? 1 : -1; calc.run = String(+RR.pts.toPrecision(5));
   if (RR.bar){ calc.since = String(RR.bar.since); calc.back = String(+(RR.bar.gb * RR.bar.run).toPrecision(4)); calc.slope = RR.bar.slopeOn ? 1 : 0; calc.run = String(+RR.bar.run.toPrecision(5)); }
-  else { calc.since = "0"; calc.back = "0"; }
-  calc.cell = RR.R.cellId; calc.ses = RR.bar ? R.barSes(RR.bar.hour) : null;
-  calc.note = fill(VOICE.calcLiveFill, { dir: calc.dir > 0 ? VOICE.rising : VOICE.falling, chart: chartName(ch), trends: trendsOf(RR.R.cellId) }) + (RR.bar ? "" : fill(VOICE.calcLiveForming, { ext: calc.dir > 0 ? VOICE.high : VOICE.low }));
+  // With no completed bar to read: a new extreme in the forming bar is read as if the bar closed there; a trend
+  // confirmed on the forming bar is read with the bars since its extreme (the helper's count, the forming bar
+  // included), and the pull-back is left to be entered.
+  const sinceNow = run.since > 0 ? run.since : 0, fresh = RR.barState === "fresh" || (RR.barState === "justNow" && sinceNow === 0);
+  if (!RR.bar){ calc.since = fresh ? "0" : String(sinceNow); calc.back = "0"; }
+  calc.cell = RR.R.cellId; calc.ses = RR.bar ? R.barSes(RR.bar.hour) : null; calc.entry = { hour: RR.entry.hour, ymd: RR.entry.ymd, type: RR.type };
+  const ext = calc.dir > 0 ? VOICE.high : VOICE.low;
+  calc.note = fill(VOICE.calcLiveFill, { dir: calc.dir > 0 ? VOICE.rising : VOICE.falling, chart: chartName(ch), trends: trendsOf(RR.R.cellId) })
+    + (RR.bar ? "" : fill(fresh ? VOICE.calcLiveForming : RR.barState === "justNow" ? VOICE.calcLiveJust : VOICE.calcLiveNoBar, { ext, nbars: sinceNow === 1 ? "one bar" : sinceNow + " bars" }));
   $("crun").value = calc.run; $("csince").value = calc.since; $("cback").value = calc.back; renderCalc();
 }
 
@@ -627,6 +644,11 @@ function renderMini(){
     const t = typeNow(), nm = R.typeName(t), days = TYPE_DAYS[nm] || nm, one = TYPE_ONE[nm] || nm;
     parts.push(t == null ? VOICE.dayAny : S.day !== "today" ? fill(VOICE.daySet, { days }) : !we ? fill(VOICE.dayToday, { one, days })
       : t > 4 ? fill(VOICE.dayNext, { day: WD_LONG[R.wdOf(tradeYmd())], one, days }) : fill(VOICE.dayWhere, { days }));
+    // A US market holiday on the day shown: what such days did, never applied (ranges.js HOLIDAY).
+    const hy = tradeYmd(), hn = R.usHoliday(hy);
+    if (hn && S.day === "today"){ const hs = []; for (const r of D.rows) for (const c of GRP.day){ const h = R.holiday(r.label, hy, c); if (h && h.m) hs.push(h); }
+      if (hs.length){ const ms = hs.map(h => h.m), fs = hs.map(h => h.perDay);
+        parts.push(fill(VOICE.holiday, { day: we ? WD_LONG[R.wdOf(hy)] : "Today", name: hn, lo: R.fmtX(Math.min(...ms)), hi: R.fmtX(Math.max(...ms)), flo: Math.round(100 * Math.min(...fs)), fhi: pc0(Math.max(...fs)) })); } }
   } else parts.push(VOICE.swingNote);
   const lag = R.atrLag(D.atrAsOf, u.ymd);
   parts.push(A ? VOICE.atrLive : fill(lag >= 2 ? VOICE.atrOld : VOICE.atrTable, { date: dmy(D.atrAsOf), n: lag }));
@@ -653,7 +675,7 @@ $("rtbody").addEventListener("click", e => { const tr = e.target.closest("tr.i")
 $("chseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (calc.ch !== b.dataset.ch){ calc.ch = b.dataset.ch; calcReset(); } renderSide(); renderCalc(); });
 $("dirseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; calc.dir = +b.dataset.d; renderCalc(); });
 $("slopeseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; calc.slope = +b.dataset.s; renderCalc(); });
-for (const [id, k] of [["crun", "run"], ["csince", "since"], ["cback", "back"]]) $(id).addEventListener("input", e => { calc[k] = e.target.value; calc.note = ""; if (k === "run"){ calc.cell = null; calc.ses = null; } renderCalc(); });
+for (const [id, k] of [["crun", "run"], ["csince", "since"], ["cback", "back"]]) $(id).addEventListener("input", e => { calc[k] = e.target.value; calc.note = ""; if (k === "run"){ calc.cell = null; calc.ses = null; calc.entry = null; } renderCalc(); });
 $("clive").addEventListener("click", useLive);
 window.addEventListener("resize", stickAt);
 window.addEventListener("hashchange", () => { let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (R.row(h) && h !== S.sel) select(h, true); });

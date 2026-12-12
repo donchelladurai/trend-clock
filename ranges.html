@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrendClock — trend ranges</title>
+<link rel="icon" href="favicon.svg">
+<style>
+  :root{--bg:#0e131a;--panel:#141b24;--line:#26313f;--text:#e6ecf3;--muted:#8b97a7;--amber:#ffcf5c;--spike:#ff6a2a;--on:#ffffff;
+        --pad-x:22px;--wrap:1700px;--hh:0px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",Inter,system-ui,-apple-system,sans-serif}
+  a{color:var(--amber)}
+  .mono,td.n,.num{font-family:"JetBrains Mono","SF Mono",Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums}
+  header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:6}
+  @media (max-width:1240px),(max-height:820px){ header{position:static} }
+  .hwrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;padding:14px var(--pad-x) 12px;max-width:var(--wrap);margin:0 auto}
+  h1{margin:0;font-size:30px;line-height:1.1;font-weight:700}
+  h1 small{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:5px}
+  .navs{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .back{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid #6a5420;border-radius:6px;background:#2b2616;color:var(--amber);
+        font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
+  .back:hover{background:#3b3420;color:#fff}
+  .back:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .ctrl{display:flex;flex-direction:column;gap:7px;margin-left:auto;color:var(--muted);font-size:12px}
+  .ctrl .r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .ctrl .r[hidden]{display:none}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-wrap:wrap}
+  .seg button{background:#1a2330;color:var(--muted);border:0;padding:5px 10px;font:inherit;cursor:pointer;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.sel{background:#2c3c52;color:var(--on);font-weight:700}
+  .seg button:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+  .seg button:disabled{opacity:.45;cursor:default}
+  input.find,.calc input{background:#1a2330;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:5px 8px;font:inherit}
+  input.find{width:210px}
+  .livestat{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+  .livestat i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4a5667}
+  .livestat.on i{background:#58d68d;box-shadow:0 0 6px #58d68d}
+  .livestat.stale i{background:var(--amber)}
+  .mini{max-width:min(1150px, calc(100% - var(--pad-x) * 2));margin:16px auto 2px;padding:14px 20px 15px;background-color:#17212d;
+        background-image:linear-gradient(90deg,rgba(255,207,92,.10),rgba(255,207,92,.03) 45%,rgba(255,207,92,.015));
+        border:1px solid #3c4657;border-left:4px solid var(--amber);border-radius:8px;box-shadow:0 6px 22px rgba(0,0,0,.5);
+        color:var(--text);font-size:clamp(15px,.72vw,20px);line-height:1.6}
+  .mini .k{display:block;color:var(--amber);font-weight:700;line-height:1.35;margin-bottom:7px}
+  main{padding:8px var(--pad-x) 40px;max-width:var(--wrap);margin:0 auto}
+  section{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px 14px;overflow-x:auto}
+  section.tsec{overflow:visible}
+  section h2{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+  section h2 small{font-weight:400;text-transform:none;letter-spacing:.2px;opacity:.9}
+  section h2 b{color:var(--text);font-size:16px;letter-spacing:0;text-transform:none}
+  #detail{scroll-margin-top:calc(var(--hh) + 8px)}
+  /* ---- The lookup table ---- */
+  table.rt{border-collapse:separate;border-spacing:0 3px;width:100%;min-width:1141px}
+  .rt th{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;padding:4px 10px;text-align:right;white-space:nowrap;
+         position:sticky;top:var(--hh);background:var(--panel);z-index:2}
+  .rt thead tr:nth-child(2) th{top:calc(var(--hh) + 25px)}
+  .rt th.ins{text-align:left}
+  .rt th.grp{text-align:center;color:#c9d2dd;border-bottom:1px solid #33404f;font-size:12px}
+  .rt th.gl,.rt td.gl{border-left:1px solid #33404f}
+  .rt tr.g td{color:#9fb0c4;font-size:11px;text-transform:uppercase;letter-spacing:.8px;padding:12px 10px 3px;border-bottom:1px solid #2a3542;background:transparent}
+  .rt tbody tr.i{cursor:pointer}
+  .rt tbody tr.i td{background:#1a2230;padding:7px 10px;text-align:right;white-space:nowrap;vertical-align:middle}
+  .rt tbody tr.i td:first-child{border-radius:6px 0 0 6px} .rt tbody tr.i td:last-child{border-radius:0 6px 6px 0}
+  .rt tbody tr.i:hover td{background:#202b3b}
+  .rt tbody tr.i.sel td{background:#26354a;box-shadow:inset 0 1px 0 #4b6381,inset 0 -1px 0 #4b6381}
+  .rt td.ins{text-align:left !important;font-weight:700;font-size:clamp(14px,.62vw,19px);color:#dbe3ec}
+  .rt td.ins button{all:unset;cursor:pointer;display:block;width:100%}
+  .rt td.ins button:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:3px}
+  .rt td.ins small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+  .rt td.n{font-size:clamp(15px,.68vw,21px);color:#c9d2dd}
+  .rt td.avg{color:var(--on);font-weight:700}
+  .rt td.best{color:var(--amber);font-weight:700}
+  .rt td.atr{color:#9fb0c4}
+  .rt td small{display:block;font-size:10.5px;font-weight:500;color:var(--muted);font-family:"Segoe UI",Inter,system-ui,sans-serif}
+  .rt td small.wd{color:var(--amber)}
+  .rt td small.old{color:var(--spike)}
+  .rt td.thin{color:#8e9aa9 !important;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(14,19,26,.55) 4px 8px) !important}
+  .rt td.now{font-weight:700;color:#c9d2dd}
+  .rt td.now.lv1{color:var(--amber)} .rt td.now.lv2{color:var(--spike)}
+  .rt td.now.none{color:#4a5667;font-weight:400}
+  .foot{color:var(--muted);font-size:12.5px;margin-top:10px;max-width:1250px;line-height:1.5}
+  .foot b{color:#c9d2dd}
+  .empty{color:var(--muted);padding:14px 10px}
+  /* ---- The detail of one instrument ---- */
+  .dgrid{display:grid;grid-template-columns:repeat(auto-fit, minmax(470px,1fr));gap:14px}
+  .card{background:#1a2230;border:1px solid #27313f;border-radius:8px;padding:10px 12px 12px;overflow-x:auto}
+  .card h3{margin:0 0 6px;font-size:13px;font-weight:700;color:#dbe3ec;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .card h3 small{font-weight:400;color:var(--muted);font-size:12px}
+  .card h3.sp{margin-top:16px}
+  table.st{border-collapse:collapse;width:100%}
+  .st th{color:var(--muted);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;padding:3px 4px;text-align:right;white-space:nowrap}
+  .st th:first-child,.st td:first-child{text-align:left}
+  .st td{padding:4px 4px;text-align:right;white-space:nowrap;border-top:1px solid #27313f;font-size:13px;color:#c9d2dd}
+  .st td:first-child{font-family:inherit;color:#dbe3ec;font-weight:600}
+  .st td:first-child small{font-weight:400;color:var(--muted);margin-left:5px}
+  .st td.avg{color:var(--on);font-weight:700} .st td.best{color:var(--amber);font-weight:700}
+  .st tr.cur td{background:rgba(255,207,92,.09)}
+  .st tr.all td{border-top:2px solid #3a4657}
+  .st td.na{color:#5d6878}
+  .st td.thin{color:#8e9aa9;background-image:repeating-linear-gradient(45deg,transparent 0 4px,rgba(14,19,26,.45) 4px 8px)}
+  table.fx{border-collapse:collapse;margin-top:4px}
+  .fx th{color:var(--muted);font-size:10.5px;font-weight:600;padding:3px 7px;text-align:center;white-space:nowrap}
+  .fx td{padding:3px 7px;text-align:center;border-top:1px solid #27313f;font-size:12.5px;color:#c9d2dd}
+  .fx td:first-child{text-align:left;font-family:inherit;color:#dbe3ec;font-weight:600}
+  .fx td.up{color:var(--amber);font-weight:700} .fx td.dn{color:#8fc1ff;font-weight:700}
+  .fx tr.cur td{background:rgba(255,207,92,.09)}
+  .two{display:grid;grid-template-columns:minmax(340px,1.15fr) minmax(320px,1fr);gap:14px;margin-top:14px}
+  @media (max-width:1100px){ .two{grid-template-columns:1fr} }
+  .calc .r{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin:6px 0;color:#c9d2dd;font-size:13px}
+  .calc input{width:96px}
+  .calc .btn{background:#2b2616;color:var(--amber);border:1px solid #6a5420;border-radius:5px;padding:5px 10px;font:inherit;font-weight:600;cursor:pointer}
+  .calc .btn:disabled{opacity:.4;cursor:default}
+  .out{margin:8px 0 4px;font-size:14.5px;line-height:1.55;color:var(--text)}
+  .out b{color:var(--amber)}
+  .out .eg{color:var(--muted)}
+  .meter{display:block;position:relative;height:9px;margin:8px 0 2px;border-radius:5px;background:#0c1118;border:1px solid #33404f;overflow:hidden;max-width:520px}
+  .meter i{position:absolute;left:0;top:0;bottom:0;background:#6d93bb}
+  .meter.lv1 i{background:var(--amber)} .meter.lv2 i{background:var(--spike)}
+  .meter u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#aab6c5}
+  .meter u.b{background:#fff}
+  .mlab{position:relative;height:16px;max-width:520px;color:var(--muted);font-size:11px}
+  .mlab span{position:absolute;top:0;white-space:nowrap}
+  table.pg{border-collapse:collapse;margin-top:6px}
+  .pg th{color:var(--muted);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:3px 9px;text-align:center}
+  .pg td{padding:4px 10px;text-align:center;border:1px solid #27313f;font-size:13.5px;color:#c9d2dd}
+  .pg td.h{text-align:left;color:var(--muted);font-family:inherit;font-size:12px;border:0}
+  .pg td.cur{outline:2px solid var(--amber);outline-offset:-2px;color:var(--on);font-weight:700}
+  .hours{display:grid;grid-template-columns:repeat(13, minmax(30px,1fr));gap:4px;align-items:end;height:150px;margin-top:10px}
+  .hours .hc{position:relative;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+  .hours .bar{width:100%;background:#35557a;border-radius:3px 3px 0 0;position:relative;min-height:2px}
+  .hours .hc.cur .bar{background:#6d93bb}
+  .hours .tick{position:absolute;left:0;right:0;height:2px;background:var(--amber)}
+  .hours .v{position:absolute;top:4px;left:0;right:0;text-align:center;font-size:11px;color:#eef3f9;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+  .hlab{display:grid;grid-template-columns:repeat(13, minmax(30px,1fr));gap:4px;margin-top:3px;font-size:11px;color:var(--muted);text-align:center}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}
+  .mchip{padding:3px 8px;border-radius:4px;background:#1e2a3a;color:#c9d2dd;font-size:12.5px;white-space:nowrap}
+  .mchip b{color:var(--on)}
+  .mchip.f{background:#3a2a10;border:1px solid #8a6a20;color:#ffe0a8} .mchip.f b{color:var(--amber)}
+  .kv{color:#c9d2dd;font-size:13px;line-height:1.6;margin:2px 0 6px}
+  .kv b{color:var(--on)}
+  .d{color:var(--muted)}
+  @media (max-width:760px){ :root{--pad-x:12px} .ctrl{margin-left:0} .ctrl .r{justify-content:flex-start} h1{font-size:24px} }
+</style>
+</head>
+<body>
+<header id="hdr">
+<div class="hwrap">
+  <div>
+    <h1>Trend ranges<small id="sub"></small></h1>
+    <div class="navs"><a class="back" href="./">← Trend Clock</a><a class="back" href="ranges-print.html">A4 sheet to print</a><a class="back" href="brief.html">News spikes</a><a class="back" href="swing.html">Overnight swing</a></div>
+  </div>
+  <div class="ctrl">
+    <div class="r"><span class="livestat" id="livestat"><i></i><span id="livetext"></span></span>
+      <label for="find">Find</label><input class="find" id="find" type="search" placeholder="DAX, cable, gold, s&amp;p…" autocomplete="off"></div>
+    <div class="r"><span>Charts</span><div class="seg" id="grpseg"><button type="button" data-g="day">Day trading · 15 · 5 · 2-minute</button><button type="button" data-g="swing">Swing · 30-minute · 1-hour · 4-hour</button></div>
+      <span>Show</span><div class="seg" id="unitseg"><button type="button" data-u="pts">Points</button><button type="button" data-u="atr">% of a day's range</button></div></div>
+    <div class="r" id="cellrow"><span>Part of the day</span><div class="seg" id="cellseg"></div></div>
+    <div class="r" id="dayrow"><span>Day</span><div class="seg" id="dayseg"></div></div>
+  </div>
+</div>
+</header>
+<div class="mini" id="mini"><span class="k" id="minihead"></span><span id="minitext"></span></div>
+<main>
+  <section class="tsec">
+    <h2>How far a trend travels <small id="tblnote"></small></h2>
+    <table class="rt" id="rt"><thead id="rthead"></thead><tbody id="rtbody"></tbody></table>
+    <div class="foot" id="foot"></div>
+  </section>
+  <section id="detail">
+    <h2><b id="dname"></b><small id="dsub"></small></h2>
+    <p class="kv" id="datr"></p>
+    <div class="dgrid" id="dgrid"></div>
+    <div class="foot" id="cardnote"></div>
+    <div class="two">
+      <div class="card calc">
+        <h3>Is the high in? <small id="calcsub"></small></h3>
+        <div class="r"><span>Chart</span><div class="seg" id="chseg"></div>
+          <div class="seg" id="dirseg"><button type="button" data-d="1">Rising</button><button type="button" data-d="-1">Falling</button></div></div>
+        <div class="r"><label>Run so far <input id="crun" class="mono" type="number" min="0" step="any" inputmode="decimal"> points</label>
+          <label>Bars since the <span id="cext">high</span> <input id="csince" class="mono" type="number" min="0" step="1" inputmode="numeric"></label>
+          <label>Pulled back <input id="cback" class="mono" type="number" min="0" step="any" inputmode="decimal"> points</label></div>
+        <div class="r"><div class="seg" id="slopeseg"><button type="button" data-s="1">20SMA still moving</button><button type="button" data-s="0">20SMA fading</button></div>
+          <button class="btn" id="clive" type="button">Use the live run</button></div>
+        <span class="meter" id="cmeter"><i></i><u></u><u class="b"></u></span>
+        <div class="mlab" id="mlab"></div>
+        <div class="out" id="cout"></div>
+        <table class="pg" id="cgrid"></table>
+        <div class="foot" id="cfoot"></div>
+      </div>
+      <div class="card" id="side"></div>
+    </div>
+  </section>
+</main>
+<script src="news.js"></script>
+<script src="ranges.js"></script>
+<script>
+// The lookup page for trend ranges (CLAUDE.md §13): how far a trend travels from its swing low to its furthest
+// high, or high to low, wick to wick, in the points ProRealTime shows - on the day-trading charts (15-, 5- and
+// 2-minute, by the part of the day and the day type) and the swing charts (30-minute, 1-hour, 4-hour, every
+// weekday hour). Everything is read from RANGE_DATA through ranges.js, the rules the board uses too: ranges in
+// units of the daily ATR, turned into points with the current ATR - the live helper's on IG's feed, the table's
+// otherwise. This page carries no statistics of its own.
+const NAME = "Don";
+const D = RANGE_DATA, R = Ranges, DEF = D.def || {};
+const GRP = { day: (DEF.dayCharts || [15, 5, 2]).map(String), swing: (DEF.swingCharts || []).map(String) };
+const ALLCH = GRP.day.concat(GRP.swing);
+const GROUPS = Array.from(new Set(D.rows.map(r => r.group)));
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const THIN_DAYS = 250, FRESH_SEC = 180, LIVE_EVERY = 30000, NEWS_EVERY = 1800000;
+// What a trader types for an instrument, beyond its name and IG symbol.
+const ALIAS = { "FTSE 100": "ftse uk100 footsie ukx", "Germany 40": "dax dax40 ger40 de40 de30 germany", "France 40": "cac cac40 fra40 fr40 france",
+  "Wall Street": "dow dow jones djia us30 ws30", "US Tech 100": "nasdaq nasdaq100 ndx nas100 us100 ustech", "US 500": "spx sp500 s&p s&p500 us500 spx500",
+  "EUR/USD": "fiber euro eurusd", "GBP/USD": "cable pound sterling gbpusd", "AUD/USD": "aussie audusd", "USD/CAD": "loonie usdcad", "USD/JPY": "yen usdjpy",
+  "USD/CHF": "swissy franc usdchf", "NZD/USD": "kiwi nzdusd", "EUR/GBP": "pound sterling eurgbp", "EUR/AUD": "euraud", "EUR/JPY": "yen eurjpy", "EUR/CAD": "eurcad",
+  "EUR/CHF": "franc eurchf", "EUR/NZD": "eurnzd", "AUD/JPY": "yen aussie audjpy", "Spot Gold": "gold xau xauusd", "Chicago Wheat": "wheat zw grain" };
+// Every string a person reads: facts first, no exclamation marks.
+const VOICE = {
+  greet: ["Good morning, {name}.", "Good afternoon, {name}.", "Good evening, {name}."],
+  leadDay: "On your day-trading charts this is how far a trend travels from its swing low to its furthest high, or high to low, wick to wick, in ProRealTime's points: the average, the best that one trend in four exceeds, and the top tenth.",
+  leadSwing: "On your swing charts this is how far a trend travels from its swing low to its furthest high, or high to low, wick to wick, in ProRealTime's points, whatever the hour it was confirmed: the average, the best that one trend in four exceeds, and the top tenth.",
+  partNow: "The figures are for trends confirmed in the part of the day we are in: {cell}.",
+  partWeekend: "The market is shut, so the figures are for the whole trading day on {day}.",
+  partSet: "The figures are for trends confirmed in {cell}, as you chose.",
+  partGap: "This week the US clocks run an hour ahead of the UK's, so for {n} of the instruments this hour is read as their {cells}, as New York has it.",
+  cellGap: "{uk}, or {cells} on {n} rows this week",
+  dayToday: "Today is {one}: where {days} reliably run larger or smaller for an instrument, its figures are scaled and marked ×.",
+  dayNext: "{day} is {one}: where {days} reliably run larger or smaller for an instrument, its figures are scaled and marked ×.",
+  dayWhere: "Where {days} reliably run larger or smaller for an instrument, its figures are scaled and marked ×.",
+  daySet: "You chose {days}: where they reliably run larger or smaller for an instrument, its figures are scaled and marked ×.",
+  dayAny: "No day type is applied.",
+  atrLive: "The points follow today's daily ATR from IG's feed.",
+  atrTable: "The points follow the daily ATR as of {date}.",
+  atrOld: "The points follow the daily ATR as of {date}, which is {n} trading days old: start the helper, or refresh the table's ATR, to bring them up to date.",
+  liveRuns: "The Now columns read the trend in progress on each chart from the live helper.",
+  swingNote: "The day types and the regime were measured on the day-trading charts and are not applied here.",
+  sub: "swing low to furthest high, or high to low, wick to wick, in ProRealTime's points",
+  liveIg: "live · IG's feed · {n} instruments", liveIgStale: "IG's feed · last bar {age} ago · the runs are not shown",
+  liveOther: "live · {feed} feed · runs live, ATR from the table", liveOff: "no live helper · ATR as of {date}", livePending: "looking for the live helper…",
+  liveOlder: " · an older helper: restart it for the bar-level readings",
+  grpName: { day: "day-trading charts", swing: "swing charts" },
+  tblnote: "{grp} · {cell} · {day} · {unit}", unitPts: "points", unitAtr: "percent of the daily ATR",
+  cellNow: "now: {name}", cellWeekend: "the trading day (market shut)", anyHour: "any weekday hour", anyDay: "any day",
+  colIns: "Instrument", colAtr: "Daily ATR", colNow: "Now", colAvg: "Average", colBest: "Best", colTop: "Top 10%", chartHead: "{name} chart",
+  atrLiveTag: "live", atrAsOfTag: "{date}", atrOldTag: "{n} days old",
+  empty: "Nothing matches “{q}”. Try a name, an IG symbol or a nickname.",
+  thin: "a thin sample: {days} days of its own",
+  lent: "part of the weight lent by {names} ({own} its own)",
+  fb: "{name} holds too few trends to print, so this is the trading day's figure",
+  allDayTag: "all day",
+  cellTitle: "{label}, {chart} chart, {cell}: average {avg}, typical (the middle trend) {med}, one in four past {best}, one in ten past {top10}{u}. {n} trends on {days} days, {perDay} a day.{notes}",
+  dayTitle: " {days} run ×{x} here, applied.",
+  nowNone: "No trend in progress on this chart.", nowOff: "No live run: {why}.",
+  nowWhyOff: "the helper is not running", nowWhyStale: "the feed's bars are old", nowWhyOld: "the helper sends no runs",
+  nowTitle: "{dir} trend on the {chart} chart, confirmed {when}: {run} {u} from the swing {ext0} at {o} to the {ext} at {x}, further than {pctl} of {trends} go. Of those that got this far, half went on past {half} and a quarter past {quarter}.{bar}",
+  nowBar: " On the last completed bar, {since}, with {gb} of the run given back and the 20SMA {slope}, the {ext} was already in on {done} of bars like it.",
+  barMade: "which made the {ext}", barOne: "one bar after the {ext}", barN: "{n} bars after the {ext}",
+  nowFresh: " The bar now forming holds a new {ext}, so there is no bar-level reading yet.",
+  nowJust: " The trend was confirmed on the bar now forming.",
+  vs: "vs {name}",
+  rising: "rising", falling: "falling", high: "high", low: "low", moving: "still moving", fading: "fading",
+  foot: "<b>A trend</b> begins when the 20SMA's move reaches the trending level — {thDay} of a daily ATR on the 15-, 5- and 2-minute charts (its move over fifteen minutes) and {thSwing} on the 30-minute, 1-hour and 4-hour charts (its move over one bar) — and lasts while the move holds half of it. <b>Its range</b> runs from the swing low before the 20SMA confirmed it to the furthest high before it ends (the reverse for a falling trend), wick to wick: what the chart shows, not what a trade could have taken. <b>Best</b> is the range one trend in four exceeds. On the day-trading charts a trend belongs to the part of the day it was confirmed in, and a part whose figures are not pinned down to {seMax} falls back to the trading day's, marked “all day”; the swing charts count every weekday hour together, with weekends bridged as ProRealTime's average bridges them. Every range was measured in units of that day's ATR — IG's own bars for the latest months, histdata's, Dukascopy's and Yahoo's back to {from} before them — and is turned into points with the current ATR, so the table moves with the market. Hatched: fewer than {thinDays} days of its own. †: part of the weight lent by its sibling indices. Nothing here says which way price goes next.",
+  datr: "Daily ATR <b>{atr}</b> points ({src}). On eight days in ten over the last year it sat between {lo} and {hi}, typically {med}.",
+  datrSrcLive: "live, IG's feed", datrSrcTable: "as of {date}",
+  regimeUp: " It stands {pct} above its level five trading days ago; trends in such weeks ran ×{f} the size, and the day-trading figures allow for it.",
+  regimeDown: " It stands {pct} below its level five trading days ago; trends in such weeks ran ×{f} the size, and the day-trading figures allow for it.",
+  regimeFlat: " It stands within 2% of its level five trading days ago.",
+  dsub: "{ig} · {group}",
+  cardSub: "{n} trends · {days} days · {from} to {to}", cardThin: " · thin",
+  thCell: "Confirmed", thAvg: "Average", thMed: "Typical", thBest: "Best", thTop: "Top 10%", thMade: "Made", thLeft: "Left", thDay: "A day",
+  cardNote: "Typical is the middle trend and Best the range one in four exceeds. Made is how far a trend has typically come by the bar on which the 20SMA confirms it, Left what typically remains after that bar's close (none at all on {nomore} of trends: their furthest wick was already made). A day: trends confirmed per day. — marks a part of the day with too few trends to print.",
+  cardNoteSwing: "Typical is the middle trend and Best the range one in four exceeds. Made is how far a trend has typically come by the bar on which the 20SMA confirms it, Left what typically remains after that bar's close (none at all on {nomore} of trends: their furthest wick was already made). A day: trends confirmed per day, at any hour.",
+  anyHourRow: "Any hour",
+  calcSub: "what trends that got this far went on to do",
+  calcOut: "A run of <b>{run}</b> points is further than <b>{pctl}</b> of {trends} on the {chart} chart go. Of the trends that got this far, half went on past <b>{half}</b> points and a quarter past <b>{quarter}</b>.",
+  calcOutEg: "For example, a run as long as the average, <b>{run}</b> points, is further than <b>{pctl}</b> of {trends} on the {chart} chart go. Of the trends that got this far, half went on past <b>{half}</b> points and a quarter past <b>{quarter}</b>.",
+  calcBar: " With {where}, {back} given back and the 20SMA {slope}, the {ext} was already in on <b>{done}</b> of bars like this; on {p60} price went past it {within}, and on average the trend went on {more} points further.",
+  whereMade: "the {ext} made on the latest bar", whereOne: "one bar since the {ext}", whereN: "{n} bars since the {ext}", backNone: "nothing",
+  calcWide: " (too few bars of exactly this kind: read across {what})", wideWhat: ["", "every session", "every run size", "every session and run size"],
+  withinHour: "within the hour", withinBars: "within the next {n} bars",
+  calcGrid: "The {ext} already in, by how far price has pulled back (rows) and bars since the {ext} (columns), for this run with the 20SMA {slope}:",
+  calcFoot: "Counted on every completed bar of every trend from {from} on {ins} instruments, {n} trends: the share of bars whose trend made no further {ext}. The run enters sized against the middle trend of its part of the day; how far price has pulled back, how long since the {ext} and whether the 20SMA is still moving say more about whether the {ext} is in than the run's size does.",
+  calcFootSwing: "Counted on every completed bar of every trend from {from} on {ins} instruments, {n} trends: the share of bars whose trend made no further {ext}, by how far price has pulled back, how long since the {ext} and whether the 20SMA is still moving. The swing charts hold too few trends to split by the run's size as well.",
+  calcNoLive: "No live run on this chart.", calcNoLiveSwing: "The live helper reads the day-trading charts only.", calcLiveFill: "Filled from the live {dir} run on the {chart} chart, read against {trends} as the Now column reads it.",
+  calcLiveForming: " The bar now forming holds a new {ext}: it is read as if it closed there.",
+  calcNoData: "No figures for this instrument on this chart.",
+  hoursHead: "By the hour the trend is confirmed", hoursSub: "{chart} chart · average, best as a tick", hoursNone: "Too few trends hour by hour on this instrument to draw.",
+  hoursSwing: "The swing charts count every weekday hour together: a trend there runs for hours or days.",
+  fxHead: "Day types", fxSub: "{chart} chart · applied multipliers", fxNone: "No day type runs reliably differently for {label} on the {chart} chart.",
+  segHead: "Months and direction", segSub: "against the instrument's usual, once the ATR is allowed for · shown, not applied",
+  segThin: "fewer than 500 days on this chart: not measured", segFlag: "Marked: a difference that holds in both halves of the history and on at least two charts.",
+  rec: "Largest since {from}, against the ATR of its day: {r} daily ATRs on {date}, {dir} — {pts} points then, {now} at today's ATR.",
+  timing: "Typical timing: {a} from the swing to confirmation, then {b} to the furthest wick; the trend ran on {c} after it.",
+  xmas: "Christmas fortnight (22 Dec – 2 Jan), {cls} on the 5-minute chart: trends ran ×{m} the size (±{se}) and ×{f} as many a day. Shown, not applied.",
+  gap: "The US and UK clocks are out of step this week: the US session arrives an hour early on the UK clock, and the parts of the day move with it for the instruments that follow New York."
+};
+const $ = id => document.getElementById(id);
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? String(v[k]) : m);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
+const pad = n => String(n).padStart(2, "0");
+const dm = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]}` : "—"; };
+const dmy = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : "—"; };
+const pct = p => p == null || !isFinite(p) ? "—" : p >= 0.995 ? "more than 99%" : p < 0.005 ? "under 1%" : Math.round(p * 100) + "%";
+const pc0 = p => p == null || !isFinite(p) ? "—" : Math.round(p * 100) + "%";
+const hm = h => `${pad(Math.floor(h))}:${pad(Math.round((h % 1) * 60) % 60)}`;
+const dur = m => m == null || !isFinite(m) ? "—" : m < 90 ? `${Math.round(m)} min` : m < 2880 ? `${(m / 60).toFixed(m < 600 ? 1 : 0)} h` : `${(m / 1440).toFixed(1)} days`;
+const store = { get(k){ try { return localStorage.getItem("ranges." + k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem("ranges." + k, v); } catch (e) {} } };
+const TYPE_DAYS = { Mon: "Mondays", Tue: "Tuesdays", Wed: "Wednesdays", Thu: "Thursdays", Fri: "Fridays", Payrolls: "payroll days", Fed: "Fed decision days", "Fed minutes": "days of the Fed's minutes" };
+const TYPE_ONE = { Mon: "a Monday", Tue: "a Tuesday", Wed: "a Wednesday", Thu: "a Thursday", Fri: "a Friday", Payrolls: "a payroll day", Fed: "a Fed decision day", "Fed minutes": "the day of the Fed's minutes" };
+const cap = s => String(s).replace(/^./, c => c.toUpperCase());
+// "US open trends", "the night's trends", "the trading day's trends".
+const trendsOf = id => id === -1 ? "the trading day's trends" : typeof id === "string" ? cellName(id) + "'s trends" : cellName(id) + " trends";
+const WD_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const chartName = ch => R.chartName(ch);
+const cellName = id => id === -1 ? "the trading day" : typeof id === "string" ? ({ night: "the night", early: "the early morning", late: "the late evening" })[id] || id : (D.sessions[id] || [])[2] || "—";
+// The UK hours of a cell: for an instrument, as they fall today (the clock-gap weeks move the US hours).
+const cellSpanText = (id, label) => { const s = label ? R.cellSpan(label, id, nowUk().ymd) : (c => c && [c.from, c.to])(R.cellInfo(id)); return s ? `${pad(s[0])}:00–${pad(s[1] % 24)}:00` : ""; };
+
+// ---- the clock: today, and the trading day the figures are for -------------------------------------------
+const nowUk = () => R.ukAt(Date.now());
+const isWeekend = ymd => R.wdOf(ymd) > 4;
+const tradeYmd = () => { const u = nowUk(), w = R.wdOf(u.ymd); return w > 4 ? R.addDays(u.ymd, 7 - w) : u.ymd; };
+
+// ---- state: the choices, those of the cell and the day kept for the UK day they were made on ---------------
+const S = { grp: "day", unit: "pts", cell: "now", day: "today", sel: null, q: "" };
+const CELL_VALUES = ["now", "-1", "0", "1", "2", "3", "4", "night", "early", "late"];
+const dayValues = () => ["today", "any"].concat((R.TYPES || []).map((t, i) => String(i)));
+(function init(){
+  // ?charts=day|swing (the overnight page links with swing) wins over the stored choice, and is kept.
+  let qg = null; try { qg = new URLSearchParams(location.search).get("charts"); } catch (e) {}
+  const g = qg === "day" || qg === "swing" ? qg : store.get("grp"); if (g === "day" || (g === "swing" && GRP.swing.length)) S.grp = g;
+  if (qg && S.grp === qg) store.set("grp", qg);
+  const u = store.get("unit"); if (u === "pts" || u === "atr") S.unit = u;
+  const dated = k => { const v = store.get(k), m = v ? /^(.*)@(\d{4}-\d{2}-\d{2})$/.exec(v) : null; return m && m[2] === nowUk().ymd ? m[1] : null; };
+  const c = dated("cell"); if (c != null && CELL_VALUES.includes(c)) S.cell = c;
+  const d = dated("day"); if (d != null && dayValues().includes(d)) S.day = d;
+  let h = ""; try { h = decodeURIComponent((location.hash || "").slice(1)); } catch (e) { h = ""; }
+  const st = store.get("sel");
+  S.sel = R.row(h) ? h : R.row(st) ? st : (R.row("Germany 40") ? "Germany 40" : D.rows[0].label);
+})();
+const cellVal = v => v === "now" ? "now" : /^-?\d$/.test(v) ? +v : v;
+// The cell a row is read in: the one chosen, or the part of the day now (by the instrument's own clock in the
+// clock-gap weeks), or the trading day at a weekend. The swing charts have one cell, every weekday hour.
+function cellFor(label){
+  if (S.grp === "swing") return -1;
+  if (S.cell !== "now") return cellVal(S.cell);
+  const u = nowUk(); if (isWeekend(u.ymd)) return -1;
+  return R.cellIdAt(R.cellHour(label, u.hour, u.ymd));
+}
+// The day type: today's (from the calendar feed and the dated list), a chosen one, or none.
+function typeNow(){ if (S.day === "any") return null; if (S.day !== "today") return +S.day; return R.dayType(tradeYmd(), NEWS.week); }
+// In the clock-gap weeks the part of the day now differs by instrument: the rows read in another cell than the UK clock's.
+function gapMoved(){ if (S.grp !== "day" || S.cell !== "now") return null; const u = nowUk(); if (isWeekend(u.ymd) || !R.clockGap(u.ymd)) return null;
+  const uk = R.cellIdAt(u.hour), moved = D.rows.filter(r => cellFor(r.label) !== uk); if (!moved.length) return null;
+  const cells = Array.from(new Set(moved.map(r => cellFor(r.label)))).map(id => cellName(id).replace(/^the /, ""));
+  return { n: moved.length, cells: cells.join(" and ") }; }
+
+// ---- the live helper ---------------------------------------------------------------------------------------
+const LIVE_URL = (location.protocol.startsWith("http") && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? "live.json" : "http://localhost:8787/live.json";
+const LV = { state: "pending", feed: null, ins: {}, n: 0, nFresh: 0, oldest: 0, at: 0, older: false };
+async function loadLive(){
+  try {
+    const res = await fetch(LIVE_URL, { cache: "no-store" }); if (!res.ok) throw new Error("status " + res.status);
+    const j = await res.json(), now = Date.now(), ins = {}; let n = 0, nFresh = 0, oldest = 0, youngest = Infinity, older = false;
+    for (const [label, x] of Object.entries(j.instruments || {})){ if (!R.row(label)) continue;
+      const e = { ageSec: x.ageSec != null ? x.ageSec : Math.max(0, Math.round((now - (x.lastBar || 0) - 60000) / 1000)), delayMin: x.delayMin || 0, atr: x.atr > 0 ? x.atr : null, atr5: x.atr5 > 0 ? x.atr5 : null, atrAsOf: x.atrAsOf || null, lastBar: x.lastBar || null, run: x.run || null };
+      e.fresh = !!e.lastBar && e.ageSec <= FRESH_SEC + e.delayMin * 60;
+      if (!x.run || Object.values(x.run).some(r => r && !("bar" in r))) older = true;
+      ins[label] = e; n++; if (e.fresh){ nFresh++; oldest = Math.max(oldest, e.ageSec); } youngest = Math.min(youngest, e.ageSec); }
+    if (n && !nFresh) oldest = youngest;
+    Object.assign(LV, { state: n ? "ok" : "failed", feed: j.feed || null, ins, n, nFresh, oldest, at: now, older });
+  } catch (e) { if (!(LV.state === "ok" && Date.now() - LV.at < 3 * LIVE_EVERY)) LV.state = "failed"; }
+  render();
+}
+// The ATR a row is scaled by: the helper's when it runs on IG's feed (the table's scale) and has seen at least the
+// days the table has, the table's otherwise.
+const liveAtrOk = e => !!e && e.atr > 0 && !(e.atrAsOf && D.atrAsOf && e.atrAsOf < D.atrAsOf);
+function atrOf(label){ const e = LV.state === "ok" && LV.feed === "ig" ? LV.ins[label] : null;
+  return liveAtrOk(e) ? { atr: R.atrPts(label, e.atr), atr5: e.atr5 > 0 ? R.atrPts(label, e.atr5) : undefined, live: true } : { atr: undefined, atr5: undefined, live: false }; }
+function runOf(label, ch){ const e = LV.state === "ok" ? LV.ins[label] : null; return e && e.fresh && e.run ? e.run[ch] || null : null; }
+
+// ---- the calendar (news.js), for the day type ------------------------------------------------------------
+const NEWS = { state: "pending", week: [] };
+async function loadNews(){
+  try { const w = await NewsFeed.fetchWeek("data/ff_week.json"); NEWS.week = NewsFeed.prepare(w.raw, D.rows.map(r => r.label)); NEWS.state = "ok"; }
+  catch (e) { NEWS.state = "failed"; }
+  render();
+}
+
+// ---- figures -------------------------------------------------------------------------------------------------
+const fmtV = v => v == null || !isFinite(v) ? "—" : S.unit === "atr" ? (v >= 10 ? Math.round(v) + "%" : v.toFixed(1) + "%") : R.fmt(v);
+function figs(label, ch, cell){ const A = atrOf(label), t = typeNow(); return R.figures(label, ch, { cell, type: t == null ? undefined : t, atr: A.atr, atr5: A.atr5, unit: S.unit === "atr" ? "atr" : undefined }); }
+const isThin = F => F && F.days < THIN_DAYS && !(F.own < 0.995);
+const isLent = F => F && F.lent > 0 && F.own < 0.995;
+function noteOf(F, label, wanted){
+  const out = []; if (!F) return "";
+  if (F.fallback) out.push(" " + fill(VOICE.fb, { name: cellName(wanted) }).replace(/^./, c => c.toUpperCase()) + ".");
+  if (isLent(F)) out.push(" " + fill(VOICE.lent, { names: (F.lean || []).join(" and "), own: pc0(F.own) }).replace(/^./, c => c.toUpperCase()) + ".");
+  if (isThin(F)) out.push(" " + fill(VOICE.thin, { days: F.days }).replace(/^./, c => c.toUpperCase()) + ".");
+  if (F.factor !== 1) out.push(fill(VOICE.dayTitle, { days: cap(TYPE_DAYS[R.typeName(F.type)] || R.typeName(F.type)), x: R.fmtX(F.factor) }));
+  return out.join("");
+}
+function cellTitle(label, ch, F, wanted){
+  return fill(VOICE.cellTitle, { label, chart: chartName(ch), cell: R.isSwing(ch) ? VOICE.anyHour : cellName(F.cellId) + (F.cellId === -1 ? "" : ` (${cellSpanText(F.cellId, label)} UK)`), avg: fmtV(F.avg), med: fmtV(F.med), best: fmtV(F.best), top10: fmtV(F.top10),
+    u: S.unit === "atr" ? " of the daily ATR" : " points", n: F.n + (F.lent ? ` (+${F.lent} lent)` : ""), days: F.days, perDay: F.perDay != null ? F.perDay.toFixed(2) : "—", notes: noteOf(F, label, wanted) });
+}
+
+// ---- the table -------------------------------------------------------------------------------------------------
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9&]+/g, " ").trim();
+const HAY = new Map(D.rows.map(r => [r.label, " " + norm(`${r.label} ${r.label.replace(/\W/g, "")} ${(r.ig || "").replace(/^IG:/, "")} ${ALIAS[r.label] || ""} ${r.group}`) + " "]));
+function matches(label, q){ const toks = norm(q).split(" ").filter(Boolean); if (!toks.length) return true; const h = HAY.get(label) || ""; return toks.every(t => h.includes(" " + t)); }
+function showNow(){ return S.grp === "day" && LV.state === "ok" && LV.nFresh > 0; }
+function nowCell(label, ch){
+  const e = LV.state === "ok" ? LV.ins[label] : null;
+  if (!e) return { html: "—", cls: "none", title: fill(VOICE.nowOff, { why: VOICE.nowWhyOff }) };
+  if (!e.fresh) return { html: "—", cls: "none", title: fill(VOICE.nowOff, { why: VOICE.nowWhyStale }) };
+  if (!e.run) return { html: "—", cls: "none", title: fill(VOICE.nowOff, { why: VOICE.nowWhyOld }) };
+  const run = e.run[ch]; if (!run) return { html: "—", cls: "none", title: VOICE.nowNone };
+  const A = atrOf(label), RR = R.runRead(label, ch, run, { atr: A.atr, atr5: A.atr5, feed: NEWS.week }); if (!RR) return { html: "—", cls: "none", title: VOICE.nowNone };
+  const X = RR.R, F = X.F, up = run.dir > 0, ext = up ? VOICE.high : VOICE.low, u = S.unit === "atr" ? "% of the ATR" : "points";
+  const val = S.unit === "atr" ? RR.pts / F.atr * 100 : RR.pts, n0 = RR.bar ? RR.bar.since : 0;
+  let bar = ""; if (RR.bar && X.ext) bar = fill(VOICE.nowBar, { since: fill(n0 === 0 ? VOICE.barMade : n0 === 1 ? VOICE.barOne : VOICE.barN, { n: n0, ext }), ext, gb: pc0(RR.bar.gb), slope: RR.bar.slopeOn ? VOICE.moving : VOICE.fading, done: pc0(X.ext.done) });
+  else if (RR.barState === "fresh") bar = fill(VOICE.nowFresh, { ext }); else if (RR.barState === "justNow") bar = VOICE.nowJust;
+  const ukT = ms => { const k = R.ukAt(ms); return `${k.wd} ${hm(k.hour)}`; }, px = p => String(+(+p).toPrecision(6));
+  const title = fill(VOICE.nowTitle, { dir: up ? "A rising" : "A falling", chart: chartName(ch), when: ukT(run.entry), run: fmtV(val), u, ext0: up ? VOICE.low : VOICE.high, ext, o: `${px(run.o[1])} (${ukT(run.o[0])})`, x: `${px(run.x[1])} (${ukT(run.x[0])})`,
+    trends: trendsOf(X.cellId), pctl: pct(X.pctl), half: fmtV(S.unit === "atr" ? X.half / F.atr * 100 : X.half), quarter: fmtV(S.unit === "atr" ? X.quarter / F.atr * 100 : X.quarter), bar });
+  const tag = X.cellId === -1 ? "" : `<small>${esc(fill(VOICE.vs, { name: cellName(X.cellId).replace(/^the /, "") }))}</small>`;
+  return { html: `${up ? "▲" : "▼"} ${fmtV(val)}${tag}`, cls: "lv" + X.level, title };
+}
+function renderTable(){
+  const chs = GRP[S.grp], now = showNow(), per = now ? 4 : 3;
+  const h1 = `<tr><th class="ins" rowspan="2">${VOICE.colIns}</th><th rowspan="2">${VOICE.colAtr}</th>` + chs.map(ch => `<th class="grp gl" colspan="${per}">${esc(fill(VOICE.chartHead, { name: chartName(ch) }))}</th>`).join("") + "</tr>";
+  const h2 = "<tr>" + chs.map(() => (now ? `<th class="gl">${VOICE.colNow}</th><th>${VOICE.colAvg}</th>` : `<th class="gl">${VOICE.colAvg}</th>`) + `<th>${VOICE.colBest}</th><th>${VOICE.colTop}</th>`).join("") + "</tr>";
+  $("rthead").innerHTML = h1 + h2;
+  const ncol = 2 + chs.length * per, lag = R.atrLag(D.atrAsOf, nowUk().ymd);
+  let html = "", shown = 0;
+  for (const g of GROUPS){
+    const rows = D.rows.filter(r => r.group === g && matches(r.label, S.q)); if (!rows.length) continue;
+    html += `<tr class="g"><td colspan="${ncol}">${esc(g)}</td></tr>`;
+    for (const r of rows){ shown++;
+      const A = atrOf(r.label), atrPts = A.live ? A.atr : r.atr ? r.atr.v : null;
+      const atrTag = A.live ? `<small>${VOICE.atrLiveTag}</small>` : lag >= 2 ? `<small class="old">${fill(VOICE.atrOldTag, { n: lag })}</small>` : `<small>${fill(VOICE.atrAsOfTag, { date: dm(r.atr && r.atr.asOf) })}</small>`;
+      let tds = `<td class="ins"><button type="button" data-l="${esc(r.label)}">${esc(r.label)}<small>${esc((r.ig || "").replace(/^IG:/, ""))}</small></button></td><td class="n atr">${R.fmt(atrPts)}${atrTag}</td>`;
+      for (const ch of chs){
+        const wanted = cellFor(r.label), F = figs(r.label, ch, wanted);
+        if (now){ const N = nowCell(r.label, ch); tds += `<td class="n now gl ${N.cls}" title="${esc(N.title)}">${N.html}</td>`; }
+        if (!F){ tds += `<td class="n${now ? "" : " gl"}">—</td><td class="n">—</td><td class="n">—</td>`; continue; }
+        const title = esc(cellTitle(r.label, ch, F, wanted)), thin = isThin(F) ? " thin" : "", mark = isLent(F) ? "†" : "";
+        const small = F.fallback ? `<small>${VOICE.allDayTag}</small>` : F.factor !== 1 ? `<small class="wd">×${R.fmtX(F.factor)} ${esc(R.typeName(F.type) || "")}</small>` : "";
+        tds += `<td class="n avg${now ? "" : " gl"}${thin}" title="${title}">${fmtV(F.avg)}${mark}${small}</td><td class="n best${thin}" title="${title}">${fmtV(F.best)}</td><td class="n${thin}" title="${title}">${fmtV(F.top10)}</td>`;
+      }
+      html += `<tr class="i${r.label === S.sel ? " sel" : ""}" data-l="${esc(r.label)}">${tds}</tr>`;
+    }
+  }
+  if (!shown) html = `<tr><td class="empty" colspan="${ncol}">${esc(fill(VOICE.empty, { q: S.q }))}</td></tr>`;
+  const act = document.activeElement, keep = act && act.dataset && act.closest && act.closest("#rtbody") ? act.dataset.l : null;
+  $("rtbody").innerHTML = html;
+  if (keep){ const b = $("rtbody").querySelector(`button[data-l="${CSS.escape(keep)}"]`); if (b) b.focus(); }
+  const unit = S.unit === "atr" ? VOICE.unitAtr : VOICE.unitPts, t = typeNow();
+  const gm = gapMoved(), ukCell = cellName(R.cellIdAt(nowUk().hour));
+  const cellTxt = S.grp === "swing" ? VOICE.anyHour : S.cell === "now" ? (isWeekend(nowUk().ymd) ? VOICE.cellWeekend : fill(VOICE.cellNow, { name: gm ? fill(VOICE.cellGap, { uk: ukCell, cells: gm.cells, n: gm.n }) : ukCell })) : cellName(cellVal(S.cell));
+  const dayTxt = S.grp === "swing" ? VOICE.anyDay : t == null ? VOICE.anyDay : TYPE_DAYS[R.typeName(t)] || R.typeName(t);
+  $("tblnote").textContent = fill(VOICE.tblnote, { grp: VOICE.grpName[S.grp], cell: cellTxt, day: dayTxt, unit });
+  const th = DEF.th || {}, thp = chs0 => chs0.map(ch => th[ch] != null ? (th[ch] * 100).toFixed(2) + "%" : "—").join(", ").replace(/, ([^,]*)$/, " and $1");
+  const from = D.rows.reduce((a, r) => Object.values(r.c || {}).reduce((b, c) => c && c.from && c.from < b ? c.from : b, a), "9999");
+  $("foot").innerHTML = fill(VOICE.foot, { thDay: thp(GRP.day), thSwing: thp(GRP.swing), seMax: Math.round((DEF.seMax || 0.075) * 1000) / 10 + "%", from: from.slice(0, 4), thinDays: THIN_DAYS });
+}
+
+// ---- the detail of one instrument -------------------------------------------------------------------------------
+function card(label, ch){
+  const c = R.chart(label, ch), name = esc(fill(VOICE.chartHead, { name: chartName(ch) }));
+  if (!c) return `<div class="card"><h3>${name}</h3><p class="d">${esc(VOICE.calcNoData)}</p></div>`;
+  const sw = R.isSwing(ch), ids = sw ? [-1] : [0, 1, 2, 3, 4, -1, "night", "early", "late"], cur = cellFor(label);
+  const head = `<tr><th>${VOICE.thCell}</th><th>${VOICE.thAvg}</th><th>${VOICE.thMed}</th><th>${VOICE.thBest}</th><th>${VOICE.thTop}</th><th>${VOICE.thMade}</th><th>${VOICE.thLeft}</th><th>${VOICE.thDay}</th></tr>`;
+  let body = "";
+  for (const id of ids){
+    const raw = id === -1 ? c.all : typeof id === "string" ? c.out && c.out[id] : c.ses && c.ses[id];
+    const nm = sw ? VOICE.anyHourRow : id === -1 ? "Trading day" : R.cellInfo(id).name, span = sw ? "" : `<small>${cellSpanText(id, label)}</small>`;
+    const cls = (id === -1 && !sw ? "all " : "") + (id === cur || (sw && id === -1) ? "cur" : "");
+    if (!raw){ body += `<tr class="${cls}"><td>${esc(nm)}${span}</td>` + "<td class=\"na\" title=\"too few trends to print\">—</td>".repeat(7) + "</tr>"; continue; }
+    const F = figs(label, ch, id), thin = isThin(F) ? " thin" : "", t = esc(cellTitle(label, ch, F, id));
+    body += `<tr class="${cls}" title="${t}"><td>${esc(nm)}${span}${F.factor !== 1 ? ` <small>×${R.fmtX(F.factor)}</small>` : ""}</td><td class="n avg${thin}">${fmtV(F.avg)}${isLent(F) ? "†" : ""}</td><td class="n${thin}">${fmtV(F.med)}</td><td class="n best${thin}">${fmtV(F.best)}</td><td class="n${thin}">${fmtV(F.top10)}</td><td class="n${thin}">${fmtV(F.conf)}</td><td class="n${thin}">${fmtV(F.left)}</td><td class="n${thin}">${F.perDay != null ? F.perDay.toFixed(2) : "—"}</td></tr>`;
+  }
+  const sub = fill(VOICE.cardSub, { n: (c.n || 0).toLocaleString("en-GB"), days: (c.days || 0).toLocaleString("en-GB"), from: dmy(c.from), to: dmy(c.to) }) + (c.days < THIN_DAYS ? VOICE.cardThin : "");
+  return `<div class="card"><h3>${name} <small>${esc(sub)}</small></h3><table class="st mono">${head}${body}</table></div>`;
+}
+function renderDetail(){
+  const label = S.sel, r = R.row(label); if (!r) return;
+  const chs = GRP[S.grp], A = atrOf(label), atr = A.live ? A.atr : r.atr ? r.atr.v : null;
+  $("dname").textContent = label;
+  $("dsub").textContent = fill(VOICE.dsub, { ig: (r.ig || "").replace(/^IG:/, "IG "), group: r.group });
+  let t = fill(VOICE.datr, { atr: R.fmt(atr), src: A.live ? VOICE.datrSrcLive : fill(VOICE.datrSrcTable, { date: dmy(r.atr && r.atr.asOf) }), lo: R.fmt(r.atr && r.atr.lo), hi: R.fmt(r.atr && r.atr.hi), med: R.fmt(r.atr && r.atr.med) });
+  if (S.grp === "day"){ const rg = R.regime(label, A.atr, A.atr5);
+    if (rg.on && rg.ratio > 0) t += Math.abs(rg.ratio - 1) < 0.02 ? VOICE.regimeFlat : fill(rg.ratio > 1 ? VOICE.regimeUp : VOICE.regimeDown, { pct: (Math.abs(rg.ratio - 1) * 100).toFixed(Math.abs(rg.ratio - 1) < 0.1 ? 1 : 0) + "%", f: R.fmtX(rg.f) }); }
+  else t += " " + VOICE.swingNote;
+  $("datr").innerHTML = t;
+  $("dgrid").innerHTML = chs.map(ch => card(label, ch)).join("");
+  const nm = chs.map(ch => R.chart(label, ch)).filter(Boolean).map(c => c.all.nomore).filter(x => x != null);
+  $("cardnote").textContent = fill(S.grp === "swing" ? VOICE.cardNoteSwing : VOICE.cardNote, { nomore: nm.length ? `${pc0(Math.min(...nm))}–${pc0(Math.max(...nm))}` : "—" });
+  renderSide();
+  renderCalc();
+}
+function renderSide(){
+  const label = S.sel, r = R.row(label), chs = GRP[S.grp], sw = S.grp === "swing", calcCh = GRP.day.includes(calc.ch) ? calc.ch : "5";
+  let html = "";
+  // the hours (day-trading charts)
+  html += `<h3>${VOICE.hoursHead} <small>${esc(sw ? "" : fill(VOICE.hoursSub, { chart: chartName(calcCh) }))}</small></h3>`;
+  if (sw) html += `<p class="kv d">${esc(VOICE.hoursSwing)}</p>`;
+  else { const A = atrOf(label), t = typeNow(), H = R.hours(label, calcCh, { type: t == null ? undefined : t, atr: A.atr, atr5: A.atr5, unit: S.unit === "atr" ? "atr" : undefined }), ok = H.filter(Boolean);
+    if (ok.length < 3) html += `<p class="kv d">${esc(VOICE.hoursNone)}</p>`;
+    else { const mx = Math.max(...ok.map(h => h.best)), u = nowUk(), curH = isWeekend(u.ymd) ? -1 : Math.floor(R.cellHour(label, u.hour, u.ymd));
+      html += `<div class="hours">` + H.map((h, i) => { const hh = (D.hours || [])[i]; if (!h) return `<div class="hc" title="${pad(hh)}:00–${pad(hh + 1)}:00 UK: too few trends, or too scattered, to print"></div>`;
+        return `<div class="hc${hh === curH ? " cur" : ""}" title="${pad(hh)}:00–${pad(hh + 1)}:00 UK: average ${fmtV(h.avg)}, typical ${fmtV(h.med)}, best ${fmtV(h.best)}, top 10% ${fmtV(h.top10)}; ${h.perDay != null ? h.perDay.toFixed(2) : "—"} a day over ${h.days} days"><div class="bar" style="height:${(100 * h.avg / mx).toFixed(1)}%"><span class="v">${fmtV(h.avg)}</span></div><div class="tick" style="bottom:${(100 * h.best / mx).toFixed(1)}%"></div></div>`; }).join("") + `</div>`;
+      html += `<div class="hlab">${(D.hours || []).map(h => `<span>${pad(h)}</span>`).join("")}</div>`; } }
+  // the day types (day-trading charts)
+  if (!sw){ const c = R.chart(label, calcCh), T = R.TYPES || [], cells = (D.dayfx && D.dayfx.cells) || [];
+    html += `<h3 class="sp">${VOICE.fxHead} <small>${esc(fill(VOICE.fxSub, { chart: chartName(calcCh) }))}</small></h3>`;
+    const fx = c && c.fx, cols = fx ? cells.map((x, k) => k).filter(k => fx.some(row => row && row[k] != null)) : [], rows = fx ? T.map((x, g) => g).filter(g => fx[g] && cols.some(k => fx[g][k] != null)) : [];
+    if (!rows.length) html += `<p class="kv d">${esc(fill(VOICE.fxNone, { label, chart: chartName(calcCh) }))}</p>`;
+    else { const tn = typeNow();
+      html += `<table class="fx mono"><tr><th></th>${cols.map(k => `<th>${esc(cells[k])}</th>`).join("")}</tr>` + rows.map(g => `<tr class="${g === tn ? "cur" : ""}"><td>${esc(T[g])}</td>${cols.map(k => { const m = fx[g][k]; return m == null ? "<td></td>" : `<td class="${m > 1 ? "up" : "dn"}">×${R.fmtX(m)}</td>`; }).join("")}</tr>`).join("") + `</table>`; } }
+  // months and direction
+  html += `<h3 class="sp">${VOICE.segHead} <small>${esc(VOICE.segSub)}</small></h3>`;
+  let anyFlag = false;
+  for (const ch of chs){ const c = R.chart(label, ch); if (!c) continue; const sg = c.seg;
+    if (!sg || !sg.ok || !sg.mo){ html += `<p class="kv"><b>${esc(chartName(ch))}</b> <span class="d">${esc(VOICE.segThin)}</span></p>`; continue; }
+    const mo = sg.mo.m.map((m, i) => { const f = sg.mo.on && sg.mo.on[i]; anyFlag = anyFlag || !!f; return `<span class="mchip${f ? " f" : ""}">${MONTHS[i]} <b>×${m == null ? "—" : R.fmtX(m)}</b></span>`; }).join("");
+    const dr = sg.dir ? [0, 1].map(i => { const f = sg.dir.on && sg.dir.on[i]; anyFlag = anyFlag || !!f; return `<span class="mchip${f ? " f" : ""}">${i ? "falling" : "rising"} <b>×${sg.dir.m[i] == null ? "—" : R.fmtX(sg.dir.m[i])}</b></span>`; }).join("") : "";
+    html += `<p class="kv" style="margin-bottom:0"><b>${esc(chartName(ch))}</b></p><div class="chips">${mo}${dr}</div>`; }
+  if (anyFlag) html += `<p class="kv d">${esc(VOICE.segFlag)}</p>`;
+  // timing, records, the calendar
+  const facts = [];
+  for (const ch of chs){ const c = R.chart(label, ch); if (!c) continue; const m = c.all.mins || [];
+    const A = atrOf(label), atrNow = A.live ? A.atr : r.atr ? r.atr.v : null;
+    facts.push(`<b>${esc(chartName(ch))}</b> · ` + esc(fill(VOICE.timing, { a: dur(m[0]), b: dur(m[1]), c: dur(m[3]) })) + (c.rec ? " " + esc(fill(VOICE.rec, { from: (c.from || "").slice(0, 4), r: c.rec.r.toFixed(1), pts: R.fmt(c.rec.pts), now: atrNow > 0 ? R.fmt(c.rec.r * atrNow) : "—", date: dmy(c.rec.date), dir: c.rec.dir > 0 ? "rising" : "falling" })) : "")); }
+  const md = nowUk().ymd.slice(5);
+  if (!sw && (md >= "12-01" || md <= "01-02") && r.cls && D.cal && D.cal["5"] && D.cal["5"][r.cls]){ const h = D.cal["5"][r.cls].holiday; if (h && h.m) facts.push(esc(fill(VOICE.xmas, { cls: r.cls === "FX" ? "FX" : r.cls === "Gold" ? "gold" : r.cls + "'s indices", m: R.fmtX(h.m), se: h.se, f: R.fmtX(h.perDay) }))); }
+  if (!sw && R.clockGap(nowUk().ymd)) facts.push(esc(VOICE.gap));
+  html += facts.map(f => `<p class="kv">${f}</p>`).join("");
+  $("side").innerHTML = html;
+}
+
+// ---- the calculator: is the high in? -------------------------------------------------------------------------------
+// cell and ses: the part of the day and the bar's session of a run filled from the live helper (null: the part of the day now).
+const calc = { label: null, ch: "5", dir: 1, run: "", since: "", back: "", slope: 1, note: "", cell: null, ses: null };
+function calcReset(){ calc.run = ""; calc.since = ""; calc.back = ""; calc.slope = 1; calc.note = ""; calc.cell = null; calc.ses = null; $("crun").value = ""; $("csince").value = ""; $("cback").value = ""; }
+function buildChseg(){ $("chseg").innerHTML = ALLCH.map(ch => `<button type="button" data-ch="${ch}">${esc(chartName(ch))}</button>`).join(""); }
+function renderCalc(){
+  const label = S.sel; if (calc.label !== label){ calc.label = label; calcReset(); }
+  for (const b of $("chseg").children) b.classList.toggle("sel", b.dataset.ch === calc.ch);
+  for (const b of $("dirseg").children) b.classList.toggle("sel", +b.dataset.d === calc.dir);
+  for (const b of $("slopeseg").children) b.classList.toggle("sel", +b.dataset.s === calc.slope);
+  const ext = calc.dir > 0 ? VOICE.high : VOICE.low; $("cext").textContent = ext;
+  const ch = calc.ch, sw = R.isSwing(ch), A = atrOf(label), t = typeNow(), cell = sw ? -1 : calc.cell != null ? calc.cell : cellFor(label);
+  const run = runOf(label, ch); $("clive").disabled = !run; $("clive").title = run ? "" : sw ? VOICE.calcNoLiveSwing : VOICE.calcNoLive;
+  const F0 = R.figures(label, ch, { cell, type: t == null ? undefined : t, atr: A.atr, atr5: A.atr5 });
+  if (!F0){ $("cout").textContent = VOICE.calcNoData; $("cgrid").innerHTML = ""; $("mlab").innerHTML = ""; $("cmeter").firstElementChild.style.width = "0"; $("cfoot").textContent = ""; return; }
+  const eg = calc.run === "" || !(+calc.run > 0), runPts = eg ? F0.avg : +calc.run, since = calc.since === "" ? 0 : Math.max(0, Math.round(+calc.since) || 0), back = calc.back === "" ? 0 : Math.max(0, +calc.back || 0), gb = runPts > 0 ? Math.min(1, back / runPts) : 0;
+  const ses = sw ? 0 : calc.ses != null ? calc.ses : typeof cell === "number" ? (cell >= 0 ? cell + 1 : 0) : (D.sessions || []).length + 1;
+  const X = R.read(label, ch, { run: runPts, cell, type: t == null ? undefined : t, atr: A.atr, atr5: A.atr5, bar: { run: runPts, since, gb, slopeOn: calc.slope === 1, ses } });
+  if (!X){ $("cout").textContent = VOICE.calcNoData; return; }
+  const F = X.F, show = v => R.fmt(v);
+  // the meter: the run against the average and the best
+  const mx = Math.max(F.top10 * 1.1, runPts * 1.05), m = $("cmeter"); m.className = "meter lv" + X.level; m.children[0].style.width = (100 * Math.min(1, runPts / mx)).toFixed(1) + "%";
+  m.children[1].style.left = (100 * F.avg / mx).toFixed(1) + "%"; m.children[2].style.left = (100 * F.best / mx).toFixed(1) + "%";
+  $("mlab").innerHTML = `<span style="left:${(100 * F.avg / mx).toFixed(1)}%;transform:translateX(-100%);padding-right:5px">average ${show(F.avg)}</span><span style="left:${(100 * F.best / mx).toFixed(1)}%;padding-left:5px">best ${show(F.best)}</span>`;
+  let out = (!eg && calc.note ? `<span class="eg">${esc(calc.note)}</span> ` : "") + fill(eg ? VOICE.calcOutEg : VOICE.calcOut, { run: R.fmt(runPts), pctl: pct(X.pctl), trends: sw ? "trends" : esc(trendsOf(X.cellId)), chart: esc(chartName(ch)), half: show(X.half), quarter: show(X.quarter) });
+  const E = D.ext && D.ext[ch];
+  if (X.ext){ const within = E && E.hzBars ? fill(VOICE.withinBars, { n: E.hzBars }) : VOICE.withinHour, where = fill(since === 0 ? VOICE.whereMade : since === 1 ? VOICE.whereOne : VOICE.whereN, { n: since, ext });
+    out += fill(VOICE.calcBar, { where, slope: calc.slope === 1 ? VOICE.moving : VOICE.fading, ext, back: back > 0 ? `${R.fmt(back)} points (${pc0(gb)} of the run)` : VOICE.backNone, done: pc0(X.ext.done), within, p60: pc0(X.ext.p60), more: show(X.ext.more) });
+    if (X.ext.wide) out += fill(VOICE.calcWide, { what: VOICE.wideWhat[X.ext.wide] }); }
+  $("cout").innerHTML = out;
+  // the grid: give-back rows by bars-since columns, this run and slope state
+  if (E && E.gb && E.since){ const rel = runPts / X.unit, gi = E.gb.reduce((b, g, i) => gb >= g - 1e-9 ? i : b, 0), si = E.since.reduce((b, s, i) => since >= s ? i : b, 0);
+    const gl = E.gb.map((g, i) => i + 1 < E.gb.length ? `${Math.round(g * 100)}–${Math.round(E.gb[i + 1] * 100)}%` : `${Math.round(g * 100)}%+`), sl = E.since.map((s, i) => i + 1 < E.since.length ? (E.since[i + 1] - s === 1 ? String(s) : `${s}–${E.since[i + 1] - 1}`) : `${s}+`);
+    let g = `<tr><td class="h"></td>${sl.map(x => `<th>${x}</th>`).join("")}</tr>`;
+    E.gb.forEach((gv, i) => { g += `<tr><td class="h">${gl[i]}</td>` + E.since.map((sv, j) => { const x = R.ext(ch, { run: rel, gb: gv, since: sv, slopeOn: calc.slope === 1, ses }); return `<td class="mono${i === gi && j === si ? " cur" : ""}"${x ? ` title="${x.n} bars"` : ""}>${x && x.done != null ? pc0(x.done) : "—"}</td>`; }).join("") + "</tr>"; });
+    $("cgrid").innerHTML = `<caption class="d" style="caption-side:top;text-align:left;font-size:12px;padding-bottom:4px">${esc(fill(VOICE.calcGrid, { ext, slope: calc.slope === 1 ? VOICE.moving : VOICE.fading }))}</caption>` + g;
+    $("cfoot").textContent = fill(sw ? VOICE.calcFootSwing : VOICE.calcFoot, { from: E.from, ins: E.instruments || "—", n: (E.trends || 0).toLocaleString("en-GB"), ext }); }
+  else { $("cgrid").innerHTML = ""; $("cfoot").textContent = ""; }
+}
+function useLive(){
+  const label = S.sel, ch = calc.ch, run = runOf(label, ch), r = R.row(label); if (!run || !r) return;
+  const A = atrOf(label), RR = R.runRead(label, ch, run, { atr: A.atr, atr5: A.atr5, feed: NEWS.week }); if (!RR) return;
+  calc.dir = run.dir > 0 ? 1 : -1; calc.run = String(+RR.pts.toPrecision(5));
+  if (RR.bar){ calc.since = String(RR.bar.since); calc.back = String(+(RR.bar.gb * RR.bar.run).toPrecision(4)); calc.slope = RR.bar.slopeOn ? 1 : 0; calc.run = String(+RR.bar.run.toPrecision(5)); }
+  else { calc.since = "0"; calc.back = "0"; }
+  calc.cell = RR.R.cellId; calc.ses = RR.bar ? R.barSes(RR.bar.hour) : null;
+  calc.note = fill(VOICE.calcLiveFill, { dir: calc.dir > 0 ? VOICE.rising : VOICE.falling, chart: chartName(ch), trends: trendsOf(RR.R.cellId) }) + (RR.bar ? "" : fill(VOICE.calcLiveForming, { ext: calc.dir > 0 ? VOICE.high : VOICE.low }));
+  $("crun").value = calc.run; $("csince").value = calc.since; $("cback").value = calc.back; renderCalc();
+}
+
+// ---- the header, the controls and the brief ---------------------------------------------------------------------
+function buildSegs(){
+  $("cellseg").innerHTML = CELL_VALUES.map(v => `<button type="button" data-c="${v}"></button>`).join("");
+  $("dayseg").innerHTML = dayValues().map(v => `<button type="button" data-y="${v}"></button>`).join("");
+}
+function renderControls(){
+  const u = nowUk(), we = isWeekend(u.ymd), t = R.dayType(tradeYmd(), NEWS.week);
+  for (const b of $("grpseg").children){ b.classList.toggle("sel", b.dataset.g === S.grp); if (b.dataset.g === "swing") b.disabled = !GRP.swing.length; }
+  for (const b of $("unitseg").children) b.classList.toggle("sel", b.dataset.u === S.unit);
+  for (const b of $("cellseg").children){ const v = b.dataset.c, id = cellVal(v);
+    b.textContent = v === "now" ? (we ? "Now · trading day" : `Now · ${R.cellInfo(R.cellIdAt(u.hour)).name}`) : id === -1 ? "Trading day" : R.cellInfo(id).name;
+    b.title = v === "now" ? "the part of the day we are in" : `trends confirmed ${id === -1 ? "08:00–21:00" : cellSpanText(id)} UK`; b.classList.toggle("sel", v === S.cell); }
+  for (const b of $("dayseg").children){ const v = b.dataset.y;
+    b.textContent = v === "today" ? (we ? WD_LONG[R.wdOf(tradeYmd())] + (t > 4 ? ` · ${R.typeName(t)}` : "") : `Today · ${R.typeName(t) || "—"}`) : v === "any" ? "Any day" : R.typeName(+v);
+    b.classList.toggle("sel", v === S.day); }
+  $("cellrow").hidden = S.grp === "swing"; $("dayrow").hidden = S.grp === "swing";
+}
+function renderHeader(){
+  const el = $("livestat"); el.className = "livestat";
+  let txt;
+  if (LV.state === "pending") txt = VOICE.livePending;
+  else if (LV.state !== "ok") txt = fill(VOICE.liveOff, { date: dmy(D.atrAsOf) });
+  else if (LV.feed === "ig"){ if (LV.nFresh){ el.classList.add("on"); txt = fill(VOICE.liveIg, { n: LV.nFresh }); } else { el.classList.add("stale"); txt = fill(VOICE.liveIgStale, { age: LV.oldest < 5400 ? Math.round(LV.oldest / 60) + " min" : (LV.oldest / 3600).toFixed(1) + " h" }); } }
+  else { el.classList.add(LV.nFresh ? "on" : "stale"); txt = fill(VOICE.liveOther, { feed: LV.feed || "other" }); }
+  if (LV.state === "ok" && LV.older) txt += VOICE.liveOlder;
+  $("livetext").textContent = txt;
+  $("sub").textContent = VOICE.sub;
+}
+function renderMini(){
+  const u = nowUk(), we = isWeekend(u.ymd), hr = u.hour, A = LV.state === "ok" && LV.feed === "ig" && Object.values(LV.ins).some(liveAtrOk);
+  $("minihead").textContent = fill(VOICE.greet[hr < 12 ? 0 : hr < 18 ? 1 : 2], { name: NAME });
+  const parts = [S.grp === "swing" ? VOICE.leadSwing : VOICE.leadDay];
+  if (S.grp === "day"){
+    parts.push(S.cell !== "now" ? fill(VOICE.partSet, { cell: cellName(cellVal(S.cell)) }) : we ? fill(VOICE.partWeekend, { day: WD_LONG[R.wdOf(tradeYmd())] }) : fill(VOICE.partNow, { cell: cellName(R.cellIdAt(hr)) }));
+    const gm = gapMoved(); if (gm) parts.push(fill(VOICE.partGap, gm));
+    const t = typeNow(), nm = R.typeName(t), days = TYPE_DAYS[nm] || nm, one = TYPE_ONE[nm] || nm;
+    parts.push(t == null ? VOICE.dayAny : S.day !== "today" ? fill(VOICE.daySet, { days }) : !we ? fill(VOICE.dayToday, { one, days })
+      : t > 4 ? fill(VOICE.dayNext, { day: WD_LONG[R.wdOf(tradeYmd())], one, days }) : fill(VOICE.dayWhere, { days }));
+  } else parts.push(VOICE.swingNote);
+  const lag = R.atrLag(D.atrAsOf, u.ymd);
+  parts.push(A ? VOICE.atrLive : fill(lag >= 2 ? VOICE.atrOld : VOICE.atrTable, { date: dmy(D.atrAsOf), n: lag }));
+  if (S.grp === "day" && showNow()) parts.push(VOICE.liveRuns);
+  $("minitext").textContent = parts.join(" ");
+}
+// The column headings stick under the page header while it sticks.
+function stickAt(){ const h = $("hdr"); document.documentElement.style.setProperty("--hh", (getComputedStyle(h).position === "sticky" ? h.offsetHeight : 0) + "px"); }
+function render(){ renderControls(); renderHeader(); renderMini(); renderTable(); renderDetail(); stickAt(); }
+
+// ---- events -----------------------------------------------------------------------------------------------------------
+function select(label, scroll){ if (!R.row(label)) return; S.sel = label; store.set("sel", label);
+  try { history.replaceState(null, "", "#" + encodeURIComponent(label)); } catch (e) {}
+  for (const tr of $("rtbody").querySelectorAll("tr.i")) tr.classList.toggle("sel", tr.dataset.l === label);
+  renderDetail(); if (scroll) $("detail").scrollIntoView({ behavior: "smooth", block: "start" }); }
+$("grpseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; S.grp = b.dataset.g; store.set("grp", S.grp);
+  if (S.grp === "swing" && !GRP.swing.includes(calc.ch)) { calc.ch = swingCh0(); calcReset(); } else if (S.grp === "day" && !GRP.day.includes(calc.ch)) { calc.ch = "5"; calcReset(); } render(); });
+$("unitseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.unit = b.dataset.u; store.set("unit", S.unit); render(); });
+$("cellseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.cell = b.dataset.c; store.set("cell", S.cell + "@" + nowUk().ymd); render(); });
+$("dayseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.day = b.dataset.y; store.set("day", S.day + "@" + nowUk().ymd); render(); });
+$("find").addEventListener("input", e => { S.q = e.target.value; renderTable(); });
+$("find").addEventListener("keydown", e => { if (e.key !== "Enter") return; const first = D.rows.find(r => matches(r.label, S.q)); if (first){ e.preventDefault(); select(first.label, true); } });
+$("rtbody").addEventListener("click", e => { const tr = e.target.closest("tr.i"); if (!tr) return; const top = $("detail").getBoundingClientRect().top; select(tr.dataset.l, top > window.innerHeight * 0.85); });
+$("chseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (calc.ch !== b.dataset.ch){ calc.ch = b.dataset.ch; calcReset(); } renderSide(); renderCalc(); });
+$("dirseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; calc.dir = +b.dataset.d; renderCalc(); });
+$("slopeseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; calc.slope = +b.dataset.s; renderCalc(); });
+for (const [id, k] of [["crun", "run"], ["csince", "since"], ["cback", "back"]]) $(id).addEventListener("input", e => { calc[k] = e.target.value; calc.note = ""; if (k === "run"){ calc.cell = null; calc.ses = null; } renderCalc(); });
+$("clive").addEventListener("click", useLive);
+window.addEventListener("resize", stickAt);
+window.addEventListener("hashchange", () => { let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} if (R.row(h) && h !== S.sel) select(h, true); });
+
+// ---- start ------------------------------------------------------------------------------------------------------------
+// The calculator starts on the middle chart of the group shown: 5-minute, or 1-hour.
+function swingCh0(){ return GRP.swing.includes("60") ? "60" : GRP.swing[0]; }
+if (S.grp === "swing" && GRP.swing.length) calc.ch = swingCh0();
+buildSegs(); buildChseg(); render();
+if (window.matchMedia && matchMedia("(pointer: fine)").matches && !location.hash) $("find").focus({ preventScroll: true });
+let lastYmd = nowUk().ymd;
+setInterval(() => { const y = nowUk().ymd; if (y !== lastYmd){ lastYmd = y; S.cell = "now"; S.day = "today"; } render(); }, 60000);
+if (location.protocol.startsWith("http")){ loadLive(); setInterval(loadLive, LIVE_EVERY); loadNews(); setInterval(loadNews, NEWS_EVERY); }
+else { LV.state = "failed"; NEWS.state = "failed"; render(); }
+</script>
+</body>
+</html>

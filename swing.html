@@ -48,6 +48,10 @@
   .row{display:grid;grid-template-columns:var(--label-w) 1fr;align-items:center;margin-top:4px}
   .row .lab{padding-right:10px;text-align:right;font-weight:600;font-size:13px;color:#c9d2dd;line-height:1.15}
   .row .lab .sub{display:block;font-size:10px;color:var(--muted);font-weight:500}
+  .row .lab .rng{display:block;margin-top:1px;font:600 10.5px/1.15 "JetBrains Mono","SF Mono",Consolas,monospace;color:#dbe3ec;text-decoration:none;white-space:nowrap}
+  .row .lab .rng b{color:var(--amber);font-weight:700}
+  .row .lab .rng:hover{text-decoration:underline}
+  .row .lab .rng:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   .row:nth-child(odd){background:rgba(255,255,255,.04);box-shadow:0 0 0 4px rgba(255,255,255,.04);border-radius:2px}
   .strips{position:relative}
   .heat,.bars{display:grid;gap:1px}
@@ -73,6 +77,7 @@
     header{position:static}
     .clock{font-size:30px}
     .heat div{height:22px;font-size:10px}
+    .row .lab .rng{white-space:normal;font-size:9.5px}
   }
 </style>
 </head>
@@ -87,6 +92,7 @@
   </div>
   <div class="navs">
     <a class="back" href="./">← Trend Clock</a>
+    <a class="back" href="ranges.html?charts=swing">Trend ranges</a>
     <a class="back" href="brief.html">News spikes</a>
   </div>
 </div>
@@ -94,7 +100,8 @@
 <div class="mini" id="mini"><span class="k" id="minihead"></span><span id="minitext"></span></div>
 <main id="main"></main>
 <p class="note" id="note"></p>
-<p class="backrow"><a class="back" href="./">← Back to the Trend Clock</a></p>
+<p class="backrow"><a class="back" href="./">← Back to the Trend Clock</a> <a class="back" href="ranges.html?charts=swing">Trend ranges</a></p>
+<script src="ranges.js"></script>
 <script>
 // The overnight page: 00:00–08:00 UK on the 4-hour, 1-hour and 30-minute charts, for swing
 // entries taken before London opens. Everything on it is precomputed by tools/gen_swing.py into
@@ -156,6 +163,26 @@ let DATA = null, state = 'pending';
 
 function slotLabel(tf, k){ return hm(k * tf.mins) + '–' + hm((k + 1) * tf.mins); }
 
+// The trend range under each name: how far a trend on this chart travels from its swing low to its furthest
+// high, or high to low, wick to wick — the average and the best (the range one trend in four exceeds) in
+// ProRealTime's points, from the Trend ranges table (ranges.js) at its daily ATR. Those ranges count trends
+// confirmed at any weekday hour, not the night alone (CLAUDE.md §13).
+const RANGE_CH = {'4h': '240', '1h': '60', '30m': '30'};
+const RANGES = typeof Ranges !== 'undefined' ? Ranges : null;
+const dmy = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${+m[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1]} ${m[1]}` : '—'; };
+function rangeLine(label, tf){
+  const F = RANGES ? RANGES.figures(label, RANGE_CH[tf.key], {}) : null, c = F && RANGES.chart(label, RANGE_CH[tf.key]);
+  if (!F || !c) return null;
+  const a = document.createElement('a'), f = RANGES.fmt;
+  a.className = 'rng';
+  a.href = 'ranges.html?charts=swing#' + encodeURIComponent(label);
+  a.innerHTML = f(F.avg) + ' · <b>' + f(F.best) + '</b>';
+  a.title = `${label} on the ${tf.title} chart: a trend runs ${f(F.avg)} points on average from its swing low to its furthest high, or high to low; `
+    + `one in four runs past ${f(F.best)}, one in ten past ${f(F.top10)}. ${F.n.toLocaleString('en-GB')} trends confirmed at any weekday hour from ${dmy(c.from)}, `
+    + `in points at the daily ATR of ${f(F.atr)} as of ${dmy(RANGES.row(label).atr && RANGES.row(label).atr.asOf)}.`;
+  return a;
+}
+
 function build(){
   const main = $('main');
   main.textContent = '';
@@ -165,7 +192,7 @@ function build(){
     const h2 = document.createElement('h2');
     h2.textContent = tf.title + ' chart';
     const sp = document.createElement('span');
-    sp.textContent = `${tf.note} · 00:00–08:00 UK`;
+    sp.textContent = `${tf.note} · 00:00–08:00 UK` + (RANGES ? ' · under each name, a trend’s average · best range in points' : '');
     h2.appendChild(sp);
     sec.appendChild(h2);
     const ticks = document.createElement('div');
@@ -212,6 +239,8 @@ function build(){
         // rule (France 40 on the 4-hour) still traded on those nights.
         sub.textContent = Math.max(...Object.values(r.tf).map(x => x.days)) + ' nights';
         lab.appendChild(sub);
+        const rg = rangeLine(r.label, tf);
+        if (rg) lab.appendChild(rg);
         row.appendChild(lab);
         const strips = document.createElement('div');
         strips.className = 'strips';
@@ -403,7 +432,11 @@ async function load(){
       + `Hatched cells rest on fewer than ${MIN_N} nights or on less than half the instrument's nights: the instrument barely trades then. `
       + (m.unavailable && m.unavailable.length ? `${m.unavailable.join(' and ')} ${m.unavailable.length > 1 ? 'are' : 'is'} on the board but not on this page; this source has no symbol for ${m.unavailable.length > 1 ? 'them' : 'it'}. ` : '')
       + (m.onNeither && m.onNeither.length ? `${m.onNeither.join(' and ')} ${m.onNeither.length > 1 ? 'are' : 'is'} on neither page for want of a source. ` : '')
-      + `Slots are UK clock time the year round, so they follow BST.`;
+      + `Slots are UK clock time the year round, so they follow BST.`
+      + (RANGES ? ` Under each name, the Trend ranges table's figures for that chart: how far a trend travels from its swing low to its furthest high, or high to low, wick to wick, `
+        + `in ProRealTime's points — the average, then the best that one trend in four exceeds — at the daily ATR as of ${dmy(RANGES.D.atrAsOf)}`
+        + (RANGES.atrLag(RANGES.D.atrAsOf, RANGES.ukAt(Date.now()).ymd) >= 2 ? `, which is ${RANGES.atrLag(RANGES.D.atrAsOf, RANGES.ukAt(Date.now()).ymd)} trading days old` : '')
+        + `. They count trends confirmed at any weekday hour, not the night alone; the range page has the rest.` : '');
   } catch (e) {
     state = 'failed';
     $('note').textContent = 'data/swing.json could not be loaded. Served over http it should be there; opened straight from disk, the fetch is refused.';

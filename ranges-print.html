@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrendClock — trend ranges, A4 sheet</title>
+<link rel="icon" href="favicon.svg">
+<style>
+  /* A4 portrait, four sheets. On screen the sheets sit on a dark desk; in print they are the pages. */
+  @page{size:A4 portrait;margin:9mm}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0e131a;color:#111;font:9.4pt/1.3 "Segoe UI",Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px;color:#c9d2dd;font-size:13px;position:sticky;top:0;background:#0e131a;border-bottom:1px solid #26313f;z-index:2}
+  .bar a,.bar button{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid #6a5420;border-radius:6px;background:#2b2616;color:#ffcf5c;font:600 13px "Segoe UI",Arial,sans-serif;text-decoration:none;cursor:pointer}
+  .bar button{background:#ffcf5c;color:#1a1300;border-color:#ffcf5c}
+  .bar span{color:#8b97a7}
+  .sheet{width:204mm;min-height:291mm;margin:14px auto;padding:0;background:#fff;position:relative}
+  .pad{padding:6mm 6mm 0}
+  @media screen{ .sheet{box-shadow:0 8px 30px rgba(0,0,0,.6)} }
+  @media print{
+    html,body{background:#fff}
+    .bar{display:none}
+    .sheet{width:auto;margin:0;min-height:0;height:278mm;page-break-after:always;break-after:page;overflow:hidden}
+    .sheet:last-child{page-break-after:auto;break-after:auto}
+    .pad{padding:0}
+  }
+  h1{margin:0;font-size:17pt;line-height:1.1;font-weight:700;letter-spacing:-.2px}
+  h1.sm{font-size:12.5pt}
+  h1.sm small{font-size:8.6pt;font-weight:400;color:#333;margin-left:2.5mm;letter-spacing:0}
+  .lede{margin:1.2mm 0 0;font-size:9.4pt;color:#222}
+  .meta{margin:.6mm 0 1.6mm;font-size:8.2pt;color:#444;display:flex;justify-content:space-between;gap:8mm;border-bottom:.5mm solid #111;padding-bottom:1.2mm}
+  h2{margin:2mm 0 .8mm;font-size:10.3pt;font-weight:700}
+  h2 small{font-weight:400;font-size:8pt;color:#444;margin-left:2mm}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th{font-size:7.2pt;font-weight:600;text-transform:uppercase;letter-spacing:.3px;color:#333;text-align:right;padding:.4mm 1.3mm;white-space:nowrap;line-height:1.2}
+  th.l,td.l{text-align:left}
+  th.c{text-align:center;border-bottom:.25mm solid #111;color:#000}
+  th.g{text-align:center;color:#000;font-size:7.6pt;letter-spacing:.6px;border-bottom:.35mm solid #111}
+  th.gl,td.gl{border-left:.25mm solid #999}
+  th.gg,td.gg{border-left:.5mm solid #111}
+  td{text-align:right;padding:.8mm 1.3mm;white-space:nowrap;border-top:.15mm solid #c8c8c8}
+  tr.gs td{border-top:.35mm solid #111}
+  td.l{font-weight:600}
+  td.avg{font-weight:700}
+  td.best{font-weight:700;background:#fff3c4}
+  td.atr{color:#333}
+  td.dim{color:#999}
+  td.thin{color:#8a8a8a}
+  td.best.thin{background:#fbf3d9}
+  table.main td{font-size:9.6pt;padding:.58mm 1.25mm;line-height:1.24}
+  table.main td.l{font-size:9.4pt}
+  table.ses td{font-size:8.4pt;padding:.2mm 1.2mm;line-height:1.22}
+  table.ses th{font-size:6.9pt}
+  table.small td{font-size:8.4pt;padding:.2mm 1.2mm;line-height:1.22}
+  .notes{display:grid;grid-template-columns:1fr 1fr;gap:1mm 7mm;margin-top:2.2mm;font-size:8.2pt;line-height:1.33;color:#111}
+  .notes h3{margin:0 0 .4mm;font-size:8.8pt;font-weight:700}
+  .notes p{margin:0 0 1.3mm}
+  .notes .wide{grid-column:1 / -1}
+  .key{font-size:7.9pt;color:#333;margin:1mm 0 0;line-height:1.35}
+  .key b.sw{display:inline-block;padding:0 1.2mm;background:#fff3c4;font-weight:700}
+  .grids{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm 6mm;margin-top:1mm}
+  .gbox h4{margin:0 0 .4mm;font-size:8.6pt;font-weight:700}
+  .gbox h4 small{font-weight:400;color:#444;font-size:7.6pt;margin-left:1.5mm}
+  .gpair{display:grid;grid-template-columns:1fr 1fr;gap:2.4mm}
+  table.hg th,table.hg td{font-size:7.2pt;padding:.15mm .6mm;text-align:center;line-height:1.25}
+  table.hg th{font-size:6.6pt;text-transform:none;letter-spacing:0;color:#333}
+  table.hg td{border-top:.15mm solid #d0d0d0}
+  table.hg td.h{text-align:left;color:#444;white-space:nowrap}
+  table.hg td.t{color:#aaa}
+  table.hg td.hi{font-weight:700}
+  table.hg caption{caption-side:top;text-align:left;font-size:7.4pt;color:#222;padding-bottom:.2mm;font-weight:600}
+  .fxs{display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm;margin-top:.6mm}
+  .fxs h4{margin:0 0 .3mm;font-size:8.4pt;font-weight:700}
+  table.fx th,table.fx td{font-size:7.4pt;padding:.15mm .9mm;text-align:center;line-height:1.25}
+  table.fx th{font-size:6.4pt;text-transform:none;letter-spacing:0;line-height:1.15}
+  table.fx td{border-top:.15mm solid #d0d0d0}
+  table.fx td.l{text-align:left;font-weight:600}
+  table.fx td.up{font-weight:700}
+  .plain{margin-top:1.6mm}
+  .plain p{margin:0 0 1.1mm;font-size:8pt;line-height:1.33}
+  .footline{position:absolute;left:6mm;right:6mm;bottom:5mm;font-size:7.4pt;color:#555;display:flex;justify-content:space-between;border-top:.15mm solid #999;padding-top:1mm}
+  @media print{ .footline{left:0;right:0;bottom:0} }
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" id="print">Print this sheet</button><a href="ranges.html">← Trend ranges</a><a href="./">Trend Clock</a><span id="barnote"></span></div>
+<div id="sheets"></div>
+<script src="ranges.js"></script>
+<script>
+// The A4 sheet of trend ranges (CLAUDE.md §13): four portrait pages built from RANGE_DATA (ranges.js). Page 1 is
+// the table to keep — every instrument on the six charts, the day-trading charts all day and the swing charts at
+// any hour — with how to read it; pages 2 and 3 break the day-trading charts down by the part of the day a trend
+// is confirmed in and carry the top tenth and what is left after confirmation; page 4 has the bar-level table
+// (is the high in?), the day types and the calendar. The figures are plain: ATR units times the ATR, no day type
+// and no regime, because a sheet kept on the desk outlives both. The ATR is the helper's on IG's feed when it
+// answers and has seen at least the days the table has, the table's otherwise; the sheet says which and when.
+const TZ = "Europe/London";
+const D = RANGE_DATA, R = Ranges, DEF = D.def || {};
+const DAYC = (DEF.dayCharts || [15, 5, 2]).map(String);
+const SWC = (DEF.swingCharts || []).map(String).filter(ch => D.rows.some(r => R.chart(r.label, ch)));
+const ALL = DAYC.concat(SWC);
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const GROUPS = Array.from(new Set(D.rows.map(r => r.group)));
+const THIN_DAYS = 250, PAGES = 4;
+const CLS = { Europe: "European indices", US: "US indices", FX: "FX", Gold: "gold" };
+const CELL_SHORT = { "London open": "London<br>open", "Late morning": "Late<br>morning", "US open": "US<br>open", "London close": "London<br>close", "US afternoon": "US<br>afternoon", "Night": "Night<br>00–06", "Early": "Early<br>06–08", "Late": "Late<br>21–24", "Trading day": "All<br>day" };
+// Every string a person reads.
+const VOICE = {
+  title: "Trend ranges",
+  lede: "How far a trend travels from its swing low to its furthest high, or high to low, wick to wick, in ProRealTime's points — on the three charts you day-trade and the three you swing-trade.",
+  ledeShort: "swing low to furthest high, or high to low, wick to wick, in ProRealTime's points",
+  metaAtr: "Points at the daily ATR {src}", atrAsOf: "as of {date}", atrLive: "from IG's feed, as of {date}",
+  metaPrinted: "printed {date} · TrendClock",
+  p1h: "Every chart, all day", p1s: "average, and best: the range one trend in four exceeds · day-trading charts: trends confirmed 08:00–21:00 UK · swing charts: at any weekday hour",
+  grpDay: "Day trading", grpSwing: "Swing",
+  colIns: "Instrument", colAtr: "ATR", colAvg: "Avg", colBest: "Best",
+  readH: "How to read it",
+  read: "A trend starts when the 20SMA's move reaches the trending level and lasts while the move holds half of it. Its range runs from the swing low before the 20SMA confirmed it to the furthest high before it ends — the reverse for a falling trend — wick to wick: what the chart shows, not what a trade could have taken. The middle trend falls about {gap} short of the average, because a few long trends pull the average up; a run past <b>Best</b> has already gone further than three trends in four.",
+  atrH: "When the ATR moves",
+  atr: "Every figure is a multiple of the daily ATR, so a row moves with it: if an instrument's ATR now stands a tenth above the one printed, its figures are a tenth larger. The ATR printed serves for two or three trading days; the lookup page follows it each day. In a week when the ATR has climbed 10%, trends run {up} the size the ATR alone suggests, and {dn} when it has fallen 10%; the lookup page and the board allow for that, this sheet does not. ProRealTime's own ATR(14) reads lower where its daily chart carries a Sunday candle: go by the change in it, not its level.",
+  dayH: "Days and months",
+  day: "This sheet is for any day. Payroll days and Fed decision days run trends larger in the US hours, and Mondays smaller; page 4 has the multipliers, and the lookup page and the board apply each instrument's own. Months: {months}",
+  highH: "Is the high in?",
+  high: "The size of a run says little about whether its trend is finished. How far price has pulled back from the furthest wick, how many bars ago that wick was made and whether the 20SMA is still moving at the trending level say much more: page 4 has the tables. By the bar on which the 20SMA confirms a trend, {made} of its final range is typically made, and on {nomore} of trends the furthest wick is already in.",
+  keyBest: "<b class=\"sw\">Best</b> the range one trend in four exceeds",
+  keyThin: "* grey: fewer than {days} days of its own, indicative only",
+  keyLent: "† part of the weight lent by its sibling indices, its own history being short",
+  keyDag: "‡ ATR from the table, as of {date}: the live feed does not carry it",
+  keyDash: "— too few trends, or too scattered, to print: use the trading day's figure",
+  keyPlain: "Plain figures: no day type and no ATR trend applied, so the lookup page can differ by a few percent.",
+  p2h: "{chart} chart, by part of the day",
+  sesSub: "average and best by the part of the UK day the 20SMA confirmed the trend in; outside the trading day, the average",
+  p3h: "Top 10%, and what is left after confirmation",
+  p3s: "one trend in ten exceeds the top 10% · left: what typically remains after the close of the bar on which the 20SMA confirms the trend",
+  colTop: "Top 10%", colLeft: "Left after confirmation",
+  p4h: "Is the high in?",
+  p4s: "the share of bars after which the trend made no further high (or low), by how far price had pulled back from the furthest wick (rows) and how many bars ago that wick was made (columns), over every run size and part of the day",
+  gbHead: "pulled back", sinceHead: "bars since the wick",
+  moving: "20SMA still moving", fading: "20SMA fading", thinNote: "grey: fewer than {min} bars of that kind",
+  fxH: "Day types", fxS: "the class's multiplier where a day type reliably differs, against the instrument's usual; each instrument's own is on the lookup page",
+  fxNone: "No day type differs reliably for {cls}.",
+  notesH: "Worth knowing",
+  monthsSome: "from month to month a row's trends stay within about ±{spread} of its usual once the ATR is allowed for; the exceptions that hold in both halves of the history, and on two charts wherever two have enough of it, are {list}. None is applied.",
+  monthsNone: "from month to month a row's trends stay within about ±{spread} of its usual once the ATR is allowed for, and no month differs reliably. None is applied.",
+  dir: "Direction: {list}; elsewhere rising and falling trends run alike.",
+  xmas: "Christmas fortnight (22 Dec – 2 Jan), 5-minute chart, against the rest of the year: trends on the {list}. Shown, not applied.",
+  gap: "Clock-gap weeks: from the second Sunday in March to the last, and from the last Sunday in October to the first in November, the US clocks run an hour ahead of the UK's and the US hours arrive an hour early. From noon UK read the US indices and gold one hour later than the clock says, and the noon hour of FX and the European indices as the US open.",
+  src: "Measured on {n} trends, IG's own bars for the latest months and histdata's, Dukascopy's and Yahoo's before them, back to {from}, every range in units of that day's ATR. The trending level is {thDay} of a daily ATR on the 15-, 5- and 2-minute charts (the 20SMA's move over fifteen minutes) and {thSwing} on the 30-minute, 1-hour and 4-hour charts (its move over one bar); the swing charts bridge weekends as ProRealTime's average does. Nothing here says which way price goes next.",
+  foot: "TrendClock · trend ranges · page {p} of {n}", footR: "ATR {src}",
+  barnote: "A4 portrait, four pages — page 1 is the table to keep. ATR {src}."
+};
+const $ = id => document.getElementById(id);
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, q) => v[q] != null ? String(v[q]) : m);
+const pad = n => String(n).padStart(2, "0");
+const pct = p => p == null || !isFinite(p) ? "—" : Math.round(p * 100) + "%";
+const dmy = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : "—"; };
+const x2 = m => "×" + m.toFixed(2);
+const andList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+const medOf = a => { const s = a.filter(x => x != null && isFinite(x)).sort((p, q) => p - q); return s.length ? s[s.length >> 1] : null; };
+const spanTxt = (lo, hi, f) => lo === hi || f(lo) === f(hi) ? f(lo) : `${f(lo)}–${f(hi)}`;
+// "×1.03–1.07" and "84–88%": the sign or the unit once.
+const xSpan = (lo, hi) => x2(lo) === x2(hi) ? x2(lo) : `${x2(lo)}–${hi.toFixed(2)}`;
+const pSpan = (lo, hi) => pct(lo) === pct(hi) ? pct(lo) : `${Math.round(lo * 100)}–${pct(hi)}`;
+const chShort = ch => { const m = +ch; return m >= 60 ? (m / 60) + "-hour" : m + "-min"; };
+const UKF = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+function ukNow(){ const o = {}; for (const p of UKF.formatToParts(new Date())) o[p.type] = p.value; return { date: `${o.year}-${o.month}-${o.day}`, clock: `${pad(+o.hour % 24)}:${o.minute}` }; }
+
+// ---- the ATR: the helper's on IG's feed (the table's scale) when it has seen at least the table's days ----------
+const LIVE_URL = (location.protocol.startsWith("http") && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? "live.json" : "http://localhost:8787/live.json";
+const LIVE = { ok: false, atr: {}, asOf: null };
+const atrOf = label => LIVE.ok && LIVE.atr[label] > 0 ? LIVE.atr[label] : undefined;
+const figs = (label, ch, cell) => R.figures(label, ch, { cell: cell == null ? -1 : cell, atr: atrOf(label), plain: true });
+const isThin = F => !!F && F.days < THIN_DAYS && !(F.own < 0.995);
+const isLent = F => !!F && F.lent > 0 && F.own < 0.995;
+
+// ---- pieces ---------------------------------------------------------------------------------------------------------
+function nameCell(r, chs){
+  const Fs = chs.map(ch => figs(r.label, ch)).filter(Boolean);
+  const marks = (Fs.some(isThin) ? "*" : "") + (Fs.some(isLent) ? "†" : "") + (LIVE.ok && !(LIVE.atr[r.label] > 0) ? "‡" : "");
+  return `<td class="l">${r.label}${marks}</td>`;
+}
+function eachRow(fn){ let html = "", first = true; for (const g of GROUPS){ let gs = !first; for (const r of D.rows.filter(x => x.group === g)){ html += `<tr${gs ? ' class="gs"' : ""}>${fn(r)}</tr>`; gs = false; } first = false; } return html; }
+function head(p, src){ const meta = `<div class="meta"><span>${fill(VOICE.metaAtr, { src })}</span><span>${fill(VOICE.metaPrinted, { date: dmy(ukNow().date) })}</span></div>`;
+  return p === 1 ? `<h1>${VOICE.title}</h1><p class="lede">${VOICE.lede}</p>${meta}` : `<h1 class="sm">${VOICE.title}<small>${VOICE.ledeShort}</small></h1>${meta}`; }
+function foot(p, src){ return `<div class="footline"><span>${fill(VOICE.foot, { p, n: PAGES })}</span><span>${fill(VOICE.footR, { src })}</span></div>`; }
+function keyLine(extra){
+  const parts = [VOICE.keyBest].concat(extra || []);
+  if (D.rows.some(r => ALL.some(ch => isThin(figs(r.label, ch))))) parts.push(fill(VOICE.keyThin, { days: THIN_DAYS }));
+  if (D.rows.some(r => ALL.some(ch => isLent(figs(r.label, ch))))) parts.push(VOICE.keyLent);
+  if (LIVE.ok && D.rows.some(r => !(LIVE.atr[r.label] > 0))) parts.push(fill(VOICE.keyDag, { date: dmy(D.atrAsOf) }));
+  return `<p class="key">${parts.join(" &nbsp;·&nbsp; ")}</p>`;
+}
+const pair = (F, first) => !F ? `<td class="${first}dim">—</td><td class="dim">—</td>` : `<td class="${first}avg${isThin(F) ? " thin" : ""}">${R.fmt(F.avg)}</td><td class="best${isThin(F) ? " thin" : ""}">${R.fmt(F.best)}</td>`;
+
+// The main table: every chart, average and best, all day.
+function mainTable(){
+  const grp = `<tr><th class="l" rowspan="3">${VOICE.colIns}</th><th rowspan="3">${VOICE.colAtr}</th><th class="g gg" colspan="${DAYC.length * 2}">${VOICE.grpDay}</th>${SWC.length ? `<th class="g gg" colspan="${SWC.length * 2}">${VOICE.grpSwing}</th>` : ""}</tr>`;
+  const chh = `<tr>${ALL.map((ch, i) => `<th class="c ${i === 0 || ch === SWC[0] ? "gg" : "gl"}" colspan="2">${R.chartName(ch)}</th>`).join("")}</tr>`;
+  const sub = `<tr>${ALL.map((ch, i) => `<th class="${i === 0 || ch === SWC[0] ? "gg" : "gl"}">${VOICE.colAvg}</th><th>${VOICE.colBest}</th>`).join("")}</tr>`;
+  const body = eachRow(r => { const a = atrOf(r.label) || (r.atr ? r.atr.v : null);
+    return nameCell(r, ALL) + `<td class="atr">${R.fmt(a)}</td>` + ALL.map((ch, i) => pair(figs(r.label, ch), i === 0 || ch === SWC[0] ? "gg " : "gl ")).join(""); });
+  return `<table class="main"><thead>${grp}${chh}${sub}</thead><tbody>${body}</tbody></table>`;
+}
+// A day-trading chart by the part of the day: the five sessions' average and best, then the hours outside it.
+function sessionTable(ch){
+  const S = D.sessions || [], O = D.out || [];
+  const cols = S.map(s => `<th class="c gl" colspan="2">${s[2]}<br>${pad(s[0])}:00–${pad(s[1])}:00</th>`).join("") + O.map((o, k) => `<th class="c${k ? "" : " gg"}" rowspan="2">${o[3]}<br>${pad(o[1])}–${pad(o[2] % 24 || 24)}</th>`).join("");
+  const sub = S.map(() => `<th class="gl">${VOICE.colAvg}</th><th>${VOICE.colBest}</th>`).join("");
+  const body = eachRow(r => { const c = R.chart(r.label, ch);
+    return nameCell(r, [ch]) + S.map((s, i) => pair(c && c.ses && c.ses[i] ? figs(r.label, ch, i) : null, "gl ")).join("")
+      + O.map((o, k) => { const F = c && c.out && c.out[o[0]] ? figs(r.label, ch, o[0]) : null; return F ? `<td class="${k ? "" : "gg "}${isThin(F) ? "thin" : ""}">${R.fmt(F.avg)}</td>` : `<td class="${k ? "" : "gg "}dim">—</td>`; }).join(""); });
+  return `<table class="ses"><thead><tr><th class="l" rowspan="2">${VOICE.colIns}</th>${cols}</tr><tr>${sub}</tr></thead><tbody>${body}</tbody></table>`;
+}
+// The top tenth on every chart, and what is typically left after the confirming bar.
+function topLeftTable(){
+  const h1 = `<tr><th class="l" rowspan="2">${VOICE.colIns}</th><th class="g gg" colspan="${ALL.length}">${VOICE.colTop}</th><th class="g gg" colspan="${ALL.length}">${VOICE.colLeft}</th></tr>`;
+  const h2 = `<tr>${ALL.map((ch, i) => `<th class="${i ? (ch === SWC[0] ? "gl" : "") : "gg"}">${chShort(ch)}</th>`).join("")}${ALL.map((ch, i) => `<th class="${i ? (ch === SWC[0] ? "gl" : "") : "gg"}">${chShort(ch)}</th>`).join("")}</tr>`;
+  const body = eachRow(r => nameCell(r, ALL) + ["top10", "left"].map(k => ALL.map((ch, i) => { const F = figs(r.label, ch), cl = i ? (ch === SWC[0] ? "gl " : "") : "gg ";
+    return F ? `<td class="${cl}${k === "top10" ? "avg" : ""}${isThin(F) ? " thin" : ""}">${R.fmt(F[k])}</td>` : `<td class="${cl}dim">—</td>`; }).join("")).join(""));
+  return `<table class="small"><thead>${h1}${h2}</thead><tbody>${body}</tbody></table>`;
+}
+// The bar-level table for one chart and slope state, over every run size and part of the day.
+function highGrid(ch, on){
+  const E = D.ext && D.ext[ch]; if (!E || !E.gb || !E.since) return "";
+  const gl = E.gb.map((g, i) => i + 1 < E.gb.length ? `${Math.round(g * 100)}–${Math.round(E.gb[i + 1] * 100)}%` : `${Math.round(g * 100)}%+`);
+  const sl = E.since.map((s, i) => i + 1 < E.since.length ? (E.since[i + 1] - s === 1 ? String(s) : `${s}–${E.since[i + 1] - 1}`) : `${s}+`);
+  let h = `<caption>${on ? VOICE.moving : VOICE.fading}</caption><tr><th class="l">${VOICE.gbHead}</th>${sl.map(x => `<th>${x}</th>`).join("")}</tr>`;
+  E.gb.forEach((g, i) => { h += `<tr><td class="h">${gl[i]}</td>` + E.since.map(s => { const x = R.ext(ch, { gb: g, since: s, slopeOn: on });
+    return x && x.done != null ? `<td class="${x.thin ? "t" : x.done >= 0.8 ? "hi" : ""}">${pct(x.done)}</td>` : `<td class="t">—</td>`; }).join("") + `</tr>`; });
+  return `<table class="hg">${h}</table>`;
+}
+// The day types of one class: the pooled multiplier where it is applied.
+function fxTable(cls){
+  const P = D.dayfx && D.dayfx.cls && D.dayfx.cls[cls], T = (D.dayfx && D.dayfx.types) || [], C = (D.dayfx && D.dayfx.cells) || [];
+  if (!P) return "";
+  const cols = C.map((x, k) => k).filter(k => T.some((t, g) => P.on[g] && P.on[g][k] && P.pool[g][k] != null)), rows = T.map((t, g) => g).filter(g => cols.some(k => P.on[g][k] && P.pool[g][k] != null));
+  if (!rows.length) return `<div><h4>${CLS[cls] ? CLS[cls].replace(/^./, c => c.toUpperCase()) : cls}</h4><p class="key">${fill(VOICE.fxNone, { cls: CLS[cls] || cls })}</p></div>`;
+  return `<div><h4>${CLS[cls] ? CLS[cls].replace(/^./, c => c.toUpperCase()) : cls}</h4><table class="fx"><tr><th></th>${cols.map(k => `<th>${CELL_SHORT[C[k]] || C[k]}</th>`).join("")}</tr>`
+    + rows.map(g => `<tr><td class="l">${T[g]}</td>${cols.map(k => { const m = P.on[g][k] ? P.pool[g][k] : null; return m == null ? "<td></td>" : `<td class="${m > 1 ? "up" : ""}">${x2(m)}</td>`; }).join("")}</tr>`).join("") + `</table></div>`;
+}
+
+// ---- the sentences, computed from the table so that a refresh keeps them true ----------------------------------------------
+function facts(){
+  const ratio = [], made = [], nomore = [], spread = [], months = new Map(), dirs = [];
+  for (const r of D.rows) for (const ch of ALL){
+    const c = R.chart(r.label, ch); if (!c || !c.all) continue; const F = figs(r.label, ch);
+    if (F && F.avg > 0) ratio.push(F.med / F.avg); made.push(c.all.share); nomore.push(c.all.nomore);
+    const sg = c.seg; if (!sg || !sg.ok) continue;
+    if (sg.mo && sg.mo.m){ const ok = sg.mo.m.filter(m => m != null); if (ok.length) spread.push(Math.max(...ok.map(m => Math.abs(m - 1))));
+      (sg.mo.on || []).forEach((on, i) => { if (!on || sg.mo.m[i] == null) return; const k = i, e = months.get(k) || { rows: new Set(), lo: Infinity, hi: -Infinity }; e.rows.add(r.label); e.lo = Math.min(e.lo, sg.mo.m[i]); e.hi = Math.max(e.hi, sg.mo.m[i]); months.set(k, e); }); }
+    if (sg.dir && sg.dir.m) (sg.dir.on || []).forEach((on, i) => { if (on && sg.dir.m[i] != null) dirs.push({ label: r.label, ch, i, m: sg.dir.m[i] }); });
+  }
+  const gap = 1 - medOf(ratio), sh = made.filter(x => x != null), nm = nomore.filter(x => x != null);
+  const mlist = Array.from(months.entries()).sort((a, b) => a[0] - b[0]).map(([k, e]) => `${MONTHS_LONG[k]} on ${andList(Array.from(e.rows))} (${xSpan(e.lo, e.hi)})`);
+  const monthsTxt = fill(mlist.length ? VOICE.monthsSome : VOICE.monthsNone, { spread: Math.round(medOf(spread) * 100) + "%", list: andList(mlist) });
+  // Direction: by instrument, the larger direction and the charts it holds on.
+  const byRow = new Map(); for (const d of dirs){ const e = byRow.get(d.label) || { up: [], dn: [] }; (d.i ? e.dn : e.up).push(d); byRow.set(d.label, e); }
+  const dlist = Array.from(byRow.entries()).map(([label, e]) => { const big = e.dn.filter(d => d.m > 1).length >= e.up.filter(d => d.m > 1).length ? "falling" : "rising";
+    const ms = (big === "falling" ? e.dn : e.up).filter(d => d.m > 1), chs = Array.from(new Set((big === "falling" ? e.dn : e.up).map(d => chShort(d.ch))));
+    return ms.length ? `${label}'s ${big} trends run larger (${xSpan(Math.min(...ms.map(d => d.m)), Math.max(...ms.map(d => d.m)))}, ${andList(chs)})` : null; }).filter(Boolean);
+  const reg = Object.keys(D.regime || {}).filter(k => D.regime[k].on), up = reg.map(k => R.lookup(D.regime[k], Math.log(1.1))), dn = reg.map(k => R.lookup(D.regime[k], Math.log(0.9)));
+  const cal = D.cal && D.cal["5"] ? Object.keys(D.cal["5"]).map(k => { const h = D.cal["5"][k].holiday; return h && h.m ? `${CLS[k] || k} ${x2(h.m)} the size (±${h.se.toFixed(2)}), ${x2(h.perDay)} as many a day` : null; }).filter(Boolean) : [];
+  const n = D.rows.reduce((a, r) => a + ALL.reduce((b, ch) => b + ((R.chart(r.label, ch) || {}).n || 0), 0), 0);
+  const from = D.rows.reduce((a, r) => ALL.reduce((b, ch) => { const c = R.chart(r.label, ch); return c && c.from && c.from < b ? c.from : b; }, a), "9999");
+  const th = DEF.th || {}, thp = chs => andList(chs.map(ch => th[ch] != null ? (th[ch] * 100).toFixed(2) + "%" : "—"));
+  return {
+    gap: gap > 0.125 && gap < 0.155 ? "a seventh" : gap > 0.155 && gap < 0.18 ? "a sixth" : Math.round(gap * 100) + "%",
+    made: pSpan(Math.min(...sh), Math.max(...sh)), nomore: pSpan(Math.min(...nm), Math.max(...nm)), months: monthsTxt,
+    dirTxt: dlist.length ? fill(VOICE.dir, { list: dlist.join("; ") }) : "",
+    up: reg.length ? xSpan(Math.min(...up), Math.max(...up)) : "×1", dn: reg.length ? xSpan(Math.min(...dn), Math.max(...dn)) : "×1",
+    xmas: cal.length ? fill(VOICE.xmas, { list: cal.join("; ") }) : "",
+    src: fill(VOICE.src, { n: n.toLocaleString("en-GB"), from: from.slice(0, 4), thDay: thp(DAYC), thSwing: thp(SWC) })
+  };
+}
+
+// ---- the four pages ---------------------------------------------------------------------------------------------------------
+function render(){
+  const src = LIVE.ok ? fill(VOICE.atrLive, { date: dmy(LIVE.asOf || D.atrAsOf) }) : fill(VOICE.atrAsOf, { date: dmy(D.atrAsOf) }), K = facts();
+  // Page 1: the table to keep, and how to read it.
+  const notes1 = `<div class="notes">`
+    + `<div><h3>${VOICE.readH}</h3><p>${fill(VOICE.read, { gap: K.gap })}</p><h3>${VOICE.highH}</h3><p>${fill(VOICE.high, { made: K.made, nomore: K.nomore })}</p></div>`
+    + `<div><h3>${VOICE.atrH}</h3><p>${fill(VOICE.atr, { up: K.up, dn: K.dn })}</p><h3>${VOICE.dayH}</h3><p>${fill(VOICE.day, { months: K.months })}</p></div>`
+    + `<div class="wide">${keyLine([VOICE.keyPlain])}</div></div>`;
+  const p1 = `<div class="sheet"><div class="pad">${head(1, src)}<h2>${VOICE.p1h}<small>${VOICE.p1s}</small></h2>${mainTable()}${notes1}</div>${foot(1, src)}</div>`;
+  // Page 2: the 5- and 2-minute charts by part of the day.
+  const ses = ch => `<h2>${fill(VOICE.p2h, { chart: R.chartName(ch) })}<small>${VOICE.sesSub}</small></h2>${sessionTable(ch)}`;
+  const p2 = `<div class="sheet"><div class="pad">${head(2, src)}${DAYC.filter(ch => ch !== "15").map(ses).join("")}${keyLine([VOICE.keyDash])}</div>${foot(2, src)}</div>`;
+  // Page 3: the 15-minute chart by part of the day; the top tenth and what is left after confirmation.
+  const p3 = `<div class="sheet"><div class="pad">${head(3, src)}${DAYC.includes("15") ? ses("15") : ""}<h2>${VOICE.p3h}<small>${VOICE.p3s}</small></h2>${topLeftTable()}${keyLine([VOICE.keyDash])}</div>${foot(3, src)}</div>`;
+  // Page 4: is the high in; the day types; the calendar and the sources.
+  const grids = ALL.map(ch => { const E = D.ext && D.ext[ch]; return E ? `<div class="gbox"><h4>${R.chartName(ch)} chart<small>${(E.trends || 0).toLocaleString("en-GB")} trends from ${E.from}</small></h4><div class="gpair">${highGrid(ch, true)}${highGrid(ch, false)}</div></div>` : ""; }).join("");
+  const minBars = (D.ext && D.ext[ALL[0]] && D.ext[ALL[0]].min) || 300;
+  const fx = Object.keys((D.dayfx && D.dayfx.cls) || {}).map(fxTable).join("");
+  const plain = `<div class="plain">${[K.dirTxt, K.xmas, VOICE.gap, K.src].filter(Boolean).map(t => `<p>${t}</p>`).join("")}</div>`;
+  const p4 = `<div class="sheet"><div class="pad">${head(4, src)}<h2>${VOICE.p4h}<small>${VOICE.p4s}</small></h2><div class="grids">${grids}</div><p class="key">${fill(VOICE.thinNote, { min: minBars })}; bold: 80% or more.</p>`
+    + `<h2>${VOICE.fxH}<small>${VOICE.fxS}</small></h2><div class="fxs">${fx}</div><h2>${VOICE.notesH}</h2>${plain}</div>${foot(4, src)}</div>`;
+  $("sheets").innerHTML = p1 + p2 + p3 + p4;
+  $("barnote").textContent = fill(VOICE.barnote, { src });
+}
+$("print").addEventListener("click", () => window.print());
+render();
+if (location.protocol.startsWith("http")) fetch(LIVE_URL, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j || j.feed !== "ig") return; const atr = {}; let asOf = null;
+  for (const [label, x] of Object.entries(j.instruments || {})) if (R.row(label) && x.atr > 0 && !(x.atrAsOf && D.atrAsOf && x.atrAsOf < D.atrAsOf)){ atr[label] = R.atrPts(label, x.atr); if (x.atrAsOf && (!asOf || x.atrAsOf < asOf)) asOf = x.atrAsOf; }
+  if (Object.keys(atr).length){ LIVE.ok = true; LIVE.atr = atr; LIVE.asOf = asOf; render(); }
+}).catch(() => {});
+</script>
+</body>
+</html>

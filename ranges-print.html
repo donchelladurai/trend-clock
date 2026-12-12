@@ -76,6 +76,7 @@
   table.fx td{border-top:.15mm solid #d0d0d0}
   table.fx td.l{text-align:left;font-weight:600}
   table.fx td.up{font-weight:700}
+  table.fx td small{display:block;font-size:5.8pt;font-weight:400;color:#555;line-height:1.05}
   .plain{margin-top:1.6mm}
   .plain p{margin:0 0 1.1mm;font-size:8pt;line-height:1.33}
   .footline{position:absolute;left:6mm;right:6mm;bottom:5mm;font-size:7.4pt;color:#555;display:flex;justify-content:space-between;border-top:.15mm solid #999;padding-top:1mm}
@@ -138,7 +139,7 @@ const VOICE = {
   p4s: "the share of bars after which the trend made no further high (or low), by how far price had pulled back from the furthest wick (rows) and how many bars ago that wick was made (columns), over every run size and part of the day",
   gbHead: "pulled back", sinceHead: "bars since the wick",
   moving: "20SMA still moving", fading: "20SMA fading", thinNote: "grey: fewer than {min} bars of that kind",
-  fxH: "Day types", fxS: "the class's multiplier where a day type reliably differs, against the instrument's usual; each instrument's own is on the lookup page",
+  fxH: "Day types", fxS: "the class's multiplier of the average where a day type reliably differs, with the best's beneath where the two differ by 0.05 or more",
   fxNone: "No day type differs reliably for {cls}.",
   notesH: "Worth knowing",
   monthsSome: "from month to month a row's trends stay within about ±{spread} of its usual once the ATR is allowed for; the exceptions that hold in both halves of the history, and on two charts wherever two have enough of it, are {list}. None is applied.",
@@ -230,14 +231,17 @@ function highGrid(ch, on){
     return x && x.done != null ? `<td class="${x.thin ? "t" : x.done >= 0.8 ? "hi" : ""}">${pct(x.done)}</td>` : `<td class="t">—</td>`; }).join("") + `</tr>`; });
   return `<table class="hg">${h}</table>`;
 }
-// The day types of one class: the pooled multiplier where it is applied.
+// The day types of one class: the pooled multiplier of the average where it is applied, and the best's beneath it where
+// the two differ by BEST_APART or more (on an event day the best moves further than the average; on a weekday the two agree
+// to about 0.02, and a second line on every row would push the page past its 278 mm).
+const BEST_APART = 0.05;
 function fxTable(cls){
   const P = D.dayfx && D.dayfx.cls && D.dayfx.cls[cls], T = (D.dayfx && D.dayfx.types) || [], C = (D.dayfx && D.dayfx.cells) || [];
   if (!P) return "";
   const cols = C.map((x, k) => k).filter(k => T.some((t, g) => P.on[g] && P.on[g][k] && P.pool[g][k] != null)), rows = T.map((t, g) => g).filter(g => cols.some(k => P.on[g][k] && P.pool[g][k] != null));
   if (!rows.length) return `<div><h4>${CLS[cls] ? CLS[cls].replace(/^./, c => c.toUpperCase()) : cls}</h4><p class="key">${fill(VOICE.fxNone, { cls: CLS[cls] || cls })}</p></div>`;
   return `<div><h4>${CLS[cls] ? CLS[cls].replace(/^./, c => c.toUpperCase()) : cls}</h4><table class="fx"><tr><th></th>${cols.map(k => `<th>${CELL_SHORT[C[k]] || C[k]}</th>`).join("")}</tr>`
-    + rows.map(g => `<tr><td class="l">${T[g]}</td>${cols.map(k => { const m = P.on[g][k] ? P.pool[g][k] : null; return m == null ? "<td></td>" : `<td class="${m > 1 ? "up" : ""}">${x2(m)}</td>`; }).join("")}</tr>`).join("") + `</table></div>`;
+    + rows.map(g => `<tr><td class="l">${T[g]}</td>${cols.map(k => { const a = P.on[g][k] ? P.pool[g][k] : null, m = a == null ? null : Array.isArray(a) ? a : [a, a, a, a]; return m == null ? "<td></td>" : `<td class="${m[0] > 1 ? "up" : ""}">${x2(m[0])}${Math.abs(m[2] - m[0]) >= BEST_APART ? `<small>${x2(m[2])}</small>` : ""}</td>`; }).join("")}</tr>`).join("") + `</table></div>`;
 }
 
 // ---- the sentences, computed from the table so that a refresh keeps them true ----------------------------------------------
@@ -265,7 +269,7 @@ function facts(){
   const from = D.rows.reduce((a, r) => ALL.reduce((b, ch) => { const c = R.chart(r.label, ch); return c && c.from && c.from < b ? c.from : b; }, a), "9999");
   // What the lookup page's day types do to these figures: every day chart, instrument and part of the day.
   const wf = [], ef = [], ids = [-1, ...(D.sessions || []).map((s, i) => i), "night", "early", "late"];
-  for (const r of D.rows) for (const ch of DAYC) for (let t = 0; t < R.TYPES.length; t++) for (const id of ids) (t < 5 ? wf : ef).push(R.dayFactor(r.label, ch, t, id));
+  for (const r of D.rows) for (const ch of DAYC) for (let t = 0; t < R.TYPES.length; t++) for (const id of ids) (t < 5 ? wf : ef).push(...(R.dayFactors(r.label, ch, t, id) || [1]));
   const th = DEF.th || {}, thp = chs => andList(chs.map(ch => th[ch] != null ? (th[ch] * 100).toFixed(2) + "%" : "—"));
   return {
     gap: gap > 0.125 && gap < 0.155 ? "a seventh" : gap > 0.155 && gap < 0.18 ? "a sixth" : Math.round(gap * 100) + "%",

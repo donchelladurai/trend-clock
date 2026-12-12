@@ -175,13 +175,28 @@ class DailyAtr {
 // falls on (IG's FX day opens at 17:00 New York, its index day at midnight UK). The band of a UK day is
 // the lowest low and the highest high of IG's bars for the day before, the day and the day after
 // (Infinity / -Infinity where IG has none of the three): the range a minute bar has to sit in to be believed.
-function igBand(file){
+// A weekday without a candle of its own is a day IG did not trade, or one its daily file lacks: it gets no band,
+// so the history's minutes on it are dropped rather than judged by the neighbours' range (gold's 30 Sep 2025
+// lost 450 real minutes of a fall that way until 12 Dec 2026). A weekend day keeps the neighbours' band: IG's FX
+// week opens on a Sunday evening under Monday's candle. own[i] marks the weekdays with a candle of their own;
+// trading(d) says whether IG traded on weekday d: a weekday with a candle of its own or in one of opts.others, the
+// files of siblings that keep the same calendar (TradingView's IG files lack some days IG traded, 1 Nov 2024 on most
+// of them), but not on the days opts.except(d) names; or, where the caller gives one, opts.calendar(d) in place of
+// the files. Outside the file any weekday is taken to be a trading day. The band stays the instrument's own: a
+// sibling's candle or a calendar says the market was open, not where this instrument traded.
+function igBand(file, opts){
   if (!fs.existsSync(file)) return null;
   const bars = JSON.parse(fs.readFileSync(file, 'utf8')).bars; if (!bars.length) return null;
   const dayOf = b => Math.floor((b[0] / 60000 + 360) / DAYMIN), d0 = dayOf(bars[0]) - 1, d1 = dayOf(bars[bars.length - 1]) + 1, n = d1 - d0 + 1;
-  const lo = new Float64Array(n).fill(Infinity), hi = new Float64Array(n).fill(-Infinity);
-  for (const b of bars){ if (!(b[3] > 0) || !(b[2] >= b[3])) continue; const d = dayOf(b); for (let k = d - 1; k <= d + 1; k++){ const i = k - d0; if (b[3] < lo[i]) lo[i] = b[3]; if (b[2] > hi[i]) hi[i] = b[2]; } }
-  return { d0, d1, lo, hi, first: dayOf(bars[0]), last: dayOf(bars[bars.length - 1]) };
+  const lo = new Float64Array(n).fill(Infinity), hi = new Float64Array(n).fill(-Infinity), own = new Uint8Array(n);
+  for (const b of bars){ if (!(b[3] > 0) || !(b[2] >= b[3])) continue; const d = dayOf(b), w = weekdayOf(d); if (w >= 1 && w <= 5) own[d - d0] = 1; for (let k = d - 1; k <= d + 1; k++){ const i = k - d0; if (b[3] < lo[i]) lo[i] = b[3]; if (b[2] > hi[i]) hi[i] = b[2]; } }
+  const first = dayOf(bars[0]), last = dayOf(bars[bars.length - 1]);
+  for (let i = 0; i < n; i++){ const w = weekdayOf(d0 + i); if (w >= 1 && w <= 5 && !own[i]){ lo[i] = Infinity; hi[i] = -Infinity; } }
+  const alt = new Uint8Array(n), cal = opts && opts.calendar;
+  for (const f of (opts && opts.others) || []){ if (!fs.existsSync(f)) continue;
+    for (const b of JSON.parse(fs.readFileSync(f, 'utf8')).bars){ if (!(b[3] > 0) || !(b[2] >= b[3])) continue; const d = dayOf(b), w = weekdayOf(d); if (w >= 1 && w <= 5 && d >= d0 && d <= d1 && !(opts.except && opts.except(d))) alt[d - d0] = 1; } }
+  const trading = d => { const w = weekdayOf(d); if (w < 1 || w > 5) return false; if (cal) return !!cal(d); return d < first || d > last ? true : !!(own[d - d0] || alt[d - d0]); };
+  return { d0, d1, lo, hi, own, alt, first, last, trading, dayOf: u => Math.floor((u + 360) / DAYMIN) };
 }
 function sma(c, n, len = MA_LEN){ const e = new Float64Array(n).fill(NaN); let s = 0;
   for (let i = 0; i < n; i++){ s += c[i]; if (i >= len) s -= c[i - len]; if (i >= len - 1){ if ((i & 4095) === 0){ s = 0; for (let j = i - len + 1; j <= i; j++) s += c[j]; } e[i] = s / len; } } return e; }

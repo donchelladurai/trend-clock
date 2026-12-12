@@ -41,7 +41,7 @@ console.log(`settle (min) ${JSON.stringify(DEF.settle)}; run-on (min) ${JSON.str
 { const slim = D => { const S = JSON.parse(JSON.stringify(D)); delete S.diag;           // as range_study.js slim(): what the pages read
     for (const k of Object.keys(S.dayfx.cls)) delete S.dayfx.cls[k].c;
     for (const k of Object.keys(S.regime)) { const r = S.regime[k]; S.regime[k] = { x: r.x, f: r.f, on: r.on }; }
-    for (const ch of Object.keys(S.ext)) if (S.ext[ch]) { delete S.ext[ch].x10; delete S.ext[ch].x25; delete S.ext[ch].skill; }
+    for (const ch of Object.keys(S.ext)) if (S.ext[ch]) { for (const k of ['x10', 'x25', 'x50', 'x100', 'x200', 'skill']) delete S.ext[ch][k]; }
     for (const row of S.rows) for (const ch of Object.keys(row.c)) { const c = row.c[ch]; if (!c) continue; delete c.seg.mo.h; delete c.seg.mo.f; delete c.seg.dir.h; }
     return S; };
   const src = fs.readFileSync(path.join(ROOT, 'ranges.js'), 'utf8').replace(/\r\n/g, '\n'), m = src.match(/^const RANGE_DATA = (.*);$/m);
@@ -49,6 +49,9 @@ console.log(`settle (min) ${JSON.stringify(DEF.settle)}; run-on (min) ${JSON.str
   const n = J.rows.reduce((a, r) => a + ALL.reduce((b, ch) => b + ((r.c[ch] || {}).n || 0), 0), 0);
   const from = J.rows.reduce((a, r) => ALL.reduce((b, ch) => { const c = r.c[ch]; return c && c.from && c.from < b ? c.from : b; }, a), '9999');
   console.log(`trends behind the table: ${n.toLocaleString('en-GB')} over the six charts, from ${from}`);
+  if (DEF.bridgeMax) console.log(`swing charts: a break of IG's own (from its daily candles) bridged up to ${DEF.bridgeMax} min; on a native feed a break between two days IG traded only up to ${DEF.nightMax} min`);
+  if (J.tail) console.log(`the tail past a cell's 99th percentile, Pareto index by chart (Hill, the rows' own trends pooled): ${ALL.map(ch => `${chName(ch)} ${J.tail[ch]}`).join(', ')}`);
+  for (const d of J.diag || []) { const l = ALL.filter(ch => d.c[ch] && d.c[ch].lam).map(ch => `${chName(ch)} x${d.c[ch].lam}${d.c[ch].lamFrom ? ` (the ${chName(d.c[ch].lamFrom)}'s)` : ''}`); if (l.length) console.log(`${d.label}: what its relatives lend, scaled to its own level: ${l.join(', ')}`); }
 }
 
 // ---- depth and sources -------------------------------------------------------------------------------------------------
@@ -105,11 +108,11 @@ for (const ch of CH.filter(ch => DAYC.includes(ch))) {
 head('day types: the cells switched on per class, with the pooled factor');
 { const X = J.dayfx, cn = X.cells;
   for (const k of Object.keys(X.cls)) { const C = X.cls[k], on = [];
-    C.on.forEach((row, t) => row.forEach((v, s) => { if (v) on.push(`${X.types[t]} ${cn[s]} x${f(C.pool[t][s], 2)}`); }));
+    C.on.forEach((row, t) => row.forEach((v, s) => { const m = C.pool[t][s], a = Array.isArray(m) ? m : [m, m, m, m]; if (v) on.push(`${X.types[t]} ${cn[s]} x${f(a[0], 2)} (median x${f(a[1], 2)}, best x${f(a[2], 2)}, top tenth x${f(a[3], 2)})`); }));
     console.log(`  ${k.padEnd(6)} ${on.length} on: ${on.join('; ')}`);
     if (C.c) console.log('         ' + DAYC.map(ch => { const c = C.c[ch]; return c ? `${ch}-minute ${c.ins} instruments, split ${c.split}, ${c.sig.flat().filter(Boolean).length} significant` : ''; }).filter(Boolean).join(' | ')); }
-  for (const ch of CH.filter(ch => DAYC.includes(ch))) { const n = J.rows.map(r => r.c[ch] && r.c[ch].fx ? r.c[ch].fx.flat().filter(x => x != null) : []);
-    console.log(`  ${chName(ch)}: per-row factors ${n.reduce((a, v) => a + v.length, 0)} over ${n.filter(v => v.length).length} rows, ${rng(n.flat(), x => f(x, 2))}`); }
+  for (const ch of CH.filter(ch => DAYC.includes(ch))) { const n = J.rows.map(r => r.c[ch] && r.c[ch].fx ? r.c[ch].fx.flat().filter(x => x != null).map(x => Array.isArray(x) ? x : [x, x, x, x]) : []), fig = k => n.flat().map(x => x[k]);
+    console.log(`  ${chName(ch)}: per-row factors ${n.reduce((a, v) => a + v.length, 0)} over ${n.filter(v => v.length).length} rows: average ${rng(fig(0), x => f(x, 2))}, median ${rng(fig(1), x => f(x, 2))}, best ${rng(fig(2), x => f(x, 2))}, top tenth ${rng(fig(3), x => f(x, 2))}`); }
   const ev = J.events; console.log(`  dated events ahead (${ev.src}): payrolls ${ev.nfp.length}, Fed ${ev.fomc.length}, minutes ${ev.minutes.length} (${ev.est.length} dated by the three-week rule); payrolls ${ev.nfp[0]} .. ${ev.nfp[ev.nfp.length - 1]}`); }
 
 // ---- the regime ------------------------------------------------------------------------------------------------------------
@@ -136,7 +139,7 @@ for (const ch of CH) { const mo = [], dir = [], ok = [];
 // ---- the bar-level table: is the high in? ---------------------------------------------------------------------------------------
 for (const ch of CH) { const E = J.ext[ch]; if (!E) continue;
   head(`${chName(ch)} chart: the bar-level table (trends from ${E.from}, ${E.instruments} instruments, ${E.trends.toLocaleString('en-GB')} trends, ${E.bars.toLocaleString('en-GB')} bars; a cell needs ${E.min} bars)`);
-  console.log(`  base: the furthest wick so far is the final one on ${p(E.base, 1)} of bars (${p(E.baseOld, 1)} counting the bars before the settle); price past the wick within ${E.hzBars ? E.hzBars + ' bars' : E.hour + ' min'}`);
+  console.log(`  base: the furthest wick so far is the final one on ${p(E.base, 1)} of bars (${p(E.baseOld, 1)} in the years before ${E.from}); price past the wick within ${E.hzBars ? E.hzBars + ' bars' : E.hour + ' min'}`);
   // marginals over the other axes, all sessions together, weighted by bars: index [ses][run][gb][since][slope 0 off, 1 on];
   // the run axis carries one more bucket after its edges, every run together (the one a page reads with no run given)
   const RA = E.run.length, marg = (axis, nb) => { const out = Array.from({ length: nb }, () => [[0, 0], [0, 0]]);
@@ -146,6 +149,8 @@ for (const ch of CH) { const E = J.ext[ch]; if (!E) continue;
   for (const ax of ['gb', 'since', 'run']) { if (!lab[ax].length) continue; const m = marg(ax, lab[ax].length);
     console.log(`  P(high in), 20SMA off / still trending: ` + lab[ax].map((l, i) => `${l} ${p(m[i][0])}/${p(m[i][1])}`).join(', ')); }
   if (E.skill) console.log('  skill (held out; Brier skill of P(high in) / of P(price past the wick)): ' + Object.keys(E.skill).map(k => `${k} ${f(E.skill[k].done, 3)}/${f(E.skill[k].p60, 3)}`).join('; '));
+  if (E.k50) { const g3 = Math.max(0, E.gb.indexOf(0.35)), row = (st, g) => E.since.map((s, j) => E.k50[0][RA][g][j][st] == null ? '-' : `${f(E.k50[0][RA][g][j][st], 2)}/${f(E.k75[0][RA][g][j][st], 2)}`).join(' ');
+    console.log(`  the final range over the run so far, median / 75th percentile, every session and run size, by bars since the wick (${E.since.join(', ')}+): nothing given back, 20SMA trending ${row(1, 0)} | fading ${row(0, 0)}; ${p(E.gb[g3])} given back, trending ${row(1, g3)}`); }
 }
 
 // ---- the records ------------------------------------------------------------------------------------------------------------
@@ -157,7 +162,10 @@ head('the ATR: IG\'s daily ATR (data/ranges/ig_atr.json) against the history\'s,
 { let A = null; try { A = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ranges', 'ig_atr.json'), 'utf8')); } catch (e) { console.log('  data/ranges/ig_atr.json is not on disk'); }
   if (A) { const v = Object.keys(A).map(k => A[k]).filter(x => x && x.atrVsHist);
     console.log(`  ${v.length} rows, as of ${rng(v.map(x => x.asOf), id)}, ${rng(v.map(x => x.days), id)} trading days of IG bars; IG / history ATR ${rng(v.map(x => x.atrVsHist))} (median ${f(med(v.map(x => x.atrVsHist)))}); five-day ATR ratio, 5th-95th percentile over the year: ${f(med(v.map(x => x.atrRatio5to95[0])))}-${f(med(v.map(x => x.atrRatio5to95[1])))} (median row)`);
-    if (ROWS) for (const k of Object.keys(A)) { const x = A[k]; if (x && x.atrVsHist) console.log(`    ${k.padEnd(14)} ${x.ig} ATR ${RG.fmt(x.atr * (x.mult || 1))} pts, IG / history x${f(x.atrVsHist)}; five-day ${x.atrRatio5to95.join('-')}`); } } }
+    if (ROWS) for (const k of Object.keys(A)) { const x = A[k]; if (x && x.atrVsHist) console.log(`    ${k.padEnd(14)} ${x.ig} ATR ${RG.fmt(x.atr * (x.mult || 1))} pts, IG / history x${f(x.atrVsHist)}; five-day ${x.atrRatio5to95.join('-')}`); }
+    const dc = Object.keys(A).filter(k => A[k] && A[k].dc > 0 && A[k].atr > 0).map(k => [k, 100 * (A[k].dc / A[k].atr - 1), A[k].dcOpen]), ny = dc.filter(x => x[2] === 'ny').sort((a, b) => b[1] - a[1]), uk = dc.filter(x => x[2] !== 'ny');
+    if (dc.length) console.log(`  the ATR(14) of IG's own daily candles against the table's: ${ny.length} rows on candles opening at 17:00 New York ${rng(ny.map(x => x[1]), x => f(x, 2) + '%')} (${ny.slice(0, 4).map(x => `${x[0]} ${f(x[1], 1)}%`).join(', ')}); ${uk.length} on candles opening at midnight UK ${rng(uk.map(x => x[1]), x => f(x, 2) + '%')}`);
+    if (A['Chicago Wheat'] && A['Chicago Wheat'].igVsYahoo) console.log(`  Chicago Wheat: IG's daily range over Yahoo's ZW=F x${f(A['Chicago Wheat'].igVsYahoo)}, applied to the future's trends`); } }
 { let C = null; try { C = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'ranges', 'calibration.json'), 'utf8')); } catch (e) { /* written by `feeds` */ }
   if (C) { head('IG\'s own bars against the history on the days both cover (data/ranges/calibration.json)');
     for (const ch of CH) { const v = C.filter(x => String(x.ch) === ch && x.hist && x.ig && x.hist.n >= 30 && x.ig.n >= 30); if (!v.length) continue;
@@ -179,6 +187,9 @@ function deep() {
   const S = require('./range_study.js'), L = require('./range_lib.js');
   let igAtr; try { igAtr = JSON.parse(fs.readFileSync(path.join(S.OUT, 'ig_atr.json'), 'utf8')); } catch (e) { console.log('\n--deep needs data/ranges/ig_atr.json and the episode files'); return; }
   const E = S.loadEvents(), DAYCELL = S.FX_CELLS.length - 1;
+  head("--deep the history's minutes: repeated minutes merged, late ones put in place, older ones skipped (pass1, the 15-minute episode files)");
+  for (const [label, sym] of S.INSTRUMENTS) { if (!sym) continue; const T = L.loadTrends(S.OUT, S.keyOf(label), 15); if (!T) continue; const m = T.meta;
+    console.log(`  ${label.padEnd(14)} merged ${m.merged != null ? m.merged : '-'}, late ${m.late != null ? m.late : '-'}, skipped ${m.skipped != null ? (typeof m.skipped === 'object' ? JSON.stringify(m.skipped) : m.skipped) : '-'}`); }
   const cellOfHour = h => { for (let s = 0; s < DAYCELL; s++) if (h >= S.FX_CELLS[s][0] && h < S.FX_CELLS[s][1]) return s; return -1; };
   const wq = (v, w, ps) => { const o = v.map((x, i) => i).sort((a, b) => v[a] - v[b]); let W = 0; for (const i of o) W += w[i]; let c = 0, k = 0; const out = ps.map(() => NaN); for (const i of o) { c += w[i]; while (k < ps.length && c >= ps[k] * W) out[k++] = v[i]; } return out; };
   const wmean = (v, w) => { let t = 0, W = 0; for (let i = 0; i < v.length; i++) { t += v[i] * w[i]; W += w[i]; } return t / W; };
@@ -202,7 +213,7 @@ function deep() {
         console.log(`  ${E.types[gi].padEnd(11)} ${S.FX_CELLS[si][2].padEnd(13)} n ${String(b.length).padStart(6)} | mean x${f(wmean(b, bw) / wmean(a, aw))} | median x${f(qb[0] / qa[0])} best x${f(qb[1] / qa[1])} top10 x${f(qb[2] / qa[2])} | past the usual best ${p(pw / W, 1)}`); }
       const reg = J.regime[k]; if (reg) {
         const P = { day: [], reg: [], both: [] }, Y = [], Wt = [];
-        for (let i = 0; i < n; i++) { if (s[i] < 0 || s[i] >= 5 || !isFinite(x[i])) continue; const fd = on[g[i]][s[i]] ? pool[g[i]][s[i]] : 1, fr = reg.on ? RG.lookup(reg, x[i]) : 1; P.day.push(fd); P.reg.push(fr); P.both.push(fd * fr); Y.push(rt[i]); Wt.push(w[i]); }
+        for (let i = 0; i < n; i++) { if (s[i] < 0 || s[i] >= 5 || !isFinite(x[i])) continue; const pv = pool[g[i]][s[i]], fd = on[g[i]][s[i]] ? (Array.isArray(pv) ? pv[0] : pv) : 1, fr = reg.on ? RG.lookup(reg, x[i]) : 1; P.day.push(fd); P.reg.push(fr); P.both.push(fd * fr); Y.push(rt[i]); Wt.push(w[i]); }
         const cal = q => { let W = 0, my = 0, mp = 0; for (let i = 0; i < Y.length; i++) { W += Wt[i]; my += Wt[i] * Y[i]; mp += Wt[i] * q[i]; } my /= W; mp /= W; let e0 = 0, e1 = 0, cpp = 0, cpy = 0;
           for (let i = 0; i < Y.length; i++) { const y = Y[i] / my, z = q[i] / mp; e0 += Wt[i] * (y - 1) * (y - 1); e1 += Wt[i] * (y - z) * (y - z); cpp += Wt[i] * (z - 1) * (z - 1); cpy += Wt[i] * (z - 1) * (y - 1); } return { gain: 1 - e1 / e0, slope: cpy / cpp }; };
         const a = cal(P.day), b = cal(P.reg), c = cal(P.both);

@@ -897,13 +897,23 @@ const MV = {
     "dayNames": ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Payroll days", "Fed-decision days", "Fed-minutes days"],
     "title": "{label} trend range, {ch}-minute chart, {session}: the average trend covers {avg} points (the typical one {med}) from its swing low to its high, or high to low, wick to wick; the best quarter go past {best} and one in ten past {top10}. By the bar at which the 20SMA confirms a trend it has typically made {conf} points; {nomore} of trends go no further than they already have, and the typical one adds {left}. {n} trends on {days} days{lent}; scaled by a daily ATR of {atr} points ({atrSrc}).",
     "titleThin": " A thin sample: {days} days of its own, so each figure is {own} its own and the rest the other instruments'.",
-    "titleDay": " {days} run {factor}× the usual size in this part of the day on this instrument; the figures allow for it.",
+    "titleDay": " {days} run {avg}× the usual average in this part of the day on this instrument, {best}× the usual best and {top10}× the top tenth; the figures allow for each.",
+    "titleFri": " A Friday evening's trends end at the weekend close, where the chart stops: these are the ranges made before it.",
     "titleRegime": " The ATR stands {chg} its level of five trading days ago, and after such a move trends have run {factor}× the table; the figures allow for that too.",
     "titleOld": " The ATR behind these points is {n} trading days old: start the helper on IG's feed or refresh the ATR, and read the points as approximate until then.",
-    "titleRun": " Now: a {dir} run of {run} points, from {oPrice} at {oTime} to {xPrice} at {xTime}; the 20SMA confirmed it at {eTime}. {pctl} of the trends it is compared with ended smaller; of those that reached this far, half went on past {half} points and a quarter past {quarter}.",
-    "titleExt": " After bars like the last completed one ({bars}, {gb} of the run given back, the 20SMA {slope}) the trend made no further {ext} {done} of the time, and price went past that {ext} within the hour {p60} of the time; on average the trend added {more} points more ({n} bars of history, all instruments together{wide}).",
-    "freshTitle": " The bar now forming holds a new {ext}; what such bars went on to do is read once it has closed.",
-    "justNowTitle": " The trend was confirmed in the bar now forming; what such bars went on to do is read once it has closed.",
+    "titleRun": " Now: a {dir} run of {run} points, from {oPrice} at {oTime} to {xPrice} at {xTime}; the 20SMA confirmed it at {eTime}. {pctl} of the trends it is compared with ended smaller.",
+    "fwd": " Of trends at {at}, half ended at {half} points or more and a quarter at {quarter} or more.",
+    "fwdIn": " Of trends at {at}, at least half had already made their {ext}, and a quarter ended at {quarter} points or more.",
+    "fwdDone": " Of trends at {at}, three in four or more had already made their {ext}.",
+    "fwdAtBar": "bars like it",
+    "fwdAtNew": "a bar making a new {ext} with the 20SMA {slope}",
+    "fwdAtNext": "the bar after a new {ext}, nothing given back, with the 20SMA {slope}",
+    "fwdAtLater": "a bar {n} bars after a new {ext}, nothing given back, with the 20SMA {slope}",
+    "fwdOn": "moving",
+    "fwdOff": "fading",
+    "titleExt": " After bars like the last completed one ({bars}, {gb} of the run given back, the 20SMA {slope}) the trend made no further {ext} {done} of the time, and price went past that {ext} within the hour {p60} of the time ({n} bars of history, all instruments together{wide}).",
+    "freshTitle": " The bar now forming holds a new {ext}; what such bars went on to do is read once the bar now forming has closed.",
+    "justNowTitle": " The trend was confirmed in the bar now forming; what such bars went on to do is read once the bar now forming has closed.",
     "wide": "; too few bars matched in full, so every session or every run size is counted",
     "pctlTop": "more than 99%",
     "lent": ", {own} of the weight its own and the rest lent by {names}",
@@ -1112,7 +1122,7 @@ function rangeInfo(label, ch, hour, live, ls){
     lent: F.own < 0.995 && lean ? fill(M.lent, { own: pct(F.own), names: lean.join(" and ") }) : "" };
   // The multipliers at work, named on the line: the day's wherever one applies, the regime's from 2%.
   const marks = [];
-  if (F.factor !== 1) marks.push(fill(M.dayMark, { day: Ranges.typeName(type), factor: Ranges.fmtX(F.factor) }));
+  if (F.dayOn) marks.push(fill(M.dayMark, { day: Ranges.typeName(type), factor: Ranges.fmtX(F.factor) }));
   if (Math.abs(F.regime - 1) >= 0.02) marks.push(fill(F.ratio > 1 ? M.atrUp : M.atrDown, { factor: F.regime.toFixed(2) }));
   // A US market holiday is named with what such days did (ranges.js HOLIDAY), and never applied.
   const hol = Ranges.holiday(label, ymd, ch);
@@ -1120,19 +1130,25 @@ function rangeInfo(label, ch, hour, live, ls){
   const markHtml = (marks.length ? ` <span class="wd">${marks.map(x => `<span class="m">${x}</span>`).join(" · ")}</span>` : "") + (lag >= 2 ? ` <span class="old">${fill(M.old, { date: dayMonth(row.atr.asOf) })}</span>` : "");
   // A holiday leads the tooltip: the browser may show only about a thousand characters of a title.
   let title = (hol ? fill(hol.m ? M.titleHoliday : M.titleHolidayNone, { name: hol.name, who: M.holidayWho[hol.cls] || "its", m: Ranges.fmtX(hol.m), f: pct(hol.perDay) }).trim() + " " : "") + fill(M.title, v) + (c.shrunk ? fill(M.titleThin, { days: c.shrunk.days, own: pct(c.shrunk.own) }) : "")
-    + (F.factor !== 1 ? fill(M.titleDay, { days: M.dayNames[type] || Ranges.typeName(type), factor: Ranges.fmtX(F.factor) }) : "")
+    + (F.dayOn ? fill(M.titleDay, { days: M.dayNames[type] || Ranges.typeName(type), avg: Ranges.fmtX(F.factors[0]), best: Ranges.fmtX(F.factors[2]), top10: Ranges.fmtX(F.factors[3]) }) : "")
+    + ((type === 4 || type === 5 && Ranges.wdOf(ymd) === 4) && (F.cellId === 4 || F.cellId === "late") ? M.titleFri : "")
     + (Math.abs(F.regime - 1) >= 0.005 && F.ratio > 0 ? fill(M.titleRegime, { chg: `${chgTxt(F.ratio)} ${F.ratio >= 1 ? M.above : M.below}`, factor: F.regime.toFixed(2) }) : "")
     + (lag >= 2 ? fill(M.titleOld, { n: lag }) : "");
   const out = { F, level: 0, run: 0, dir: 0, cls: "", html: fill(M.plain, v) + markHtml, label: fill(M.label, v) + markHtml, readout: fill(M.readout, v) + markHtml, title };
   if (!R) return out;
   const up = run.dir > 0, ext = up ? M.high : M.low, x = R.ext;
   const rv = { arrow: up ? "▲" : "▼", dir: up ? M.rising : M.falling, run: Ranges.fmt(pts), oPrice: priceTxt(run.o[1]), oTime: clockAt(run.o[0]), xPrice: priceTxt(run.x[1]), xTime: clockAt(run.x[0]), eTime: clockAt(run.entry),
-    pctl: R.pctl > 0.99 ? M.pctlTop : pct(R.pctl), half: Ranges.fmt(R.half), quarter: Ranges.fmt(R.quarter) };
+    pctl: R.pctl > 0.99 ? M.pctlTop : pct(R.pctl) };
+  // Where trends at bars like this one ended (Ranges.read: the bar-level table's median and 75th percentile of the
+  // final range over the run); with no completed bar to read, as the bar now forming stands (Ranges.runRead), and saying so.
+  const fw = R.fwd, at = !fw || !fw.assumed ? M.fwdAtBar : fill(fw.since > 1 ? M.fwdAtLater : fw.since === 1 ? M.fwdAtNext : M.fwdAtNew, { ext, n: fw.since, slope: fw.slopeOn ? M.fwdOn : M.fwdOff });
+  const fwd = !fw || fw.k75 == null ? "" : fw.k75 <= 1 ? fill(M.fwdDone, { at, ext }) : !(fw.k50 > 1) ? fill(M.fwdIn, { at, ext, quarter: Ranges.fmt(R.quarter) }) : fill(M.fwd, { at, half: Ranges.fmt(R.half), quarter: Ranges.fmt(R.quarter) });
   // The run comes first in the tooltip: Chrome on Windows may show only about a thousand characters of a title.
   let now = fill(M.titleRun, rv);
-  if (x) now += fill(M.titleExt, { ext, done: pct(x.done), p60: pct(x.p60), n: x.n, more: Ranges.fmt(x.more), slope: bar.slopeOn ? M.slopeOn : M.slopeOff, gb: pct(bar.gb),
+  if (x) now += fill(M.titleExt, { ext, done: pct(x.done), p60: pct(x.p60), n: x.n, slope: bar.slopeOn ? M.slopeOn : M.slopeOff, gb: pct(bar.gb),
     bars: fill(bar.since === 0 ? M.barsNow : bar.since === 1 ? M.barsOne : M.barsAgo, { ext, n: bar.since }), wide: x.wide ? M.wide : "" });
   else if (barState) now += fill(M[barState + "Title"], { ext });
+  now += fwd;
   // The meter runs to one and a half times the best: its two ticks are the average and the best.
   const scale = 1.5*F.best, lv = R.level ? " lv" + R.level : "";
   const meter = `<span class="meter${lv}"><i style="width:${Math.min(100, 100*pts/scale).toFixed(1)}%"></i><u style="left:${(100*F.avg/scale).toFixed(1)}%"></u><u class="b" style="left:66.7%"></u></span>`;

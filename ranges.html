@@ -105,6 +105,7 @@
   .fx td:first-child{text-align:left;font-family:inherit;color:#dbe3ec;font-weight:600}
   .fx td.up{color:var(--amber);font-weight:700} .fx td.dn{color:#8fc1ff;font-weight:700}
   .fx tr.cur td{background:rgba(255,207,92,.09)}
+  .fx td small{display:block;font-size:10px;font-weight:400;color:var(--muted)}
   .two{display:grid;grid-template-columns:minmax(340px,1.15fr) minmax(320px,1fr);gap:14px;margin-top:14px}
   @media (max-width:1100px){ .two{grid-template-columns:1fr} }
   .calc .r{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin:6px 0;color:#c9d2dd;font-size:13px}
@@ -250,19 +251,28 @@ const VOICE = {
   fb: "{name} holds too few trends to print, so this is the trading day's figure",
   allDayTag: "all day",
   cellTitle: "{label}, {chart} chart, {cell}: average {avg}, typical (the middle trend) {med}, one in four past {best}, one in ten past {top10}{u}. {n} trends on {days} days, {perDay} a day.{notes}",
-  dayTitle: " {days} run ×{x} here, applied.",
+  dayTitle: " {days} run ×{avg} the usual average here, ×{best} the best and ×{top10} the top tenth, applied.",
+  friTitle: " A Friday evening's trends end at the weekend close, where the chart stops: these are the ranges made before it.",
+  fxFri: "A Friday evening's trends end at the weekend close, where the chart stops: its multipliers are of the ranges made before it.",
   nowNone: "No trend in progress on this chart.", nowOff: "No live run: {why}.",
   nowWhyOff: "the helper is not running", nowWhyAbsent: "the live feed does not carry this instrument", nowWhyStale: "the feed's bars are old", nowWhyOld: "the helper sends no runs",
-  nowTitle: "{dir} trend on the {chart} chart, confirmed {when}: {run} {u} from the swing {ext0} at {o} to the {ext} at {x}, further than {pctl} of {trends} go. Of those that got this far, half went on past {half} and a quarter past {quarter}.{bar}",
+  nowTitle: "{dir} trend on the {chart} chart, confirmed {when}: {run} {u} from the swing {ext0} at {o} to the {ext} at {x}, further than {pctl} of {trends} go.{bar}{fwd}",
+  fwd: " Of trends at {at}, half ended at {half} or more and a quarter at {quarter} or more.",
+  fwdIn: " Of trends at {at}, at least half had already made their {ext}, and a quarter ended at {quarter} or more.",
+  fwdDone: " Of trends at {at}, three in four or more had already made their {ext}.",
+  fwdAtBar: "bars like it", fwdAtNew: "a bar making a new {ext} with the 20SMA {slope}",
+  fwdAtNext: "the bar after a new {ext}, nothing given back, with the 20SMA {slope}", fwdAtLater: "a bar {n} bars after a new {ext}, nothing given back, with the 20SMA {slope}",
   nowBar: " On the last completed bar, {since}, with {gb} of the run given back and the 20SMA {slope}, the {ext} was already in on {done} of bars like it.",
   barMade: "which made the {ext}", barOne: "one bar after the {ext}", barN: "{n} bars after the {ext}",
-  nowFresh: " The bar now forming holds a new {ext}, so there is no bar-level reading yet.",
+  nowFresh: " The bar now forming holds a new {ext}; what such bars went on to do is read once the bar now forming has closed.",
   nowJust: " The trend was confirmed on the bar now forming.",
   vs: "vs {name} {avg}–{best}",
   rising: "rising", falling: "falling", high: "high", low: "low", moving: "still moving", fading: "fading",
   foot: "<b>A trend</b> begins when the 20SMA's move reaches the trending level — {thDay} of a daily ATR on the 15-, 5- and 2-minute charts (its move over fifteen minutes) and {thSwing} on the 30-minute, 1-hour and 4-hour charts (its move over one bar) — and lasts while the move holds half of it. <b>Its range</b> runs from the swing low before the 20SMA confirmed it to the furthest high before it ends (the reverse for a falling trend), wick to wick: what the chart shows, not what a trade could have taken. <b>Best</b> is the range one trend in four exceeds. On the day-trading charts a trend belongs to the part of the day it was confirmed in, and a part whose figures are not pinned down to {seMax} falls back to the trading day's, marked “all day”; the swing charts count every weekday hour together, with weekends bridged as ProRealTime's average bridges them. Every range was measured in units of that day's ATR — IG's own bars for the latest months, histdata's, Dukascopy's and Yahoo's back to {from} before them — and is turned into points with the current ATR, so the table moves with the market. Hatched: fewer than {thinDays} days of its own. †: part of the weight lent by its sibling indices. Nothing here says which way price goes next.",
   datr: "Daily ATR <b>{atr}</b> points ({src}). On eight days in ten over the last year it sat between {lo} and {hi}, typically {med}.",
   datrSrcLive: "live, IG's feed", datrSrcTable: "as of {date}",
+  datrDc: " IG's daily candles on TradingView open at {open}: an ATR(14) on them stood at {dc} on {date}.", dcOpen: { ny: "17:00 New York", uk: "midnight UK" },
+  atrColTitle: "The 14-day ATR over UK trading days ({src}): the scale every range here was measured in.{dc}",
   regimeUp: " It stands {pct} above its level five trading days ago; trends in such weeks ran ×{f} the size, and the day-trading figures allow for it.",
   regimeDown: " It stands {pct} below its level five trading days ago; trends in such weeks ran ×{f} the size, and the day-trading figures allow for it.",
   regimeFlat: " It stands within 2% of its level five trading days ago.",
@@ -272,10 +282,13 @@ const VOICE = {
   cardNote: "Typical is the middle trend and Best the range one in four exceeds. Made is how far a trend has typically come by the bar on which the 20SMA confirms it, Left what typically remains after that bar's close (none at all on {nomore} of trends: their furthest wick was already made). A day: trends confirmed per day. — marks a part of the day with too few trends to print.",
   cardNoteSwing: "Typical is the middle trend and Best the range one in four exceeds. Made is how far a trend has typically come by the bar on which the 20SMA confirms it, Left what typically remains after that bar's close (none at all on {nomore} of trends: their furthest wick was already made). A day: trends confirmed per day, at any hour.",
   anyHourRow: "Any hour",
-  calcSub: "what trends that got this far went on to do",
-  calcOut: "A run of <b>{run}</b> points is further than <b>{pctl}</b> of {trends} on the {chart} chart go. Of the trends that got this far, half went on past <b>{half}</b> points and a quarter past <b>{quarter}</b>.",
-  calcOutEg: "For example, a run as long as the average, <b>{run}</b> points, is further than <b>{pctl}</b> of {trends} on the {chart} chart go. Of the trends that got this far, half went on past <b>{half}</b> points and a quarter past <b>{quarter}</b>.",
-  calcBar: " With {where}, {back} given back and the 20SMA {slope}, the {ext} was already in on <b>{done}</b> of bars like this; on {p60} price went past it {within}, and on average the trend went on {more} points further.",
+  calcSub: "what trends at bars like this went on to do",
+  calcOut: "A run of <b>{run}</b> points is further than <b>{pctl}</b> of {trends} on the {chart} chart go.",
+  calcOutEg: "For example, a run as long as the average, <b>{run}</b> points, is further than <b>{pctl}</b> of {trends} on the {chart} chart go.",
+  calcFwd: " Of those trends, half ended at <b>{half}</b> points or more and a quarter at <b>{quarter}</b> or more.",
+  calcFwdIn: " Of those trends, at least half had already made their {ext}, and a quarter ended at <b>{quarter}</b> points or more.",
+  calcFwdDone: " Of those trends, three in four or more had already made their {ext}.",
+  calcBar: " With {where}, {back} given back and the 20SMA {slope}, the {ext} was already in on <b>{done}</b> of bars like this; on {p60} price went past it {within}.",
   whereMade: "the {ext} made on the latest bar", whereOne: "one bar since the {ext}", whereN: "{n} bars since the {ext}", backNone: "nothing",
   calcWide: " (too few bars of exactly this kind: read across {what})", wideWhat: ["", "every session", "every run size", "every session and run size"],
   withinHour: "within the hour", withinBars: "within the next {n} bars",
@@ -290,7 +303,7 @@ const VOICE = {
   calcNoData: "No figures for this instrument on this chart.",
   hoursHead: "By the hour the trend is confirmed", hoursSub: "{chart} chart · average, best as a tick", hoursNone: "Too few trends hour by hour on this instrument to draw.",
   hoursSwing: "The swing charts count every weekday hour together: a trend there runs for hours or days.",
-  fxHead: "Day types", fxSub: "{chart} chart · applied multipliers", fxNone: "No day type runs reliably differently for {label} on the {chart} chart.",
+  fxHead: "Day types", fxSub: "{chart} chart · applied multipliers of the average, the best's beneath", fxCell: "{type}, {cell}: average ×{avg}, typical ×{med}, best ×{best}, top tenth ×{top10}", fxNone: "No day type runs reliably differently for {label} on the {chart} chart.",
   segHead: "Months and direction", segSub: "against the instrument's usual, once the ATR is allowed for · shown, not applied",
   segThin: "fewer than 500 days on this chart: not measured", segFlag: "Marked: a difference that holds in both halves of the history and on at least two charts.",
   rec: "Largest since {from}, against the ATR of its day: {r} daily ATRs on {date}, {dir} — {pts} points then, {now} at today's ATR.",
@@ -396,14 +409,24 @@ const fmtV = v => v == null || !isFinite(v) ? "—" : S.unit === "atr" ? (v >= 1
 function figs(label, ch, cell){ const A = atrOf(label), t = typeNow(); return R.figures(label, ch, { cell, type: t == null ? undefined : t, atr: A.atr, atr5: A.atr5, unit: S.unit === "atr" ? "atr" : undefined }); }
 const isThin = F => F && F.days < THIN_DAYS && !(F.own < 0.995);
 const isLent = F => F && F.lent > 0 && F.own < 0.995;
+// A Friday: the Friday type, or payrolls (a Friday as a rule) chosen or falling on today's Friday.
+const isFri = t => t === 4 || t === 5 && (S.day !== "today" || R.wdOf(tradeYmd()) === 4);
 function noteOf(F, label, wanted){
   const out = []; if (!F) return "";
   if (F.fallback) out.push(" " + fill(VOICE.fb, { name: cellName(wanted) }).replace(/^./, c => c.toUpperCase()) + ".");
   if (isLent(F)) out.push(" " + fill(VOICE.lent, { names: (F.lean || []).join(" and "), own: pc0(F.own) }).replace(/^./, c => c.toUpperCase()) + ".");
   if (isThin(F)) out.push(" " + fill(VOICE.thin, { days: F.days }).replace(/^./, c => c.toUpperCase()) + ".");
-  if (F.factor !== 1) out.push(fill(VOICE.dayTitle, { days: cap(TYPE_DAYS[R.typeName(F.type)] || R.typeName(F.type)), x: R.fmtX(F.factor) }));
+  if (F.dayOn) out.push(fill(VOICE.dayTitle, { days: cap(TYPE_DAYS[R.typeName(F.type)] || R.typeName(F.type)), avg: R.fmtX(F.factors[0]), best: R.fmtX(F.factors[2]), top10: R.fmtX(F.factors[3]) }));
+  if (isFri(F.type) && (F.cellId === 4 || F.cellId === "late")) out.push(VOICE.friTitle);
   return out.join("");
 }
+// Where trends at bars like this one ended (Ranges.read: the bar-level table's median and 75th percentile of the final
+// range over the run), as a sentence; with no completed bar to read, as the bar now forming stands (R.runRead), and saying so.
+function fwdOf(X, ext, cv){ const fw = X.fwd; if (!fw || fw.k75 == null) return "";
+  const at = !fw.assumed ? VOICE.fwdAtBar : fill(fw.since > 1 ? VOICE.fwdAtLater : fw.since === 1 ? VOICE.fwdAtNext : VOICE.fwdAtNew, { ext, n: fw.since, slope: fw.slopeOn ? VOICE.moving : VOICE.fading });
+  return fw.k75 <= 1 ? fill(VOICE.fwdDone, { at, ext }) : !(fw.k50 > 1) ? fill(VOICE.fwdIn, { at, ext, quarter: cv(X.quarter) }) : fill(VOICE.fwd, { at, half: cv(X.half), quarter: cv(X.quarter) }); }
+// IG's daily-candle ATR(14) where it differs from the table's by half a percent or more (FX, whose candles open at 17:00 New York).
+function dcNote(r){ const a = r.atr; return a && a.dc > 0 && a.v > 0 && Math.abs(a.dc / a.v - 1) >= 0.005 ? fill(VOICE.datrDc, { open: VOICE.dcOpen[a.dcOpen] || VOICE.dcOpen.uk, dc: R.fmt(a.dc), date: dmy(a.asOf) }) : ""; }
 function cellTitle(label, ch, F, wanted){
   return fill(VOICE.cellTitle, { label, chart: chartName(ch), cell: R.isSwing(ch) ? VOICE.anyHour : cellName(F.cellId) + (F.cellId === -1 ? "" : ` (${cellSpanText(F.cellId, label)} UK)`), avg: fmtV(F.avg), med: fmtV(F.med), best: fmtV(F.best), top10: fmtV(F.top10),
     u: S.unit === "atr" ? " of the daily ATR" : " points", n: F.n + (F.lent ? ` (+${F.lent} lent)` : ""), days: F.days, perDay: F.perDay != null ? F.perDay.toFixed(2) : "—", notes: noteOf(F, label, wanted) });
@@ -421,13 +444,13 @@ function nowCell(label, ch){
   if (!e.run) return { html: "—", cls: "none", title: fill(VOICE.nowOff, { why: VOICE.nowWhyOld }) };
   const run = e.run[ch]; if (!run) return { html: "—", cls: "none", title: VOICE.nowNone };
   const A = atrOf(label), RR = R.runRead(label, ch, run, { atr: A.atr, atr5: A.atr5, feed: NEWS.week }); if (!RR) return { html: "—", cls: "none", title: VOICE.nowNone };
-  const X = RR.R, F = X.F, up = run.dir > 0, ext = up ? VOICE.high : VOICE.low, u = S.unit === "atr" ? "% of the ATR" : "points";
+  const X = RR.R, F = X.F, up = run.dir > 0, ext = up ? VOICE.high : VOICE.low, u = S.unit === "atr" ? "of the daily ATR" : "points";
   const val = S.unit === "atr" ? RR.pts / F.atr * 100 : RR.pts, n0 = RR.bar ? RR.bar.since : 0;
   let bar = ""; if (RR.bar && X.ext) bar = fill(VOICE.nowBar, { since: fill(n0 === 0 ? VOICE.barMade : n0 === 1 ? VOICE.barOne : VOICE.barN, { n: n0, ext }), ext, gb: pc0(RR.bar.gb), slope: RR.bar.slopeOn ? VOICE.moving : VOICE.fading, done: pc0(X.ext.done) });
   else if (RR.barState === "fresh") bar = fill(VOICE.nowFresh, { ext }); else if (RR.barState === "justNow") bar = VOICE.nowJust;
   const ukT = ms => { const k = R.ukAt(ms); return `${k.wd} ${hm(k.hour)}`; }, px = p => String(+(+p).toPrecision(6));
   const title = fill(VOICE.nowTitle, { dir: up ? "A rising" : "A falling", chart: chartName(ch), when: ukT(run.entry), run: fmtV(val), u, ext0: up ? VOICE.low : VOICE.high, ext, o: `${px(run.o[1])} (${ukT(run.o[0])})`, x: `${px(run.x[1])} (${ukT(run.x[0])})`,
-    trends: trendsOf(X.cellId), pctl: pct(X.pctl), half: fmtV(S.unit === "atr" ? X.half / F.atr * 100 : X.half), quarter: fmtV(S.unit === "atr" ? X.quarter / F.atr * 100 : X.quarter), bar });
+    trends: trendsOf(X.cellId), pctl: pct(X.pctl), bar, fwd: fwdOf(X, ext, v => fmtV(S.unit === "atr" ? v / F.atr * 100 : v)) });
   // The colour is against the figures of the part of the day and the day the trend was confirmed in: where those
   // are not the row's Average and Best, the tag names them.
   const t2 = typeNow(), RF = R.figures(label, ch, { cell: cellFor(label), type: t2 == null ? undefined : t2, atr: A.atr, atr5: A.atr5 }), cv = v => fmtV(S.unit === "atr" ? v / F.atr * 100 : v);
@@ -448,13 +471,13 @@ function renderTable(){
     for (const r of rows){ shown++;
       const A = atrOf(r.label), atrPts = A.live ? A.atr : r.atr ? r.atr.v : null;
       const atrTag = A.live ? `<small>${VOICE.atrLiveTag}</small>` : lag >= 2 ? `<small class="old">${fill(VOICE.atrOldTag, { n: lag })}</small>` : `<small>${fill(VOICE.atrAsOfTag, { date: dm(r.atr && r.atr.asOf) })}</small>`;
-      let tds = `<td class="ins"><button type="button" data-l="${esc(r.label)}">${esc(r.label)}<small>${esc((r.ig || "").replace(/^IG:/, ""))}</small></button></td><td class="n atr">${R.fmt(atrPts)}${atrTag}</td>`;
+      let tds = `<td class="ins"><button type="button" data-l="${esc(r.label)}">${esc(r.label)}<small>${esc((r.ig || "").replace(/^IG:/, ""))}</small></button></td><td class="n atr" title="${esc(fill(VOICE.atrColTitle, { src: A.live ? VOICE.datrSrcLive : fill(VOICE.datrSrcTable, { date: dmy(r.atr && r.atr.asOf) }), dc: dcNote(r) }))}">${R.fmt(atrPts)}${atrTag}</td>`;
       for (const ch of chs){
         const wanted = cellFor(r.label), F = figs(r.label, ch, wanted);
         if (now){ const N = nowCell(r.label, ch); tds += `<td class="n now gl ${N.cls}" title="${esc(N.title)}">${N.html}</td>`; }
         if (!F){ tds += `<td class="n${now ? "" : " gl"}">—</td><td class="n">—</td><td class="n">—</td>`; continue; }
         const title = esc(cellTitle(r.label, ch, F, wanted)), thin = isThin(F) ? " thin" : "", mark = isLent(F) ? "†" : "";
-        const small = F.fallback ? `<small>${VOICE.allDayTag}</small>` : F.factor !== 1 ? `<small class="wd">×${R.fmtX(F.factor)} ${esc(R.typeName(F.type) || "")}</small>` : "";
+        const small = F.fallback ? `<small>${VOICE.allDayTag}</small>` : F.dayOn ? `<small class="wd">×${R.fmtX(F.factor)} ${esc(R.typeName(F.type) || "")}</small>` : "";
         tds += `<td class="n avg${now ? "" : " gl"}${thin}" title="${title}">${fmtV(F.avg)}${mark}${small}</td><td class="n best${thin}" title="${title}">${fmtV(F.best)}</td><td class="n${thin}" title="${title}">${fmtV(F.top10)}</td>`;
       }
       html += `<tr class="i${r.label === S.sel ? " sel" : ""}" data-l="${esc(r.label)}">${tds}</tr>`;
@@ -487,7 +510,7 @@ function card(label, ch){
     const cls = (id === -1 && !sw ? "all " : "") + (id === cur || (sw && id === -1) ? "cur" : "");
     if (!raw){ body += `<tr class="${cls}"><td>${esc(nm)}${span}</td>` + "<td class=\"na\" title=\"too few trends to print\">—</td>".repeat(7) + "</tr>"; continue; }
     const F = figs(label, ch, id), thin = isThin(F) ? " thin" : "", t = esc(cellTitle(label, ch, F, id));
-    body += `<tr class="${cls}" title="${t}"><td>${esc(nm)}${span}${F.factor !== 1 ? ` <small>×${R.fmtX(F.factor)}</small>` : ""}</td><td class="n avg${thin}">${fmtV(F.avg)}${isLent(F) ? "†" : ""}</td><td class="n${thin}">${fmtV(F.med)}</td><td class="n best${thin}">${fmtV(F.best)}</td><td class="n${thin}">${fmtV(F.top10)}</td><td class="n${thin}">${fmtV(F.conf)}</td><td class="n${thin}">${fmtV(F.left)}</td><td class="n${thin}">${F.perDay != null ? F.perDay.toFixed(2) : "—"}</td></tr>`;
+    body += `<tr class="${cls}" title="${t}"><td>${esc(nm)}${span}${F.dayOn ? ` <small>×${R.fmtX(F.factor)}</small>` : ""}</td><td class="n avg${thin}">${fmtV(F.avg)}${isLent(F) ? "†" : ""}</td><td class="n${thin}">${fmtV(F.med)}</td><td class="n best${thin}">${fmtV(F.best)}</td><td class="n${thin}">${fmtV(F.top10)}</td><td class="n${thin}">${fmtV(F.conf)}</td><td class="n${thin}">${fmtV(F.left)}</td><td class="n${thin}">${F.perDay != null ? F.perDay.toFixed(2) : "—"}</td></tr>`;
   }
   const sub = fill(VOICE.cardSub, { n: (c.n || 0).toLocaleString("en-GB"), days: (c.days || 0).toLocaleString("en-GB"), from: dmy(c.from), to: dmy(c.to) }) + (c.days < THIN_DAYS ? VOICE.cardThin : "");
   return `<div class="card"><h3>${name} <small>${esc(sub)}</small></h3><table class="st mono">${head}${body}</table></div>`;
@@ -497,7 +520,7 @@ function renderDetail(){
   const chs = GRP[S.grp], A = atrOf(label), atr = A.live ? A.atr : r.atr ? r.atr.v : null;
   $("dname").textContent = label;
   $("dsub").textContent = fill(VOICE.dsub, { ig: (r.ig || "").replace(/^IG:/, "IG "), group: r.group });
-  let t = fill(VOICE.datr, { atr: R.fmt(atr), src: A.live ? VOICE.datrSrcLive : fill(VOICE.datrSrcTable, { date: dmy(r.atr && r.atr.asOf) }), lo: R.fmt(r.atr && r.atr.lo), hi: R.fmt(r.atr && r.atr.hi), med: R.fmt(r.atr && r.atr.med) });
+  let t = fill(VOICE.datr, { atr: R.fmt(atr), src: A.live ? VOICE.datrSrcLive : fill(VOICE.datrSrcTable, { date: dmy(r.atr && r.atr.asOf) }), lo: R.fmt(r.atr && r.atr.lo), hi: R.fmt(r.atr && r.atr.hi), med: R.fmt(r.atr && r.atr.med) }) + dcNote(r);
   if (S.grp === "day"){ const rg = R.regime(label, A.atr, A.atr5);
     if (rg.on && rg.ratio > 0) t += Math.abs(rg.ratio - 1) < 0.02 ? VOICE.regimeFlat : fill(rg.ratio > 1 ? VOICE.regimeUp : VOICE.regimeDown, { pct: (Math.abs(rg.ratio - 1) * 100).toFixed(Math.abs(rg.ratio - 1) < 0.1 ? 1 : 0) + "%", f: R.fmtX(rg.f) }); }
   else t += " " + VOICE.swingNote;
@@ -526,7 +549,8 @@ function renderSide(){
     const fx = c && c.fx, cols = fx ? cells.map((x, k) => k).filter(k => fx.some(row => row && row[k] != null)) : [], rows = fx ? T.map((x, g) => g).filter(g => fx[g] && cols.some(k => fx[g][k] != null)) : [];
     if (!rows.length) html += `<p class="kv d">${esc(fill(VOICE.fxNone, { label, chart: chartName(calcCh) }))}</p>`;
     else { const tn = typeNow();
-      html += `<table class="fx mono"><tr><th></th>${cols.map(k => `<th>${esc(cells[k])}</th>`).join("")}</tr>` + rows.map(g => `<tr class="${g === tn ? "cur" : ""}"><td>${esc(T[g])}</td>${cols.map(k => { const m = fx[g][k]; return m == null ? "<td></td>" : `<td class="${m > 1 ? "up" : "dn"}">×${R.fmtX(m)}</td>`; }).join("")}</tr>`).join("") + `</table>`; } }
+      html += `<table class="fx mono"><tr><th></th>${cols.map(k => `<th>${esc(cells[k])}</th>`).join("")}</tr>` + rows.map(g => `<tr class="${g === tn ? "cur" : ""}"><td>${esc(T[g])}</td>${cols.map(k => { const a = fx[g][k], m = a == null ? null : Array.isArray(a) ? a : [a, a, a, a]; return m == null ? "<td></td>" : `<td class="${m[0] > 1 ? "up" : "dn"}" title="${esc(fill(VOICE.fxCell, { type: T[g], cell: cells[k], avg: R.fmtX(m[0]), med: R.fmtX(m[1]), best: R.fmtX(m[2]), top10: R.fmtX(m[3]) }))}">×${R.fmtX(m[0])}<small>×${R.fmtX(m[2])}</small></td>`; }).join("")}</tr>`).join("") + `</table>`;
+      if (rows.some(g => (g === 4 || g === 5) && (fx[g][4] != null || fx[g][7] != null))) html += `<p class="kv d">${esc(VOICE.fxFri)}</p>`; } }
   // months and direction
   html += `<h3 class="sp">${VOICE.segHead} <small>${esc(VOICE.segSub)}</small></h3>`;
   let anyFlag = false;
@@ -574,11 +598,12 @@ function renderCalc(){
   const mx = Math.max(F.top10 * 1.1, runPts * 1.05), m = $("cmeter"); m.className = "meter lv" + X.level; m.children[0].style.width = (100 * Math.min(1, runPts / mx)).toFixed(1) + "%";
   m.children[1].style.left = (100 * F.avg / mx).toFixed(1) + "%"; m.children[2].style.left = (100 * F.best / mx).toFixed(1) + "%";
   $("mlab").innerHTML = `<span style="left:${(100 * F.avg / mx).toFixed(1)}%;transform:translateX(-100%);padding-right:5px">average ${show(F.avg)}</span><span style="left:${(100 * F.best / mx).toFixed(1)}%;padding-left:5px">best ${show(F.best)}</span>`;
-  let out = (!eg && calc.note ? `<span class="eg">${esc(calc.note)}</span> ` : "") + fill(eg ? VOICE.calcOutEg : VOICE.calcOut, { run: R.fmt(runPts), pctl: pct(X.pctl), trends: sw ? "trends" : esc(trendsOf(X.cellId)), chart: esc(chartName(ch)), half: show(X.half), quarter: show(X.quarter) });
+  let out = (!eg && calc.note ? `<span class="eg">${esc(calc.note)}</span> ` : "") + fill(eg ? VOICE.calcOutEg : VOICE.calcOut, { run: R.fmt(runPts), pctl: pct(X.pctl), trends: sw ? "trends" : esc(trendsOf(X.cellId)), chart: esc(chartName(ch)) });
   const E = D.ext && D.ext[ch];
   if (X.ext){ const within = E && E.hzBars ? fill(VOICE.withinBars, { n: E.hzBars }) : VOICE.withinHour, where = fill(since === 0 ? VOICE.whereMade : since === 1 ? VOICE.whereOne : VOICE.whereN, { n: since, ext });
-    out += fill(VOICE.calcBar, { where, slope: calc.slope === 1 ? VOICE.moving : VOICE.fading, ext, back: back > 0 ? `${R.fmt(back)} points (${pc0(gb)} of the run)` : VOICE.backNone, done: pc0(X.ext.done), within, p60: pc0(X.ext.p60), more: show(X.ext.more) });
+    out += fill(VOICE.calcBar, { where, slope: calc.slope === 1 ? VOICE.moving : VOICE.fading, ext, back: back > 0 ? `${R.fmt(back)} points (${pc0(gb)} of the run)` : VOICE.backNone, done: pc0(X.ext.done), within, p60: pc0(X.ext.p60) });
     if (X.ext.wide) out += fill(VOICE.calcWide, { what: VOICE.wideWhat[X.ext.wide] }); }
+  const fw = X.fwd; if (fw && fw.k75 != null) out += fw.k75 <= 1 ? fill(VOICE.calcFwdDone, { ext }) : !(fw.k50 > 1) ? fill(VOICE.calcFwdIn, { ext, quarter: show(X.quarter) }) : fill(VOICE.calcFwd, { half: show(X.half), quarter: show(X.quarter) });
   $("cout").innerHTML = out;
   // the grid: give-back rows by bars-since columns, this run and slope state
   if (E && E.gb && E.since){ const rel = runPts / X.unit, gi = E.gb.reduce((b, g, i) => gb >= g - 1e-9 ? i : b, 0), si = E.since.reduce((b, s, i) => since >= s ? i : b, 0);
@@ -598,7 +623,7 @@ function useLive(){
   // confirmed on the forming bar is read with the bars since its extreme (the helper's count, the forming bar
   // included), and the pull-back is left to be entered.
   const sinceNow = run.since > 0 ? run.since : 0, fresh = RR.barState === "fresh" || (RR.barState === "justNow" && sinceNow === 0);
-  if (!RR.bar){ calc.since = fresh ? "0" : String(sinceNow); calc.back = "0"; }
+  if (!RR.bar){ calc.since = fresh ? "0" : String(sinceNow); calc.back = "0"; if (RR.R.fwd) calc.slope = RR.R.fwd.slopeOn ? 1 : 0; }
   calc.cell = RR.R.cellId; calc.ses = RR.bar ? R.barSes(RR.bar.hour) : null; calc.entry = { hour: RR.entry.hour, ymd: RR.entry.ymd, type: RR.type };
   const ext = calc.dir > 0 ? VOICE.high : VOICE.low;
   calc.note = fill(VOICE.calcLiveFill, { dir: calc.dir > 0 ? VOICE.rising : VOICE.falling, chart: chartName(ch), trends: trendsOf(RR.R.cellId) })

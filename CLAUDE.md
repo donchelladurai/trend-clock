@@ -489,8 +489,10 @@ row's flat-day figure beside it ("turn 32% (row 15%)") because a tier is a relat
   avg 197 · best 233` (the run amber past the average, red past the best), a meter running to 1.5× the
   best with ticks at the average and the best, and under it what bars like the last completed one went
   on to do: `high in 74% · past it within the hour 31%` (or "a new high in the bar now forming" /
-  "confirmed in the bar now forming" while there is nothing to read). The figures carry the day type's
-  factor (`Fri ×0.93`), the ATR regime's (`ATR rising ×1.05`), on a US market holiday what such days did
+  "confirmed in the bar now forming" while there is nothing to read); the tooltip adds where trends at
+  bars like it ended (half at or past one figure, a quarter at or past another; with no completed bar to
+  read, at a bar it assumes and names, §13.5). The figures carry
+  the day type's factor for each figure (the average's printed: `Fri ×0.93`), the ATR regime's (`ATR rising ×1.05`), on a US market holiday what such days did
   (`Labor Day: ×0.7 not applied`, §13.4), and the ATR's date in red once it is two or more trading days old; the tooltip spells out every figure, the session and the sample. The
   summary row of each chart adds a chip per run already past its best (`Germany 40 ▲ run 260 · best
   233`, up to five, furthest first), the mini brief names them, the readout prints the cursor's session with
@@ -1037,15 +1039,15 @@ marked thin. `node tools/range_stats.js` prints every figure below (`--rows` per
 
 | Term | Rule |
 |---|---|
-| trend | an episode of the board's trending rule: the 20SMA's move `d[t] = MA[t] − MA[t−L]` (`L = round(15 / minutes)`, at least one bar: 1 on the 15-minute and every swing chart, 3 on the 5-minute, 8 on the 2-minute) reaches `TH × ATR`, and the episode lasts while `d` keeps its sign and `abs(d) ≥ 0.5 TH × ATR`. The board's hysteresis with the entry at 1× instead of 2×: every stretch the dashboard calls "trending" or "forming" |
+| trend | an episode of the board's trending rule: the 20SMA's move `d[t] = MA[t] − MA[t−L]` (`L = round(15 / minutes)`, at least one bar: 1 on the 15-minute and every swing chart, 3 on the 5-minute, 8 on the 2-minute) reaches `TH × ATR`, and the episode lasts while `d` keeps its sign and `abs(d) ≥ 0.5 TH × ATR`. The board's hysteresis with the entry at 1× instead of 2×: every stretch the dashboard calls "trending" or "forming". After a hole, or a day without an ATR, no trend is entered until the move has once been under the holding level |
 | levels | the board's on the day charts (0.0105 / 0.0204 / 0.0365, `data/th_fit.json` `sma20`); on the swing charts fitted to the same intensity — 45% of the bars of every weekday hour trending, pooled over the 20 histdata instruments, 26 Jan – 9 Oct 2026 — **0.0129 / 0.0194 / 0.0399** (30-minute / 1-hour / 4-hour; `range_study.js thswing`, written under `swing20`; `--check` fits the 15-minute chart the same way and lands near the board's level) |
-| origin | the swing the move launched from: the lowest low (highest high) from 19 bars before the last bar at which the 20SMA's move was not with the trend — the 20 bars that made up the average when it last ticked the other way — up to the entry bar; never before the furthest point of the previous trend in the same direction, so two legs of one move are measured apart |
+| origin | the swing the move launched from: the lowest low (highest high) from 19 bars before the last bar at which the 20SMA's move was not with the trend — the 20 bars that made up the average when it last ticked the other way — up to the entry bar; searched from the bar after the previous trend's furthest point in the same direction, so two legs of one move are measured apart |
 | extreme | the furthest wick from the origin to the trend's last bar |
 | range | `abs(extreme − origin)` in daily ATRs at the entry; in points × the current IG ATR × the points multiplier (1 on the indices, gold and wheat; 10,000 on the pairs, 100 on the yen pairs: pips, as ProRealTime shows them) |
 | avg, typical, best, top tenth | the weighted mean (winsorised at the 99.9th percentile), the median, the 75th and the 90th percentile |
-| hole | three hours or more without a bar ends a trend, and nothing is read until the average lies wholly after it. On the swing charts a break IG's chart has too (a weekend, a holiday, IG's daily break) is bridged instead: ProRealTime's average runs on across it, and so do the state and the trend |
-| bars | the bars that exist, nothing filled (ProRealTime draws no bar where there was no quote), cut on the UK clock; **the 4-hour candles are assumed to open at 00:00, 04:00 … 20:00 UK** — stated to the owner, not checked against ProRealTime's grid |
-| the trading day | 08:00–21:00 UK by the hour of the entry bar; five sessions — London open 08–10, Late morning 10–13, US open 13–16, London close 16–18, US afternoon 18–21 — and three cells outside it for a trend already on the chart at the open or still there after the close: night 00–06, early 06–08 (trends entered there run larger than the night's: 20–38% on the European indices, 1–15% on the US indices, 2–12% on gold, a median 11% on FX, from 4% smaller to 41% larger by row), late 21–24. A swing chart has one cell, every weekday hour together |
+| hole | three hours or more without a bar ends a trend, and nothing is read until the average lies wholly after it. A Friday evening's trends therefore end at the weekend close, where the chart stops: the range a day trade there can capture (read across the weekend, as ProRealTime's average runs, the index rows' Friday 18:00–21:00 trends on the 15-minute chart would come out 11.5% larger on the mean and 15% at the top tenth — 43 trends on IG's 15-minute bars, 10–18 Fridays — FX's 2.6% and gold's about 3%; on the 5- and 2-minute charts about 0 on the indices, FX's 2.3% on the 5-minute over 28 trends). On the swing charts a break IG's chart has too (a weekend, a holiday, IG's daily break) is bridged instead: ProRealTime's average runs on across it, and so do the state and the trend. A break is IG's when it lasts 4½ days or less (`BRIDGE_MAX`, Easter with a margin) and covers no whole day IG traded, a day counted from 18:00 UTC the day before (the band's clock). A day IG traded is a weekday with a candle of its own in IG's daily file; on a US index also an ordinary weekday another US index has a candle for (TradingView's files lack some days IG traded, 13.2); on a pair any weekday but 25 Dec and 1 Jan. On the history and Dukascopy's Dow (`strict`) the break must also leave each ordinary day IG traded less than 16 hours short (`COVER_MAX`, counted from the last bar's open, since a bar may hold a single minute): the breaks bridged there take 8 hours of such a day at most (gold's history), and a day a feed lost takes 16 or more — eleven Fridays of Dukascopy's Dow in 2020–25, German Unity Day 2014 and 2018 and Reformation Day 2017 on Germany 40, 1 Nov 2024 on the US indices and FX, the days of 2008 the audit drops on FX, single days on single pairs. The holidays (24–28 and 31 Dec, 1–2 Jan, Good Friday, Easter Monday, 1 May and the US market holidays, on many of which IG keeps a short session) are held to the whole-day test alone on every feed, and IG's own feeds and the wheat future on every day. On a native feed the break must also touch a day IG did not trade or last 8 hours or less (`NIGHT_MAX`, the wheat future's nightly close); on the history it must last a day or more and begin on a Friday from 20:00 UK or after the New York close at 16:55 — with the tests above, the week's close and the holidays. Without these tests Dukascopy's outages of days to 133 days were bridged as weekends (Wall Street's swing figures 1–6% high, all three of its records made across them), and so was the 3.5-year hole in Germany 40's history (its 1-hour record) |
+| bars | the bars that exist, nothing filled (ProRealTime draws no bar where there was no quote), cut on the UK clock; **the 4-hour candles are assumed to open at 00:00, 04:00 … 20:00 UK** — stated to the owner, not checked against ProRealTime's grid; of the four grids it gives the lowest figures (13.6) |
+| the trading day | 08:00–21:00 UK by the hour of the entry bar; five sessions — London open 08–10, Late morning 10–13, US open 13–16, London close 16–18, US afternoon 18–21 — and three cells outside it for a trend already on the chart at the open or still there after the close: night 00–06, early 06–08 (trends entered there run larger than the night's: 20–38% on the European indices, 1–25% on the US indices, 2–12% on gold, a median 12% on FX, from 5% smaller to 41% larger by row), late 21–24. A swing chart has one cell, every weekday hour together |
 
 Most of a trend lies behind its entry, so the range is the size of the leg, not the distance still to
 go: for a trade already on, read the bar-level table (13.5).
@@ -1055,11 +1057,22 @@ go: for a trade already on, read the bar-level table (13.5).
 - **histdata** 1-minute bars for the 20 histdata instruments over every year on disk — EUR/USD,
   GBP/USD and USD/JPY from 2000, the other pairs 2001–2008 (USD/CHF 2010), gold from 2009, the five
   index CFDs from November 2010 — streamed from the zips (`range_lib.streamHistdata`; no bar files).
+  Two holes at the source: histdata's GRXEUR carries another index (about 0.27 times the DAX) from 15 Jun
+  2020 to 1 Dec 2023, which the audit drops (896 weekdays), so Germany 40 has no history there (on the
+  swing charts to 4 Dec 2023, with the 2023 hole below); AUD/JPY's 2012 file holds only 7–22 Oct, in
+  overlapping blocks, so AUD/JPY has no 2012. A minute histdata repeats (from late June 2026 gold carries
+  some two thousand, US Tech 100 six hundred, at other prices) is merged — the first open, the higher
+  high, the lower low, the later close — through a three-minute reorder buffer, not skipped.
   **The audit:** a minute is kept only where IG's daily bars vouch for it (high and low inside IG's
   three-day range, with a wider band on the indices, whose CFDs followed the futures until 2019); a lone
   wick beyond that range and far beyond its neighbours is cut back to them (EUR/USD carries some sixty
-  in 2001–2004, Germany 40 one of a thousand points on 26 Mar 2025); a day IG has no bar for is
-  dropped. histdata's 2023 files miss every other hour on some 113 weekdays (17 Feb – 31 Jul, the same
+  in 2001–2004, Germany 40 one of a thousand points on 26 Mar 2025); a weekday IG has no candle of its
+  own for is dropped whole (until 12 Dec 2026 it took its band from its neighbours and cut real minutes:
+  gold's fall of 30 Sep 2025). TradingView's IG daily files lack some days IG traded — 16 May, 6 Jun,
+  15 Jul and 7 Aug 2008 on almost every file, 1 Nov 2024 on 13 of the 22 (EUR/AUD's 1–8 Nov), gold's
+  29–30 Sep 2025, US 500's 4 Mar 2026 — and those are dropped too: on the swing charts a hole where
+  another file or the pairs' calendar vouches for the day (13.1), a closure bridged where nothing does
+  (FTSE 100's 1 Nov 2024, gold's two days; the means move under 0.4%). histdata's 2023 files miss every other hour on some 113 weekdays (17 Feb – 31 Jul, the same
   on a second download): such a day is no trading day for the ATR.
 - **IG's own bars** from TradingView (`tools/fetch_tv.js --board ig`, `data/tv/`, merged run on run, so
   a history accumulates that the feed no longer serves): on 12 Dec 2026 the last 5–10 trading days of
@@ -1072,9 +1085,11 @@ go: for a trade already on, read the bar-level table (13.5).
   of 503s; re-running fills them).
 - **Chicago Wheat**: Yahoo's front-month future `ZW=F`, the v8 chart API's 60-day response at 2, 5 and
   15 minutes saved as is (`data/yahoo/zw_<n>m_60d_<date>.json`), for what IG's bars do not cover, on
-  IG's ATR.
-- **1,813,536 trends** behind the table, from 20 Jun 2000: 240,548 on the 15-minute chart, 462,258 on
-  the 5-minute, 764,549 on the 2-minute, 216,313 on the 30-minute, 103,917 on the 1-hour, 25,951 on the
+  IG's ATR, its trends scaled by IG's daily range over the future's on the days both have (×0.965 on 49
+  days: on the 15- and 5-minute charts the future's own trends ran 4–7% larger than IG's; on the 2-minute
+  chart's 10 days IG's ran larger, and the scaling there rests on the daily ranges alone).
+- **1,810,041 trends** behind the table, from 20 Jun 2000: 240,154 on the 15-minute chart, 461,614 on
+  the 5-minute, 763,505 on the 2-minute, 215,620 on the 30-minute, 103,442 on the 1-hour, 25,706 on the
   4-hour. histdata's European indices slept at night until 2019, so on the 1-hour and 4-hour charts
   (which need the night) their history starts in 2018–2019.
 
@@ -1082,8 +1097,13 @@ go: for a trade already on, read the bar-level table (13.5).
 index CFDs slept at night until 2019 (France 40 still does), so their own daily range ran 2–5% under
 IG's: for these three the ATR is the recursion on IG's daily bars through the whole history, as for Wall
 Street. The US indices, gold and FX keep their own, rescaled by the ratio measured on IG's bars on the
-days both have (`ig_atr.json` `atrVsHist`: 0.998–1.008 on the US indices and gold, 0.977–1.002 on FX,
-whose IG day opens at 17:00 New York). **Calibration:** on the days both cover, IG's own bars give the history's
+days both have (`ig_atr.json` `atrVsHist`: 0.998–1.007 on the US indices and gold, 0.976–1.001 on FX,
+whose IG day opens at 17:00 New York). The ATR is over UK trading days, as everywhere in this file; on FX
+it reads 0.25–7% below the ATR(14) of IG's own daily candles, which open at 17:00 New York (EUR/GBP 7.0%,
+EUR/CHF 3.5%, USD/CAD 2.2%, EUR/CAD 2.1%), while on the indices, gold and wheat, whose candles open at
+midnight UK, the two agree to 0.03% (`ig_atr.json` `dc`, `dcOpen`). The points do not depend on it — the
+ranges are measured in the same ATR — but the printed ATR and the "% of a day's range" do; the range
+page's ATR tooltip gives the candle ATR wherever the two differ by half a percent or more. **Calibration:** on the days both cover, IG's own bars give the history's
 trends — median trend IG / history 1.00 (0.89–1.06 by row) on the 15-minute chart over 32–54 days,
 1.00–1.01 on the swing charts (`data/ranges/calibration.json`; the 2- and 5-minute overlaps are too
 short to read).
@@ -1109,10 +1129,15 @@ automated daily refresh would cost a commit a trading day and was not added.
   histdata) on US 500 and US Tech 100, hour by hour and in ATR units: N own days give N / (N + 600) of
   the figure, the relatives' share tapering out between 1,000 and 2,000 days (a long-history index cut
   to 400 days and leant this way missed its own full history by 1.9–2.5% at 600–1000 against 2.9–3.4% at
-  250). France 40's own share of the trading day is 86% on the 2-minute chart, 61% on the 5-minute, 28%
-  on the 15-minute and about a third on the swing charts (its mornings never settle on the slower
-  charts); Wall Street's 61–65% on every chart. Pages mark lent figures †.
-- **Chicago Wheat** has 24–91 days on the day charts and 92–470 on the swing charts: its trading-day
+  250). The relatives' trends are first scaled to the row's own level: by the geometric mean, over the
+  hours both have, of the row's own median trend over theirs (France 40 ×0.96–0.98 by chart, Wall Street
+  ×1.00–1.02); lent unscaled, France 40's hours ran 1–3% high. On the 1-hour and 4-hour charts no hour
+  holds 30 of France 40's own trends, and they take the 30-minute chart's ×0.96 (unscaled, the 1-hour
+  figures ran about 3% high). France 40's own share of the trading day
+  is 86% on the 2-minute chart, 61% on the 5-minute, 28% on the 15-minute and 33–38% on the swing charts
+  (its mornings never settle on the slower charts); Wall Street's 57–63% on every chart. Pages mark lent
+  figures †.
+- **Chicago Wheat** has 24–91 days on the day charts and 92–469 on the swing charts: its trading-day
   figures are shrunk toward the long-history instruments (prior 150 days; its own weight 14–38% on the
   day charts), its sessions keep their own proportions to its day, and it is marked thin (hatched; under
   250 days of its own).
@@ -1121,8 +1146,12 @@ automated daily refresh would cost a commit a trading day and was not added.
   the larger error kept: single weeks understate it by 15–25%) is not printed; the page falls back to
   the trading day and says "all day". The trading day itself is always printed. On this table 31 of 660
   cells: 20 of Chicago Wheat's, the late evening of Germany 40 and France 40 on every day chart (and
-  FTSE 100's on the 15-minute), and the 15-minute night or early cell of FTSE 100, Germany 40, France
-  40 and Wall Street. Printed cells: median relative error of the average 0.8–1.9% by chart.
+  FTSE 100's on the 15-minute), the 15-minute night cell of FTSE 100, Germany 40 and France 40, and
+  France 40's 15-minute early cell. Printed cells: median relative error of the average 0.8–2.0% by
+  chart. The jackknife measures sampling, not drift from year to year: dealt by years, two printed cells
+  would fail the gate — Germany 40's 15-minute early best (an error of 9.9% against 3.6%) and FTSE 100's
+  5-minute late best (12.1% against 7.3%) — and on the 2-minute chart the error of the best by years is a
+  median 1.32 times that by weeks (2.11 at the 90th percentile).
 
 ### 13.4 Day types, the ATR regime, the calendar
 
@@ -1133,12 +1162,33 @@ day (one multiplier a weekday misprinted the London open on Mondays by 4–9%). 
 Gold) a day type × cell multiplier is applied where, on at least two of the three charts, it is three
 jackknife errors clear of 1 and on the same side by 2.5% in each half of the history, and its mean over
 the charts is 4% or more from 1; an instrument applies its own value shrunk toward the class's. On:
-Europe 7 cells, US 9, FX 22, Gold 13. The large ones: **a Fed-decision evening** (US afternoon) ×1.42
-Europe, ×1.55 US, ×1.67 FX, ×1.89 gold; **payrolls at the US open** ×1.21 / ×1.22 / ×1.33 / ×1.43;
-**Mondays** from the US open ×0.89–0.94; Thursdays on FX ×1.05; per-row factors 0.77–2.06. `--deep`
-shows the effect is a change of scale: the median, best and top tenth move with the mean (a Fed evening
-on FX, 15-minute chart: mean ×1.61, median ×1.53, best ×1.65, top tenth ×1.70, 60% of its trends past
-the usual best).
+Europe 7 cells, US 9, FX 22, Gold 13. The large ones, on the average, pooled over the three charts as the
+A4 sheet prints them: **a Fed-decision evening** (US afternoon) ×1.43 Europe, ×1.57 US, ×1.68 FX, ×1.93
+gold (the best ×1.50 / ×1.66 / ×1.82 / ×2.19); **payrolls at the US open** ×1.20 / ×1.19 / ×1.33 / ×1.43
+(the best ×1.22 / ×1.25 / ×1.39 / ×1.52);
+**Mondays** from the US open ×0.89–0.94; Thursdays on FX ×1.05. **Each figure carries its own
+multiplier**: an event day is not a pure change of scale — its trends crowd into the release hour, and
+the best and the top tenth move further than the mean (a Fed evening on FX, 5-minute chart, at class
+level: mean ×1.70, median ×1.67, best ×1.83, top tenth ×1.97, 68% of its trends past the usual best;
+`--deep`). Per cell the event day's raw mean, median, best and top tenth over all days' are jackknifed,
+combined across the class (DerSimonian–Laird) and shrunk per instrument, and `Ranges.dayFactors` applies
+each to its own figure (the median's also to the range made at confirmation and left after it); whether
+a cell is on is still decided on the hour-standardised mean. On a chart where the class's own estimate
+does not pass, a cell that is on takes the class's value on that chart drawn toward the three charts'
+(DerSimonian–Laird) by its error; until 12 Dec 2026 it took the charts' pooled value outright, and the
+15-minute chart printed the faster charts' effect (Europe's payrolls top tenth at the US open ×1.18
+against ×1.02 delivered, now ×1.04): on the 15-minute chart's ten such class cells the mean, median, best
+and top tenth fell outside the delivered 95% interval 3, 1, 2 and 5 times, now none (the US Fed best at
+the US open still prints ×0.80 against ×0.97, inside its interval of 0.75–1.09). Per-row factors: the average's 0.72–2.10,
+the best's 0.69–2.52, the top tenth's 0.60–2.64. One multiplier for every figure printed the
+Fed-evening best and top tenth 10–25% short of what those days delivered (12 Dec 2026 review); five
+cells checked now run 0–7% short (EUR/USD 5-minute 53.9 / 68.7 / 95.3 pips against 54.5 / 72.9 / 98.9
+delivered; Spot Gold 85.5 / 108.7 / 155.0 against the same). The Friday-evening factors on the
+15-minute chart (US afternoon ×0.89–0.90 by class) are mostly the weekend close ending the trends on
+the indices (13.1); on FX and gold a Friday evening runs 7–10% smaller on every chart (×0.93 FX, ×0.91
+gold on the 5- and 2-minute), and the close adds about 3% on the 15-minute. The board's tooltip and the
+lookup's cell tooltip say so on a Friday or a payrolls Friday in the US afternoon and the late cell, and
+the day-types matrix beneath its Friday and payrolls rows; the A4 sheet does not.
 The pages apply today's type (`Ranges.dayType` from the date, the news feed and the events file); the
 range page also lets a type be chosen.
 
@@ -1148,7 +1198,7 @@ Friday, Christmas Day and New Year's Day shut the index CFDs and are not counted
 study holds none of them for the US indices and gold, whose valid-day rule drops them, and most of them,
 inside their weekdays, for FX and Europe. Measured on the 53 from 2019 to 2026 (`node
 tools/range_holidays.js`, hour for hour against the ordinary days), trends ran ×0.65–0.70 the size on the
-US indices with a fifth to a quarter as many a day, ×0.64–0.70 and a fifth to a third on gold,
+US indices with a fifth to a quarter as many a day, ×0.64–0.70 and a fifth to two-fifths (0.22–0.37) on gold,
 ×0.75–0.78 and a little over half on FX, ×0.79–0.81 and about half on the European indices. The board's
 range line and tooltip name the day with its class's figures and the lookup page's brief says so; nothing
 applies them (`ranges.js` `HOLIDAY`). UK and European bank holidays are not measured.
@@ -1157,24 +1207,26 @@ applies them (`ranges.js` `HOLIDAY`). UK and European bank holidays are not meas
 a lookup by `log(ATR / ATR five trading days earlier)`, made non-decreasing, multiplies the figures. It
 is switched on where, scored on one half of the days after fitting on the other and back, at least two
 of the three charts gain with a slope near 1 — every class is on. After the ATR rose 10% trends run
-×1.04–1.07 the table (Europe 1.056, US 1.066, FX 1.037, gold 1.039); after it fell 10% ×0.89–0.96
-(0.905, 0.892, 0.962, 0.957); over the observed range the lookup spans ×0.85–1.41. Held-out gains are
+×1.04–1.07 the table (Europe 1.056, US 1.066, FX 1.037, gold 1.040); after it fell 10% ×0.89–0.96
+(0.905, 0.894, 0.962, 0.958); over the observed range the lookup spans ×0.85–1.41. Held-out gains are
 small (0.4–3.7% of the squared error; gold's 15-minute chart fails alone). `atr5` comes from the helper
 or the table; the pages print `ATR rising ×1.05`. The day factor and the regime multiply: in sample the
-product removes about the sum of what each removes alone (5-minute chart: 3.8–5.8% of the squared error
-against 1.0–4.5% and 0.9–3.2%, slope 1.06–1.07).
+product removes about the sum of what each removes alone (5-minute chart: 3.8–5.7% of the squared error
+against 1.0–4.5% and 0.9–3.2%, slope 1.03–1.08).
 
 **The calendar** is printed, never applied. Months by class move the size 4–7% at most and no month
 passes the gate on a class but FX's January (×1.04, z 3.0–3.7), which four USD pairs carry (AUD/USD,
-USD/CAD, USD/JPY, NZD/USD, ×1.03–1.06 on every day chart); France 40's October runs ×0.92 on the
-30-minute chart. Direction passes only on the swing charts: EUR/AUD's rising trends ×1.02–1.07,
-AUD/JPY's falling ×1.03–1.07 (rising ×0.94–0.97), France 40's falling ×1.04 on the 30-minute chart.
+USD/CAD, USD/JPY, NZD/USD, ×1.03–1.06 on every day chart); EUR/NZD's July runs ×0.94–0.96 on every
+day chart and France 40's October ×0.93 on the 30-minute chart. Direction passes only on the swing
+charts: the falling trends of US Tech 100 and US 500 ×1.03–1.07 on all three, EUR/AUD's rising
+×1.02–1.07, AUD/JPY's falling ×1.03–1.07 (rising ×0.94–0.97), France 40's falling ×1.04 on the
+30-minute chart.
 **The Christmas fortnight** (22 Dec – 2 Jan): the US indices ×0.91–0.95 the size with ×0.74 the trends
-a day; Europe ×1.01–1.05 the size, ×0.87–0.90 the trends; FX ×0.95–0.97 and ×0.91–0.95; gold ×0.92 and
+a day; Europe ×1.01–1.05 the size, ×0.87–0.90 the trends; FX ×0.95–0.97 and ×0.91–0.96; gold ×0.92 and
 ×0.84–0.90. The range page shows it from December to 2 January; the sheet prints it.
 
 **The clock-gap weeks** (two or three in March, one at the turn of October): the US indices follow New
-York from noon — over 12:00–20:00 UK their usual hourly profile an hour later fits 1.5, 3.8 and 6.5
+York from noon — over 12:00–20:00 UK their usual hourly profile an hour later fits 1.5, 3.8 and 6.3
 times better than the UK-clock one (squared error, 15- / 5- / 2-minute; `--deep`), gold's 1.4, 1.7 and
 2.0 times. FX and the European indices are mixed over the afternoon (the shifted profile fits better on
 one or two charts and worse on another), so for them only the hour that holds the US data in those
@@ -1184,17 +1236,23 @@ and an FX or European entry at 12:00–13:00 as the US open; the pages name the 
 ### 13.5 Is the high in? The bar-level table
 
 For every bar of a counted trend from its entry to its end, from 2019 (older years sit on a coarser
-price grid, where an equal high is no further one, and say "in" 3–8 points more often), 21 instruments:
+price grid, where an equal high is no further one, and say "in" 3–5 points more often on the day charts
+and the 30-minute, 1 on the 1-hour and under half a point on the 4-hour), 21 instruments:
 how much of the run the bar's close has given back from the furthest wick, bars since that wick,
 whether the 20SMA is still at the trending level, the run so far against the median final range of
 trends entered in that hour (kept on every chart but the 4-hour, where it adds no held-out skill), and
 the session (kept on the 15- and 5-minute charts). Read off: `done` (that wick was the trend's last),
-`more` (points it still added), `p60` (price past the wick within the hour; within four bars on the
-swing charts). A cell under 300 bars widens — every session, then every run size — and the page says
-so. 125,266 / 240,525 / 406,546 trends on the 15- / 5- / 2-minute charts, 77,148 / 38,695 / 9,717 on
-the swing charts.
+`more` (points it still added; one mean per run bin, in ATR units, it overstated small runs and the pages
+no longer print it), `p60` (price past the wick within the hour; within four bars on the
+swing charts; scored only on bars whose horizon no hole cuts and the file does not end inside, decided
+before the outcome — counted where price had passed before a hole, it read 2–5 points high on feeds
+that sleep at night), and `k50` and `k75`, the median and the 75th percentile of the final range over
+the run so far (from the shares of bars whose trend ended 1.1, 1.25, 1.5, 2 and 3 times the run or
+more, linear between them, a power law past 3, at most 10). A cell under 300 bars widens — every
+session, then every run size — and the page says so. 125,137 / 240,301 / 406,194 trends on the 15- /
+5- / 2-minute charts, 76,887 / 38,475 / 9,603 on the swing charts.
 
-What it says: the furthest wick so far is the last one on 42–52% of bars. **The give-back, the wick's
+What it says: the furthest wick so far is the last one on 43–52% of bars. **The give-back, the wick's
 age and the slope say most.** On the 5-minute chart the high is in on 38% of bars with nothing given
 back once the 20SMA has stopped trending (19% while it trends), 88% / 80% at a third given back and 94%
 / 88% at half; 32% / 18% on the bar of the wick, 81% / 66% six bars later. Held out (even years on odd
@@ -1202,34 +1260,59 @@ and back), the wick's age and the slope alone score a Brier skill of 0.15–0.21
 give-back lifts it to 0.23–0.30, and the run and the session add up to 0.02 more (nothing on the
 4-hour chart). The page's live read (`Ranges.runRead`) looks the helper's last completed bar up here.
 
+**Where trends in that position ended** is read here too, not off the cell's distribution: with nothing
+given back and the 20SMA trending, the trends at the bar of the wick ended at a median of 1.19–1.22 times
+the run and a 75th percentile of 1.45–1.53 (by chart), six bars on at 1.04–1.08 and 1.18–1.30, and with a
+third given back the median is the run itself. For a run of 168 points at the bar of the wick the
+calculator prints "Of those trends, half ended at 200 points or more and a quarter at 244 or more"
+(Germany 40, 5-minute, over the trading day, where 168 points is the median trend; IG's own 5-minute
+trends from that point ended at 194 and 245), and the board's tooltip "Of trends at bars like it, half
+ended at … points or more and a quarter at … or more"; where the median is the run itself they say that
+at least half had already made their high, and where the 75th percentile is, three in four or more. The
+reading follows the
+part of the day, so at the US open, where 168 points is the 42nd percentile, the same run reads 219 and 286. The cell's distribution cut at the run, which the pages printed until 12 Dec
+2026 ("half went on past 234, a quarter past 306" for the same run), was reached by 18–40% and 8–20% of
+the trends in that position, not 50% and 25%: most of a trend is made before it is confirmed (13.6), so
+the trends that show a run of r are not a random draw from those that reach r. With no completed bar to
+read, the pages assume one and say which: a trend whose wick is in the bar now forming is read as a bar
+at a new wick, with the 20SMA as the last completed bar had it; a trend confirmed in the bar now forming,
+as a bar as many bars after its wick as the run's `since`, with the 20SMA moving; nothing given back in
+either. A run typed into the calculator is read with the calculator's own inputs. Past a cell's 99th percentile its
+distribution has a Pareto tail, Hill's index over the trends there pooled by chart (`RANGE_DATA.tail`,
+4.1–4.7): the records grow in proportion to the run.
+
 ### 13.6 What the table says
 
 1. **The typical trend runs 12–15% short of the average** (median over mean 0.83–0.91): a few long
-   trends pull the average up. The best quarter starts at 1.15–1.25× the average (1.21 on the median
-   row and chart) and the top tenth at 1.47–1.77× (1.68).
+   trends pull the average up. The best quarter starts at 1.14–1.26× the average (1.21 on the median
+   row and chart) and the top tenth at 1.47–1.76× (1.67).
 2. **Most of a trend is made before the 20SMA confirms it**: at the confirming bar a median 81–90% of
    the final range is on the chart, and on 25–37% of trends the extreme was already in.
 3. **Trends a day**: 2.25–2.71 on the 15-minute trading day, 4.07–4.90 on the 5-minute, 6.88–8.21 on the
    2-minute; over every weekday hour 1.50–2.44 on the 30-minute chart, 1.03–1.14 on the 1-hour,
    0.26–0.29 on the 4-hour.
 4. **The hour of entry matters more than the day.** Against the trading day's mean: Europe largest at
-   the open (08:00 ×1.18–1.25), the US indices small until 13:00 (×0.71–0.91) and largest 14:00–16:00
+   the open (08:00 ×1.17–1.23), the US indices small until 13:00 (×0.71–0.91) and largest 14:00–16:00
    (×1.13–1.27), gold and FX largest 13:00–16:00 (×1.13–1.25 and ×1.07–1.16); FX smallest at 20:00 on
    every chart (×0.75–0.81) and gold on the 15- and 5-minute (×0.74–0.76; its 2-minute low is 10:00,
-   ×0.79), Europe smallest in the evening, at 20:00 on the 15-minute chart (×0.75) and at 17:00–18:00 on
-   the 5- and 2-minute (×0.81).
+   ×0.79), Europe smallest in the evening, at 20:00 on the 15-minute chart (×0.75) and at 18:00 on the
+   5- and 2-minute (×0.81–0.82).
 5. **Stable across the years**: the yearly medians run ×0.93–1.08 of the whole on the median row, the
-   latest year ×0.92–1.06.
+   latest year ×0.92–1.07.
 6. At the ATR of 11 Dec 2026, Germany 40's average / best / top tenth: 255 / 313 / 433 points on the
-   15-minute chart, 197 / 233 / 326 on the 5-minute, 154 / 179 / 252 on the 2-minute, 325 / 392 / 575 on
-   the 30-minute, 499 / 608 / 874 on the 1-hour, 979 / 1,166 / 1,440 on the 4-hour; FTSE 100's 81 / 99 /
-   138, 62 / 74 / 100, 48 / 57 / 78, 102 / 125 / 168, 146 / 175 / 253, 289 / 340 / 476.
+   15-minute chart, 197 / 233 / 326 on the 5-minute, 154 / 179 / 252 on the 2-minute, 324 / 392 / 570 on
+   the 30-minute, 493 / 606 / 863 on the 1-hour, 979 / 1,154 / 1,439 on the 4-hour; FTSE 100's 81 / 99 /
+   138, 62 / 74 / 100, 48 / 57 / 78, 102 / 125 / 168, 146 / 175 / 253, 289 / 338 / 474.
 
 Limits worth knowing: the 2-minute chart's figures rest on the history's 2-minute bars (IG's overlap is
 5–10 days; the 15-minute overlap carries the calibration); Wall Street has six years with gaps and
-borrows 35–39% of its weight; France 40 leans heavily off the 2-minute chart; Chicago Wheat is weeks
-on the day charts; the swing charts
-carry no day types or regime (measured on the day charts only); the 4-hour grid is an assumption.
+borrows 37–43% of its weight; France 40 leans heavily off the 2-minute chart; Chicago Wheat is weeks
+on the day charts; the swing charts carry no day types or regime (measured on the day charts only). The
+4-hour grid is an assumption, and the lowest of the four: read on the 01:00, 02:00 or 03:00 UK grid (02:00
+is New York's 17:00 most of the year) the same history gives 0.7–3.7% more on the average, 0–3% on the
+best, up to 7% on the top tenth and 2–7% fewer trends a day (EUR/USD 2003–10 and 2011–26, GBP/USD and
+USD/JPY 2011–26, FTSE 100 2019–26; 00:00 the lowest in every one). The open time of one IG 4-hour
+candle in ProRealTime settles it.
 
 ### 13.7 The pages
 
@@ -1238,23 +1321,29 @@ carry no day types or regime (measured on the day charts only); the 4-hour grid 
   charts the part of the day (Now, the trading day, the five sessions, Night, Early, Late) and the day
   type (Today, Any day, Mon–Fri, Payrolls, Fed, Fed minutes); a find box; the live state. A mini brief
   in `VOICE` (the part of the day and the day type in force, the ATR it stands on, the live runs). The
-  table: instrument, daily ATR and its date, and per chart Avg / Best / Top 10% (a Now column with the
-  run when the helper reports one); marks ×factor with the day type where a factor applies, "all day"
+  table: instrument, daily ATR and its date (the tooltip adds the ATR on IG's daily candles where it
+  differs, 13.2), and per chart Avg / Best / Top 10% (a Now column with the run when the helper reports
+  one, its tooltip ending with where trends at bars like its last completed one ended, 13.5); marks
+  ×factor (the average's) with the day type where a factor applies, "all day"
   where the cell fell back, † lent, hatched thin, "n days old" on the ATR. Choosing a row
   (`#<label>`) opens its detail (a card per chart: the sessions, the trading day, the out-of-hours
-  cells; "any hour" on the swing charts), the side panel (the hours chart, the day-types matrix, the
+  cells; "any hour" on the swing charts), the side panel (the hours chart, the day-types matrix with the
+  average's multiplier and the best's beneath, the
   months and direction, timing, the largest trend since the sample began against the ATR of its day,
   the Christmas note in season, the clock-gap note) and the calculator (chart, direction, run so far,
   bars since the wick, give-back, slope, or "use the live run", read for the day and hour the run was
   confirmed in as the Now column reads it: the 5 × 5 grid of high-in shares, with the price-past-it
-  figure for the chosen cell in the sentence above it and the cell the trend was entered in). Choices
+  figure for the chosen cell and where trends at such bars ended in the sentences above it, and the cell
+  the trend was entered in). Choices
   persist in `localStorage` (`ranges.grp`, `ranges.unit`, `ranges.sel`, and `ranges.cell` and
   `ranges.day` stored as `<choice>@<date>`, kept for that UK day).
 - **`ranges-print.html`** — the A4 sheet, four portrait pages (`@page` A4, 9 mm margins; each sheet
   278 mm with overflow hidden): 1, the main table (ATR, the day charts' and the swing charts' average and
   best) with how to read it, "is the high in?", when the ATR moves, days and months; 2, the sessions of
   the 5- and 2-minute charts; 3, the 15-minute sessions and, per chart, the top tenth and the range left
-  after confirmation; 4, the high-in grids per chart (20SMA moving / fading) and the day types by class,
+  after confirmation; 4, the high-in grids per chart (20SMA moving / fading) and the day types by class
+  (the average's multiplier, the best's beneath where the two differ by 0.05 or more: the event days'
+  rows and gold's Friday),
   with the notes (direction, Christmas, the clock gap, sources and levels). Plain figures — no day
   factor, no regime — at IG's ATR of the table's date or the helper's. To print:
   `"$CHROME" --headless --disable-gpu --no-pdf-header-footer --print-to-pdf=ranges-a4.pdf
@@ -1271,10 +1360,11 @@ node tools/fetch_dukascopy.js USA30IDXUSD 2020-03-01 2026-12-11 data --conc 2 --
 py -I tools/duka2m1.py USA30IDXUSD data data/usa30_m1.json 1000
 # Chicago Wheat: save Yahoo's v8 chart response for ZW=F (interval 2m, 5m, 15m; range 60d) as data/yahoo/zw_<n>m_60d_<date>.json
 node tools/range_study.js thswing                                      # only if the intensity or the board's sample changes (th_fit.json swing20)
-node tools/range_study.js pass1 --jobs 5                               # the history's episodes -> data/ranges/ (hours; not committed)
+node tools/range_study.js pass1 --jobs 5                               # the history's episodes -> data/ranges/ (under a minute on 12 Dec 2026; not committed)
 node --max-old-space-size=6000 tools/range_study.js feeds              # IG, Dukascopy and Yahoo episodes; ig_atr.json and calibration.json
 node --max-old-space-size=6000 tools/range_study.js table              # data/range_table.json and the RANGE_DATA literal in ranges.js
 node tools/range_stats.js --rows                                       # every figure this section cites
+node tools/range_stats.js --deep                                       # the checks on the episode files: day types figure by figure, the clock gap, the history's repeated minutes
 node tools/range_holidays.js                                           # the US-holiday figures for ranges.js HOLIDAY (--check tests the calendar rule)
 ```
 

@@ -1,0 +1,11448 @@
+{
+ "generated": "2026-12-15",
+ "notes": "Scheduled release days for tools/active_hour.js (CLAUDE.md section 14), beside the payrolls, the Fed and its minutes in us_events.json. cpi, ecb and boe are dates (their times below); every other list's items carry the release's local time and zone. A list's Ahead dates count once they have passed. cpi: the US Consumer Price Index, 08:30 New York, from the BLS archive list (https://www.bls.gov/bls/news-release/cpi.htm) and schedule (https://www.bls.gov/schedule/news_release/cpi.htm); October 2025 was not published. ecb: the Governing Council's monetary policy decisions (https://www.ecb.europa.eu, the press release lists of 2013-2026 and the meeting calendar), out at 12:45 UK until June 2022 and at 13:15 UK since 21 Jul 2022, the press conference 45 and 30 minutes later. boe: the Bank of England's rate announcements, 12:00 UK (its voting record and https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates); scheduled:false marks the special meetings of March 2020 (11 Mar, announced at 07:00, and 19 Mar); time marks the three scheduled announcements of 2020 made at 07:00 UK with the Monetary Policy Report (7 May, 6 Aug, 5 Nov), which tools/active_hour.js does not read at 12:00. 26 Mar 2020 was a scheduled meeting. Read 15 Dec 2026. Read 15 Dec 2026. Each item carries the release's local time and zone, the zone's own clock changes applying (Wellington, Sydney and New York change on other dates than London). Times checked on the 2-minute bars of sources(): the bar at the stated minute against the twelve before it, median and share of days at 3x or more. rbnz: the Reserve Bank of New Zealand's scheduled OCR decisions, 09:00 Wellington on Thursdays to 2018 (NZD/USD x12.9, 100%) and 14:00 on Wednesdays from 2019 (x15.6, 95%); the review of 25 Mar 2020 was cancelled and the emergency cut of 16 Mar 2020 is left out; dates from the RBNZ's yearly schedule releases and its decision timeline (https://www.rbnz.govt.nz/monetary-policy/monetary-policy-decisions), read through a web search because rbnz.govt.nz refuses automated fetches; ahead: 'OCR decision dates and Financial Stability Report dates to Feb 2028' (eight a year from 2027). rba: the Reserve Bank of Australia's monetary policy decisions, 14:30 Sydney (x10.7 median, the peak bar at 14:30 on 116 of 142 days), from the RBA's media-release lists (https://www.rba.gov.au/media-releases/) and its board meeting schedule (https://www.rba.gov.au/schedules-events/board-meeting-schedules.html); the unscheduled meeting of 19 Mar 2020 left out. calfs and cacpi: Statistics Canada's Labour Force Survey (table 14-10-0287) and CPI (18-10-0004), 08:30 Toronto, the day the table changed in StatCan's web data service (getChangedCubeList) or the CPI data point's release time, July 2014 onward (the service's change log starts mid-2014); USD/CAD x10.4 at 08:30 on LFS days (98% at 3x), x6.6 on CPI days (86%); nfp:true marks the 94 of 150 LFS days (59 of 96 since 2019) that are also US payrolls days. Ahead: the LFS from StatCan's 2027 release calendar (https://www150.statcan.gc.ca/release-diffusion/2027-eng.pdf, as quoted by a web search: the PDF refuses a direct fetch), the CPI's from StatCan's major-releases schedule (https://www150.statcan.gc.ca/n1/dai-quo/cal1-eng.htm, whose data run to 31 Mar 2027), checked with the Daily of 14 Dec 2026, which names Monday 18 Jan 2027; every past LFS and CPI date checked against that schedule and the Daily's own PDFs on 15 Dec 2026 (the corrected LFS re-release of 15 Aug 2014 is not a scheduled release and is left out). retail: the Census Bureau's advance monthly retail sales, 08:30 New York, from ALFRED's release dates (https://alfred.stlouisfed.org/release/downloaddates?rid=9) without the annual revisions; ahead from https://www.census.gov/retail/release_schedule.html (December 2027 not yet set). ppi: the BLS producer price index, 08:30, from https://www.bls.gov/bls/news-release/ppi.htm (October 2025 was not published) and https://www.bls.gov/schedule/news_release/ppi.htm. boc: the Bank of Canada's scheduled rate announcements from its yearly schedule releases, 10:00 Toronto to 2023 and 09:45 from January 2024 (the 2024-2026 spikes are at 09:44-09:46, x3.6-10.5; the 2024 schedule page as read said 10:00); the unscheduled cuts of 13 and 27 Mar 2020 left out; ahead from the 2027 schedule (09:45). boj: the last day of each Monetary Policy Meeting (https://www.boj.or.jp/en/mopo/mpmsche_minu/), no fixed minute: the statement comes between 11:00 and 14:00 Tokyo (the BoJ printed it for 2013-2015: 11:41 to 13:54). snb: the SNB's quarterly monetary policy assessments, 09:30 Zurich (USD/CHF x3.8, 62%), unscheduled decisions of 18 Dec 2014, 15 Jan 2015, 25 Mar and 11 May 2020 left out. ukcpi: ONS consumer price inflation, 09:30 UK to 19 Feb 2020 (GBP/USD x4.8, 82%) and 07:00 from 25 Mar 2020 (x8.9, 90%), dates from the ONS's FOI-2026-3796 list of publication dates (15 Nov 2015 bulletin page says 11 Nov, the FOI 17 Nov; both days spike at 09:30, the FOI kept), ahead from the ONS release pages. aulfs: the ABS Labour Force, Australia, 11:30 Canberra (AUD/USD x7.5, 89%), the release pages' dcterms.issued from January 2020 only (the ABS's older pages now redirect). gdp: BEA's advance GDP estimate, 08:30, from ALFRED (rid=53, the first release of each quarter; the shutdown delayed 7 Nov 2013, 28 Feb 2019 and 23 Dec 2025), ahead from https://www.bea.gov/news/schedule. ismm and isms: ISM's manufacturing and services reports, 10:00 New York, by ISM's stated rule (manufacturing the first business day, services the third; from 2018 January a business day later; Good Friday no business day), because ISM's calendar needs a login; the rule day spikes at 10:00 on 61% / 48% of EUR/USD days and a neighbouring day spiked more on 13 / 25 of 166 months.  Checked 15 Dec 2026 against the official calendars: every scheduled ECB, Bank of England, RBNZ and RBA date from 2019 (the RBA's from 2013), and every date to come; the ECB's and the RBA's 2028 dates added from the Governing Council calendar (https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) and the Monetary Policy Board schedule (https://www.rba.gov.au/schedules-events/board-meeting-schedules.html). Unscheduled actions are left out: the ECB's PEPP announcement of 18 Mar 2020 and its ad hoc meeting of 15 Jun 2022, the RBNZ's entries of 16 Mar, 23 Mar and 7 Apr 2020, the RBA's of 19 Mar 2020.",
+ "cpi": [
+  {
+   "date": "2013-03-15"
+  },
+  {
+   "date": "2013-04-16"
+  },
+  {
+   "date": "2013-05-16"
+  },
+  {
+   "date": "2013-06-18"
+  },
+  {
+   "date": "2013-07-16"
+  },
+  {
+   "date": "2013-08-15"
+  },
+  {
+   "date": "2013-09-17"
+  },
+  {
+   "date": "2013-10-30"
+  },
+  {
+   "date": "2013-11-20"
+  },
+  {
+   "date": "2013-12-17"
+  },
+  {
+   "date": "2014-01-16"
+  },
+  {
+   "date": "2014-02-20"
+  },
+  {
+   "date": "2014-03-18"
+  },
+  {
+   "date": "2014-04-15"
+  },
+  {
+   "date": "2014-05-15"
+  },
+  {
+   "date": "2014-06-17"
+  },
+  {
+   "date": "2014-07-22"
+  },
+  {
+   "date": "2014-08-19"
+  },
+  {
+   "date": "2014-09-17"
+  },
+  {
+   "date": "2014-10-22"
+  },
+  {
+   "date": "2014-11-20"
+  },
+  {
+   "date": "2014-12-17"
+  },
+  {
+   "date": "2015-01-16"
+  },
+  {
+   "date": "2015-02-26"
+  },
+  {
+   "date": "2015-03-24"
+  },
+  {
+   "date": "2015-04-17"
+  },
+  {
+   "date": "2015-05-22"
+  },
+  {
+   "date": "2015-06-18"
+  },
+  {
+   "date": "2015-07-17"
+  },
+  {
+   "date": "2015-08-19"
+  },
+  {
+   "date": "2015-09-16"
+  },
+  {
+   "date": "2015-10-15"
+  },
+  {
+   "date": "2015-11-17"
+  },
+  {
+   "date": "2015-12-15"
+  },
+  {
+   "date": "2016-01-20"
+  },
+  {
+   "date": "2016-02-19"
+  },
+  {
+   "date": "2016-03-16"
+  },
+  {
+   "date": "2016-04-14"
+  },
+  {
+   "date": "2016-05-17"
+  },
+  {
+   "date": "2016-06-16"
+  },
+  {
+   "date": "2016-07-15"
+  },
+  {
+   "date": "2016-08-16"
+  },
+  {
+   "date": "2016-09-16"
+  },
+  {
+   "date": "2016-10-18"
+  },
+  {
+   "date": "2016-11-17"
+  },
+  {
+   "date": "2016-12-15"
+  },
+  {
+   "date": "2017-01-18"
+  },
+  {
+   "date": "2017-02-15"
+  },
+  {
+   "date": "2017-03-15"
+  },
+  {
+   "date": "2017-04-14"
+  },
+  {
+   "date": "2017-05-12"
+  },
+  {
+   "date": "2017-06-14"
+  },
+  {
+   "date": "2017-07-14"
+  },
+  {
+   "date": "2017-08-11"
+  },
+  {
+   "date": "2017-09-14"
+  },
+  {
+   "date": "2017-10-13"
+  },
+  {
+   "date": "2017-11-15"
+  },
+  {
+   "date": "2017-12-13"
+  },
+  {
+   "date": "2018-01-12"
+  },
+  {
+   "date": "2018-02-14"
+  },
+  {
+   "date": "2018-03-13"
+  },
+  {
+   "date": "2018-04-11"
+  },
+  {
+   "date": "2018-05-10"
+  },
+  {
+   "date": "2018-06-12"
+  },
+  {
+   "date": "2018-07-12"
+  },
+  {
+   "date": "2018-08-10"
+  },
+  {
+   "date": "2018-09-13"
+  },
+  {
+   "date": "2018-10-11"
+  },
+  {
+   "date": "2018-11-14"
+  },
+  {
+   "date": "2018-12-12"
+  },
+  {
+   "date": "2019-01-11"
+  },
+  {
+   "date": "2019-02-13"
+  },
+  {
+   "date": "2019-03-12"
+  },
+  {
+   "date": "2019-04-10"
+  },
+  {
+   "date": "2019-05-10"
+  },
+  {
+   "date": "2019-06-12"
+  },
+  {
+   "date": "2019-07-11"
+  },
+  {
+   "date": "2019-08-13"
+  },
+  {
+   "date": "2019-09-12"
+  },
+  {
+   "date": "2019-10-10"
+  },
+  {
+   "date": "2019-11-13"
+  },
+  {
+   "date": "2019-12-11"
+  },
+  {
+   "date": "2020-01-14"
+  },
+  {
+   "date": "2020-02-13"
+  },
+  {
+   "date": "2020-03-11"
+  },
+  {
+   "date": "2020-04-10"
+  },
+  {
+   "date": "2020-05-12"
+  },
+  {
+   "date": "2020-06-10"
+  },
+  {
+   "date": "2020-07-14"
+  },
+  {
+   "date": "2020-08-12"
+  },
+  {
+   "date": "2020-09-11"
+  },
+  {
+   "date": "2020-10-13"
+  },
+  {
+   "date": "2020-11-12"
+  },
+  {
+   "date": "2020-12-10"
+  },
+  {
+   "date": "2021-01-13"
+  },
+  {
+   "date": "2021-02-10"
+  },
+  {
+   "date": "2021-03-10"
+  },
+  {
+   "date": "2021-04-13"
+  },
+  {
+   "date": "2021-05-12"
+  },
+  {
+   "date": "2021-06-10"
+  },
+  {
+   "date": "2021-07-13"
+  },
+  {
+   "date": "2021-08-11"
+  },
+  {
+   "date": "2021-09-14"
+  },
+  {
+   "date": "2021-10-13"
+  },
+  {
+   "date": "2021-11-10"
+  },
+  {
+   "date": "2021-12-10"
+  },
+  {
+   "date": "2022-01-12"
+  },
+  {
+   "date": "2022-02-10"
+  },
+  {
+   "date": "2022-03-10"
+  },
+  {
+   "date": "2022-04-12"
+  },
+  {
+   "date": "2022-05-11"
+  },
+  {
+   "date": "2022-06-10"
+  },
+  {
+   "date": "2022-07-13"
+  },
+  {
+   "date": "2022-08-10"
+  },
+  {
+   "date": "2022-09-13"
+  },
+  {
+   "date": "2022-10-13"
+  },
+  {
+   "date": "2022-11-10"
+  },
+  {
+   "date": "2022-12-13"
+  },
+  {
+   "date": "2023-01-12"
+  },
+  {
+   "date": "2023-02-14"
+  },
+  {
+   "date": "2023-03-14"
+  },
+  {
+   "date": "2023-04-12"
+  },
+  {
+   "date": "2023-05-10"
+  },
+  {
+   "date": "2023-06-13"
+  },
+  {
+   "date": "2023-07-12"
+  },
+  {
+   "date": "2023-08-10"
+  },
+  {
+   "date": "2023-09-13"
+  },
+  {
+   "date": "2023-10-12"
+  },
+  {
+   "date": "2023-11-14"
+  },
+  {
+   "date": "2023-12-12"
+  },
+  {
+   "date": "2024-01-11"
+  },
+  {
+   "date": "2024-02-13"
+  },
+  {
+   "date": "2024-03-12"
+  },
+  {
+   "date": "2024-04-10"
+  },
+  {
+   "date": "2024-05-15"
+  },
+  {
+   "date": "2024-06-12"
+  },
+  {
+   "date": "2024-07-11"
+  },
+  {
+   "date": "2024-08-14"
+  },
+  {
+   "date": "2024-09-11"
+  },
+  {
+   "date": "2024-10-10"
+  },
+  {
+   "date": "2024-11-13"
+  },
+  {
+   "date": "2024-12-11"
+  },
+  {
+   "date": "2025-01-15"
+  },
+  {
+   "date": "2025-02-12"
+  },
+  {
+   "date": "2025-03-12"
+  },
+  {
+   "date": "2025-04-10"
+  },
+  {
+   "date": "2025-05-13"
+  },
+  {
+   "date": "2025-06-11"
+  },
+  {
+   "date": "2025-07-15"
+  },
+  {
+   "date": "2025-08-12"
+  },
+  {
+   "date": "2025-09-11"
+  },
+  {
+   "date": "2025-10-24"
+  },
+  {
+   "date": "2025-12-18"
+  },
+  {
+   "date": "2026-01-13"
+  },
+  {
+   "date": "2026-02-13"
+  },
+  {
+   "date": "2026-03-11"
+  },
+  {
+   "date": "2026-04-10"
+  },
+  {
+   "date": "2026-05-12"
+  },
+  {
+   "date": "2026-06-10"
+  },
+  {
+   "date": "2026-07-14"
+  },
+  {
+   "date": "2026-08-12"
+  },
+  {
+   "date": "2026-09-11"
+  },
+  {
+   "date": "2026-10-14"
+  },
+  {
+   "date": "2026-11-10"
+  },
+  {
+   "date": "2026-12-10"
+  }
+ ],
+ "cpiAhead": [
+  {
+   "date": "2027-01-13"
+  },
+  {
+   "date": "2027-02-11"
+  },
+  {
+   "date": "2027-03-10"
+  },
+  {
+   "date": "2027-04-13"
+  },
+  {
+   "date": "2027-05-12"
+  },
+  {
+   "date": "2027-06-10"
+  },
+  {
+   "date": "2027-07-14"
+  },
+  {
+   "date": "2027-08-11"
+  },
+  {
+   "date": "2027-09-14"
+  },
+  {
+   "date": "2027-10-14"
+  },
+  {
+   "date": "2027-11-10"
+  },
+  {
+   "date": "2027-12-10"
+  }
+ ],
+ "ecb": [
+  {
+   "date": "2013-03-07"
+  },
+  {
+   "date": "2013-04-04"
+  },
+  {
+   "date": "2013-05-02"
+  },
+  {
+   "date": "2013-06-06"
+  },
+  {
+   "date": "2013-07-04"
+  },
+  {
+   "date": "2013-08-01"
+  },
+  {
+   "date": "2013-09-05"
+  },
+  {
+   "date": "2013-10-02"
+  },
+  {
+   "date": "2013-11-07"
+  },
+  {
+   "date": "2013-12-05"
+  },
+  {
+   "date": "2014-01-09"
+  },
+  {
+   "date": "2014-02-06"
+  },
+  {
+   "date": "2014-03-06"
+  },
+  {
+   "date": "2014-04-03"
+  },
+  {
+   "date": "2014-05-08"
+  },
+  {
+   "date": "2014-06-05"
+  },
+  {
+   "date": "2014-07-03"
+  },
+  {
+   "date": "2014-08-07"
+  },
+  {
+   "date": "2014-09-04"
+  },
+  {
+   "date": "2014-10-02"
+  },
+  {
+   "date": "2014-11-06"
+  },
+  {
+   "date": "2014-12-04"
+  },
+  {
+   "date": "2015-01-22"
+  },
+  {
+   "date": "2015-03-05"
+  },
+  {
+   "date": "2015-04-15"
+  },
+  {
+   "date": "2015-06-03"
+  },
+  {
+   "date": "2015-07-16"
+  },
+  {
+   "date": "2015-09-03"
+  },
+  {
+   "date": "2015-10-22"
+  },
+  {
+   "date": "2015-12-03"
+  },
+  {
+   "date": "2016-01-21"
+  },
+  {
+   "date": "2016-03-10"
+  },
+  {
+   "date": "2016-04-21"
+  },
+  {
+   "date": "2016-06-02"
+  },
+  {
+   "date": "2016-07-21"
+  },
+  {
+   "date": "2016-09-08"
+  },
+  {
+   "date": "2016-10-20"
+  },
+  {
+   "date": "2016-12-08"
+  },
+  {
+   "date": "2017-01-19"
+  },
+  {
+   "date": "2017-03-09"
+  },
+  {
+   "date": "2017-04-27"
+  },
+  {
+   "date": "2017-06-08"
+  },
+  {
+   "date": "2017-07-20"
+  },
+  {
+   "date": "2017-09-07"
+  },
+  {
+   "date": "2017-10-26"
+  },
+  {
+   "date": "2017-12-14"
+  },
+  {
+   "date": "2018-01-25"
+  },
+  {
+   "date": "2018-03-08"
+  },
+  {
+   "date": "2018-04-26"
+  },
+  {
+   "date": "2018-06-14"
+  },
+  {
+   "date": "2018-07-26"
+  },
+  {
+   "date": "2018-09-13"
+  },
+  {
+   "date": "2018-10-25"
+  },
+  {
+   "date": "2018-12-13"
+  },
+  {
+   "date": "2019-01-24"
+  },
+  {
+   "date": "2019-03-07"
+  },
+  {
+   "date": "2019-04-10"
+  },
+  {
+   "date": "2019-06-06"
+  },
+  {
+   "date": "2019-07-25"
+  },
+  {
+   "date": "2019-09-12"
+  },
+  {
+   "date": "2019-10-24"
+  },
+  {
+   "date": "2019-12-12"
+  },
+  {
+   "date": "2020-01-23"
+  },
+  {
+   "date": "2020-03-12"
+  },
+  {
+   "date": "2020-04-30"
+  },
+  {
+   "date": "2020-06-04"
+  },
+  {
+   "date": "2020-07-16"
+  },
+  {
+   "date": "2020-09-10"
+  },
+  {
+   "date": "2020-10-29"
+  },
+  {
+   "date": "2020-12-10"
+  },
+  {
+   "date": "2021-01-21"
+  },
+  {
+   "date": "2021-03-11"
+  },
+  {
+   "date": "2021-04-22"
+  },
+  {
+   "date": "2021-06-10"
+  },
+  {
+   "date": "2021-07-22"
+  },
+  {
+   "date": "2021-09-09"
+  },
+  {
+   "date": "2021-10-28"
+  },
+  {
+   "date": "2021-12-16"
+  },
+  {
+   "date": "2022-02-03"
+  },
+  {
+   "date": "2022-03-10"
+  },
+  {
+   "date": "2022-04-14"
+  },
+  {
+   "date": "2022-06-09"
+  },
+  {
+   "date": "2022-07-21"
+  },
+  {
+   "date": "2022-09-08"
+  },
+  {
+   "date": "2022-10-27"
+  },
+  {
+   "date": "2022-12-15"
+  },
+  {
+   "date": "2023-02-02"
+  },
+  {
+   "date": "2023-03-16"
+  },
+  {
+   "date": "2023-05-04"
+  },
+  {
+   "date": "2023-06-15"
+  },
+  {
+   "date": "2023-07-27"
+  },
+  {
+   "date": "2023-09-14"
+  },
+  {
+   "date": "2023-10-26"
+  },
+  {
+   "date": "2023-12-14"
+  },
+  {
+   "date": "2024-01-25"
+  },
+  {
+   "date": "2024-03-07"
+  },
+  {
+   "date": "2024-04-11"
+  },
+  {
+   "date": "2024-06-06"
+  },
+  {
+   "date": "2024-07-18"
+  },
+  {
+   "date": "2024-09-12"
+  },
+  {
+   "date": "2024-10-17"
+  },
+  {
+   "date": "2024-12-12"
+  },
+  {
+   "date": "2025-01-30"
+  },
+  {
+   "date": "2025-03-06"
+  },
+  {
+   "date": "2025-04-17"
+  },
+  {
+   "date": "2025-06-05"
+  },
+  {
+   "date": "2025-07-24"
+  },
+  {
+   "date": "2025-09-11"
+  },
+  {
+   "date": "2025-10-30"
+  },
+  {
+   "date": "2025-12-18"
+  },
+  {
+   "date": "2026-02-05"
+  },
+  {
+   "date": "2026-03-19"
+  },
+  {
+   "date": "2026-04-30"
+  },
+  {
+   "date": "2026-06-11"
+  },
+  {
+   "date": "2026-07-23"
+  },
+  {
+   "date": "2026-09-10"
+  },
+  {
+   "date": "2026-10-29"
+  }
+ ],
+ "ecbAhead": [
+  {
+   "date": "2026-12-17"
+  },
+  {
+   "date": "2027-02-04"
+  },
+  {
+   "date": "2027-03-18"
+  },
+  {
+   "date": "2027-04-29"
+  },
+  {
+   "date": "2027-06-10"
+  },
+  {
+   "date": "2027-07-22"
+  },
+  {
+   "date": "2027-09-09"
+  },
+  {
+   "date": "2027-10-28"
+  },
+  {
+   "date": "2027-12-16"
+  },
+  {
+   "date": "2028-02-03"
+  },
+  {
+   "date": "2028-03-23"
+  },
+  {
+   "date": "2028-05-04"
+  },
+  {
+   "date": "2028-06-08"
+  },
+  {
+   "date": "2028-07-20"
+  },
+  {
+   "date": "2028-09-07"
+  },
+  {
+   "date": "2028-10-12"
+  },
+  {
+   "date": "2028-12-07"
+  }
+ ],
+ "boe": [
+  {
+   "date": "2013-03-07",
+   "scheduled": true
+  },
+  {
+   "date": "2013-04-04",
+   "scheduled": true
+  },
+  {
+   "date": "2013-05-09",
+   "scheduled": true
+  },
+  {
+   "date": "2013-06-06",
+   "scheduled": true
+  },
+  {
+   "date": "2013-07-04",
+   "scheduled": true
+  },
+  {
+   "date": "2013-08-01",
+   "scheduled": true
+  },
+  {
+   "date": "2013-09-05",
+   "scheduled": true
+  },
+  {
+   "date": "2013-10-10",
+   "scheduled": true
+  },
+  {
+   "date": "2013-11-07",
+   "scheduled": true
+  },
+  {
+   "date": "2013-12-05",
+   "scheduled": true
+  },
+  {
+   "date": "2014-01-09",
+   "scheduled": true
+  },
+  {
+   "date": "2014-02-06",
+   "scheduled": true
+  },
+  {
+   "date": "2014-03-06",
+   "scheduled": true
+  },
+  {
+   "date": "2014-04-10",
+   "scheduled": true
+  },
+  {
+   "date": "2014-05-08",
+   "scheduled": true
+  },
+  {
+   "date": "2014-06-05",
+   "scheduled": true
+  },
+  {
+   "date": "2014-07-10",
+   "scheduled": true
+  },
+  {
+   "date": "2014-08-07",
+   "scheduled": true
+  },
+  {
+   "date": "2014-09-04",
+   "scheduled": true
+  },
+  {
+   "date": "2014-10-09",
+   "scheduled": true
+  },
+  {
+   "date": "2014-11-06",
+   "scheduled": true
+  },
+  {
+   "date": "2014-12-04",
+   "scheduled": true
+  },
+  {
+   "date": "2015-01-08",
+   "scheduled": true
+  },
+  {
+   "date": "2015-02-05",
+   "scheduled": true
+  },
+  {
+   "date": "2015-03-05",
+   "scheduled": true
+  },
+  {
+   "date": "2015-04-09",
+   "scheduled": true
+  },
+  {
+   "date": "2015-05-11",
+   "scheduled": true
+  },
+  {
+   "date": "2015-06-04",
+   "scheduled": true
+  },
+  {
+   "date": "2015-07-09",
+   "scheduled": true
+  },
+  {
+   "date": "2015-08-06",
+   "scheduled": true
+  },
+  {
+   "date": "2015-09-10",
+   "scheduled": true
+  },
+  {
+   "date": "2015-10-08",
+   "scheduled": true
+  },
+  {
+   "date": "2015-11-05",
+   "scheduled": true
+  },
+  {
+   "date": "2015-12-10",
+   "scheduled": true
+  },
+  {
+   "date": "2016-01-14",
+   "scheduled": true
+  },
+  {
+   "date": "2016-02-04",
+   "scheduled": true
+  },
+  {
+   "date": "2016-03-17",
+   "scheduled": true
+  },
+  {
+   "date": "2016-04-14",
+   "scheduled": true
+  },
+  {
+   "date": "2016-05-12",
+   "scheduled": true
+  },
+  {
+   "date": "2016-06-16",
+   "scheduled": true
+  },
+  {
+   "date": "2016-07-14",
+   "scheduled": true
+  },
+  {
+   "date": "2016-08-04",
+   "scheduled": true
+  },
+  {
+   "date": "2016-09-15",
+   "scheduled": true
+  },
+  {
+   "date": "2016-11-03",
+   "scheduled": true
+  },
+  {
+   "date": "2016-12-15",
+   "scheduled": true
+  },
+  {
+   "date": "2017-02-02",
+   "scheduled": true
+  },
+  {
+   "date": "2017-03-16",
+   "scheduled": true
+  },
+  {
+   "date": "2017-05-11",
+   "scheduled": true
+  },
+  {
+   "date": "2017-06-15",
+   "scheduled": true
+  },
+  {
+   "date": "2017-08-03",
+   "scheduled": true
+  },
+  {
+   "date": "2017-09-14",
+   "scheduled": true
+  },
+  {
+   "date": "2017-11-02",
+   "scheduled": true
+  },
+  {
+   "date": "2017-12-14",
+   "scheduled": true
+  },
+  {
+   "date": "2018-02-08",
+   "scheduled": true
+  },
+  {
+   "date": "2018-03-22",
+   "scheduled": true
+  },
+  {
+   "date": "2018-05-10",
+   "scheduled": true
+  },
+  {
+   "date": "2018-06-21",
+   "scheduled": true
+  },
+  {
+   "date": "2018-08-02",
+   "scheduled": true
+  },
+  {
+   "date": "2018-09-13",
+   "scheduled": true
+  },
+  {
+   "date": "2018-11-01",
+   "scheduled": true
+  },
+  {
+   "date": "2018-12-20",
+   "scheduled": true
+  },
+  {
+   "date": "2019-02-07",
+   "scheduled": true
+  },
+  {
+   "date": "2019-03-21",
+   "scheduled": true
+  },
+  {
+   "date": "2019-05-02",
+   "scheduled": true
+  },
+  {
+   "date": "2019-06-20",
+   "scheduled": true
+  },
+  {
+   "date": "2019-08-01",
+   "scheduled": true
+  },
+  {
+   "date": "2019-09-19",
+   "scheduled": true
+  },
+  {
+   "date": "2019-11-07",
+   "scheduled": true
+  },
+  {
+   "date": "2019-12-19",
+   "scheduled": true
+  },
+  {
+   "date": "2020-01-30",
+   "scheduled": true
+  },
+  {
+   "date": "2020-03-11",
+   "scheduled": false
+  },
+  {
+   "date": "2020-03-19",
+   "scheduled": false
+  },
+  {
+   "date": "2020-03-26",
+   "scheduled": true
+  },
+  {
+   "date": "2020-05-07",
+   "scheduled": true,
+   "time": "07:00"
+  },
+  {
+   "date": "2020-06-18",
+   "scheduled": true
+  },
+  {
+   "date": "2020-08-06",
+   "scheduled": true,
+   "time": "07:00"
+  },
+  {
+   "date": "2020-09-17",
+   "scheduled": true
+  },
+  {
+   "date": "2020-11-05",
+   "scheduled": true,
+   "time": "07:00"
+  },
+  {
+   "date": "2020-12-17",
+   "scheduled": true
+  },
+  {
+   "date": "2021-02-04",
+   "scheduled": true
+  },
+  {
+   "date": "2021-03-18",
+   "scheduled": true
+  },
+  {
+   "date": "2021-05-06",
+   "scheduled": true
+  },
+  {
+   "date": "2021-06-24",
+   "scheduled": true
+  },
+  {
+   "date": "2021-08-05",
+   "scheduled": true
+  },
+  {
+   "date": "2021-09-23",
+   "scheduled": true
+  },
+  {
+   "date": "2021-11-04",
+   "scheduled": true
+  },
+  {
+   "date": "2021-12-16",
+   "scheduled": true
+  },
+  {
+   "date": "2022-02-03",
+   "scheduled": true
+  },
+  {
+   "date": "2022-03-17",
+   "scheduled": true
+  },
+  {
+   "date": "2022-05-05",
+   "scheduled": true
+  },
+  {
+   "date": "2022-06-16",
+   "scheduled": true
+  },
+  {
+   "date": "2022-08-04",
+   "scheduled": true
+  },
+  {
+   "date": "2022-09-22",
+   "scheduled": true
+  },
+  {
+   "date": "2022-11-03",
+   "scheduled": true
+  },
+  {
+   "date": "2022-12-15",
+   "scheduled": true
+  },
+  {
+   "date": "2023-02-02",
+   "scheduled": true
+  },
+  {
+   "date": "2023-03-23",
+   "scheduled": true
+  },
+  {
+   "date": "2023-05-11",
+   "scheduled": true
+  },
+  {
+   "date": "2023-06-22",
+   "scheduled": true
+  },
+  {
+   "date": "2023-08-03",
+   "scheduled": true
+  },
+  {
+   "date": "2023-09-21",
+   "scheduled": true
+  },
+  {
+   "date": "2023-11-02",
+   "scheduled": true
+  },
+  {
+   "date": "2023-12-14",
+   "scheduled": true
+  },
+  {
+   "date": "2024-02-01",
+   "scheduled": true
+  },
+  {
+   "date": "2024-03-21",
+   "scheduled": true
+  },
+  {
+   "date": "2024-05-09",
+   "scheduled": true
+  },
+  {
+   "date": "2024-06-20",
+   "scheduled": true
+  },
+  {
+   "date": "2024-08-01",
+   "scheduled": true
+  },
+  {
+   "date": "2024-09-19",
+   "scheduled": true
+  },
+  {
+   "date": "2024-11-07",
+   "scheduled": true
+  },
+  {
+   "date": "2024-12-19",
+   "scheduled": true
+  },
+  {
+   "date": "2025-02-06",
+   "scheduled": true
+  },
+  {
+   "date": "2025-03-20",
+   "scheduled": true
+  },
+  {
+   "date": "2025-05-08",
+   "scheduled": true
+  },
+  {
+   "date": "2025-06-19",
+   "scheduled": true
+  },
+  {
+   "date": "2025-08-07",
+   "scheduled": true
+  },
+  {
+   "date": "2025-09-18",
+   "scheduled": true
+  },
+  {
+   "date": "2025-11-06",
+   "scheduled": true
+  },
+  {
+   "date": "2025-12-18",
+   "scheduled": true
+  },
+  {
+   "date": "2026-02-05",
+   "scheduled": true
+  },
+  {
+   "date": "2026-03-19",
+   "scheduled": true
+  },
+  {
+   "date": "2026-04-30",
+   "scheduled": true
+  },
+  {
+   "date": "2026-06-18",
+   "scheduled": true
+  },
+  {
+   "date": "2026-07-30",
+   "scheduled": true
+  },
+  {
+   "date": "2026-09-17",
+   "scheduled": true
+  },
+  {
+   "date": "2026-11-05",
+   "scheduled": true
+  }
+ ],
+ "boeAhead": [
+  {
+   "date": "2026-12-17"
+  },
+  {
+   "date": "2027-02-04"
+  },
+  {
+   "date": "2027-03-18"
+  },
+  {
+   "date": "2027-04-29"
+  },
+  {
+   "date": "2027-06-17"
+  },
+  {
+   "date": "2027-07-29"
+  },
+  {
+   "date": "2027-09-16"
+  },
+  {
+   "date": "2027-11-04"
+  },
+  {
+   "date": "2027-12-16"
+  }
+ ],
+ "rbnz": [
+  {
+   "date": "2013-03-14",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2013-04-24",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2013-06-13",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2013-07-25",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2013-09-12",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2013-10-31",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2013-12-12",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2014-01-30",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2014-03-13",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2014-04-24",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2014-06-12",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2014-07-24",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2014-09-11",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2014-10-30",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2014-12-11",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2015-01-29",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2015-03-12",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2015-04-30",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2015-06-11",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2015-07-23",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2015-09-10",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2015-10-29",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2015-12-10",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2016-01-28",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2016-03-10",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2016-04-28",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2016-06-09",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2016-08-11",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2016-09-22",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2016-11-10",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2017-02-09",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2017-03-23",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2017-05-11",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2017-06-22",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2017-08-10",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2017-09-28",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2017-11-09",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2018-02-08",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2018-03-22",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2018-05-10",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2018-06-28",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2018-08-09",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2018-09-27",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2018-11-08",
+   "time": "09:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2019-02-13",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2019-03-27",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2019-05-08",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2019-06-26",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2019-08-07",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2019-09-25",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2019-11-13",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2020-02-12",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2020-05-13",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2020-06-24",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2020-08-12",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2020-09-23",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2020-11-11",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2021-02-24",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2021-04-14",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2021-05-26",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2021-07-14",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2021-08-18",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2021-10-06",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2021-11-24",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2022-02-23",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2022-04-13",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2022-05-25",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2022-07-13",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2022-08-17",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2022-10-05",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2022-11-23",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2023-02-22",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2023-04-05",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2023-05-24",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2023-07-12",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2023-08-16",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2023-10-04",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2023-11-29",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2024-02-28",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2024-04-10",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2024-05-22",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2024-07-10",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2024-08-14",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2024-10-09",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2024-11-27",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2025-02-19",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2025-04-09",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2025-05-28",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2025-07-09",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2025-08-20",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2025-10-08",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2025-11-26",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2026-02-18",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2026-04-08",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2026-05-27",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2026-07-08",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2026-09-02",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2026-10-28",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2026-12-09",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  }
+ ],
+ "rbnzAhead": [
+  {
+   "date": "2027-02-10",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2027-03-17",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2027-05-05",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2027-06-16",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2027-08-04",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2027-09-15",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2027-10-27",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2027-12-08",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  },
+  {
+   "date": "2028-02-09",
+   "time": "14:00",
+   "tz": "Pacific/Auckland"
+  }
+ ],
+ "rba": [
+  {
+   "date": "2013-03-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2013-04-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2013-05-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2013-06-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2013-07-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2013-08-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2013-09-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2013-10-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2013-11-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2013-12-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-02-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-03-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-04-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-05-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-06-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-07-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-08-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-09-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-10-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-11-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2014-12-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-02-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-03-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-04-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-05-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-06-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-07-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-08-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-09-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-10-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-11-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2015-12-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-02-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-03-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-04-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-05-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-06-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-07-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-08-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-09-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-10-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-11-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2016-12-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-02-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-03-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-04-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-05-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-06-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-07-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-08-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-09-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-10-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-11-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2017-12-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-02-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-03-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-04-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-05-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-06-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-07-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-08-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-09-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-10-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-11-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2018-12-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-02-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-03-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-04-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-05-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-06-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-07-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-08-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-09-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-10-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-11-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2019-12-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-02-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-03-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-04-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-05-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-06-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-07-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-08-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-09-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-10-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-11-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-12-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-02-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-03-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-04-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-05-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-06-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-07-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-08-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-09-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-10-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-11-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-12-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-02-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-03-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-04-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-05-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-06-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-07-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-08-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-09-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-10-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-11-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-12-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-02-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-03-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-04-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-05-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-06-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-07-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-08-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-09-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-10-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-11-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-12-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-02-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-03-19",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-05-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-06-18",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-08-06",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-09-24",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-11-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-12-10",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-02-18",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-04-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-05-20",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-07-08",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-08-12",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-09-30",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-11-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-12-09",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-02-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-03-17",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-05-05",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-06-16",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-08-11",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-09-29",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-11-03",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-12-08",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  }
+ ],
+ "rbaAhead": [
+  {
+   "date": "2027-02-09",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-03-23",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-05-04",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-06-22",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-08-10",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-09-28",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-11-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-12-14",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2028-02-08",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2028-03-28",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2028-05-02",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2028-06-20",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2028-08-01",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2028-09-19",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2028-11-07",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2028-12-12",
+   "time": "14:30",
+   "tz": "Australia/Sydney"
+  }
+ ],
+ "calfs": [
+  {
+   "date": "2014-07-11",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-08-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-09-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2014-10-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-11-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2014-12-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2015-01-09",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2015-02-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2015-03-13",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-04-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-05-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2015-06-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2015-07-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-08-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2015-09-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2015-10-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-11-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2015-12-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2016-01-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2016-02-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2016-03-11",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-04-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-05-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2016-06-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-07-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2016-08-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2016-09-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-10-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2016-11-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2016-12-02",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2017-01-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2017-02-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-03-10",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2017-04-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2017-05-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2017-06-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-07-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2017-08-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2017-09-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-10-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2017-11-03",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2017-12-01",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-01-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2018-02-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-03-09",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2018-04-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2018-05-11",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-06-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-07-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2018-08-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-09-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2018-10-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2018-11-02",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2018-12-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2019-01-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2019-02-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-03-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2019-04-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2019-05-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-06-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2019-07-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2019-08-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-09-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2019-10-11",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-11-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-12-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2020-01-10",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2020-02-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2020-03-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2020-04-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-05-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2020-06-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2020-07-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-08-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2020-09-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2020-10-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-11-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2020-12-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2021-01-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2021-02-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2021-03-12",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-04-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-05-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2021-06-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2021-07-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-08-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2021-09-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-10-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2021-11-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2021-12-03",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2022-01-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2022-02-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2022-03-11",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-04-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-05-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2022-06-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-07-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2022-08-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2022-09-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-10-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2022-11-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2022-12-02",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2023-01-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2023-02-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-03-10",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2023-04-06",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-05-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2023-06-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-07-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2023-08-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2023-09-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-10-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2023-11-03",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2023-12-01",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-01-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2024-02-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-03-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2024-04-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2024-05-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-06-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2024-07-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2024-08-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-09-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2024-10-11",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-11-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-12-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2025-01-10",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2025-02-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2025-03-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2025-04-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2025-05-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-06-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2025-07-11",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-08-08",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-09-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2025-10-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-11-07",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-12-05",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-01-09",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2026-02-06",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-03-13",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-04-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-05-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2026-06-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2026-07-10",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-08-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2026-09-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2026-10-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-11-06",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2026-12-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  }
+ ],
+ "calfsAhead": [
+  {
+   "date": "2027-01-08",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2027-02-05",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2027-03-12",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-04-09",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-05-07",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  },
+  {
+   "date": "2027-06-04",
+   "time": "08:30",
+   "tz": "America/Toronto",
+   "nfp": true
+  }
+ ],
+ "cacpi": [
+  {
+   "date": "2014-07-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-08-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-09-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-10-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-11-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-12-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-01-23",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-02-26",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-03-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-04-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-05-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-06-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-07-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-08-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-09-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-10-23",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-11-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-12-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-01-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-02-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-03-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-04-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-05-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-06-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-07-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-08-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-09-23",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-10-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-11-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-12-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-01-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-02-24",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-03-24",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-04-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-05-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-06-23",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-07-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-08-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-09-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-10-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-11-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-12-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-01-26",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-02-23",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-03-23",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-04-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-05-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-06-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-07-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-08-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-09-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-10-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-11-23",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-12-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-01-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-02-27",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-03-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-04-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-05-15",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-06-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-07-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-08-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-09-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-10-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-11-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-12-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-01-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-02-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-03-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-04-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-05-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-06-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-07-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-08-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-09-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-10-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-11-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-12-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-01-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-02-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-03-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-04-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-05-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-06-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-07-28",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-08-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-09-15",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-10-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-11-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-12-15",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-01-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-02-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-03-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-04-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-05-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-06-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-07-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-08-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-09-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-10-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-11-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-12-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-01-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-02-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-03-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-04-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-05-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-06-27",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-07-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-08-15",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-09-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-10-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-11-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-12-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-01-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-02-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-03-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-04-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-05-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-06-25",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-07-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-08-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-09-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-10-15",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-11-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-12-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-01-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-02-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-03-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-04-15",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-05-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-06-24",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-07-15",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-08-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-09-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-10-21",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-11-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-12-15",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-01-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-02-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-03-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-04-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-05-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-06-22",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-07-20",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-08-17",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-09-14",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-10-19",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-11-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-12-14",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  }
+ ],
+ "cacpiAhead": [
+  {
+   "date": "2027-01-18",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-02-16",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-03-15",
+   "time": "08:30",
+   "tz": "America/Toronto"
+  }
+ ],
+ "retail": [
+  {
+   "date": "2013-03-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-04-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-05-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-06-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-07-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-08-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-09-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-10-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-11-20",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-12-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-01-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-02-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-03-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-04-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-05-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-06-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-07-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-08-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-09-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-10-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-11-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-12-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-01-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-02-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-03-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-04-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-05-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-06-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-07-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-08-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-09-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-10-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-11-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-12-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-01-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-02-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-03-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-04-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-05-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-06-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-07-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-08-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-09-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-10-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-11-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-12-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-01-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-02-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-03-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-04-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-05-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-06-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-07-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-08-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-09-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-10-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-11-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-12-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-01-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-02-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-03-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-04-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-05-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-06-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-07-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-08-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-09-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-10-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-11-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-12-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-02-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-03-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-04-01",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-04-18",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-05-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-06-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-07-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-08-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-09-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-10-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-11-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-12-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-01-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-02-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-03-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-04-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-05-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-06-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-07-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-08-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-09-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-10-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-11-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-12-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-01-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-02-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-03-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-04-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-05-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-06-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-07-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-08-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-09-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-10-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-11-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-12-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-01-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-02-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-03-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-04-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-05-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-06-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-07-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-08-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-09-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-10-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-11-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-12-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-01-18",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-02-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-03-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-04-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-05-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-06-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-07-18",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-08-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-09-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-10-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-11-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-12-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-01-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-02-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-03-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-04-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-05-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-06-18",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-07-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-08-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-09-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-10-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-11-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-12-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-01-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-02-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-03-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-04-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-05-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-06-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-07-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-08-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-09-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-11-25",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-12-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-01-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-02-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-03-06",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-04-01",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-04-21",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-05-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-06-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-07-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-08-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-09-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-10-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-11-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  }
+ ],
+ "retailAhead": [
+  {
+   "date": "2026-12-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-01-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-02-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-03-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-04-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-05-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-06-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-07-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-08-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-09-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-10-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-11-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-12-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  }
+ ],
+ "ppi": [
+  {
+   "date": "2013-03-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-04-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-05-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-06-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-07-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-08-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-09-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-10-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-11-21",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-12-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-01-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-02-19",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-03-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-04-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-05-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-06-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-07-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-08-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-09-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-10-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-11-18",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-12-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-01-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-02-18",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-03-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-04-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-05-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-06-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-07-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-08-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-09-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-10-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-11-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-12-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-01-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-02-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-03-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-04-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-05-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-06-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-07-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-08-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-09-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-10-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-11-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-12-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-01-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-02-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-03-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-04-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-05-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-06-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-07-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-08-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-09-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-10-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-11-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-12-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-01-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-02-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-03-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-04-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-05-09",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-06-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-07-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-08-09",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-09-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-10-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-11-09",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-12-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-01-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-02-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-03-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-04-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-05-09",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-06-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-07-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-08-09",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-09-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-10-08",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-11-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-12-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-01-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-02-19",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-03-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-04-09",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-05-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-06-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-07-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-08-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-09-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-10-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-11-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-12-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-01-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-02-17",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-03-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-04-09",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-05-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-06-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-07-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-08-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-09-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-10-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-11-09",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-12-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-01-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-02-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-03-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-04-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-05-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-06-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-07-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-08-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-09-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-10-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-11-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-12-09",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-01-18",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-02-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-03-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-04-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-05-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-06-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-07-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-08-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-09-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-10-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-11-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-12-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-01-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-02-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-03-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-04-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-05-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-06-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-07-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-08-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-09-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-10-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-11-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-12-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-01-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-02-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-03-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-04-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-05-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-06-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-07-16",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-08-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-09-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-11-25",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-01-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-01-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-02-27",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-03-18",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-04-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-05-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-06-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-07-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-08-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-09-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-10-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-11-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  }
+ ],
+ "ppiAhead": [
+  {
+   "date": "2026-12-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-01-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-02-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-03-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-04-14",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-05-13",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-06-11",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-07-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-08-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-09-10",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-10-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-11-12",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-12-15",
+   "time": "08:30",
+   "tz": "America/New_York"
+  }
+ ],
+ "boc": [
+  {
+   "date": "2013-03-06",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2013-04-17",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2013-05-29",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2013-07-17",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2013-09-04",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2013-10-23",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2013-12-04",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-01-22",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-03-05",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-04-16",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-06-04",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-07-16",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-09-03",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-10-22",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2014-12-03",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-01-21",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-03-04",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-04-15",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-05-27",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-07-15",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-09-09",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-10-21",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2015-12-02",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-01-20",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-03-09",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-04-13",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-05-25",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-07-13",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-09-07",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-10-19",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2016-12-07",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-01-18",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-03-01",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-04-12",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-05-24",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-07-12",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-09-06",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-10-25",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2017-12-06",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-01-17",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-03-07",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-04-18",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-05-30",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-07-11",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-09-05",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-10-24",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2018-12-05",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-01-09",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-03-06",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-04-24",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-05-29",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-07-10",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-09-04",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-10-30",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2019-12-04",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-01-22",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-03-04",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-04-15",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-06-03",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-07-15",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-09-09",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-10-28",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2020-12-09",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-01-20",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-03-10",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-04-21",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-06-09",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-07-14",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-09-08",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-10-27",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2021-12-08",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-01-26",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-03-02",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-04-13",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-06-01",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-07-13",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-09-07",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-10-26",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2022-12-07",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-01-25",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-03-08",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-04-12",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-06-07",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-07-12",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-09-06",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-10-25",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2023-12-06",
+   "time": "10:00",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-01-24",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-03-06",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-04-10",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-06-05",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-07-24",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-09-04",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-10-23",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2024-12-11",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-01-29",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-03-12",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-04-16",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-06-04",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-07-30",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-09-17",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-10-29",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2025-12-10",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-01-28",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-03-18",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-04-29",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-06-10",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-07-15",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-09-02",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-10-28",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2026-12-09",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  }
+ ],
+ "bocAhead": [
+  {
+   "date": "2027-01-27",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-03-03",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-04-28",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-06-02",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-07-21",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-09-08",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-10-27",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  },
+  {
+   "date": "2027-12-08",
+   "time": "09:45",
+   "tz": "America/Toronto"
+  }
+ ],
+ "boj": [
+  {
+   "date": "2013-03-07",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-04-04",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-04-26",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-05-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-06-11",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-07-11",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-08-08",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-09-05",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-10-04",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-10-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-11-21",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2013-12-20",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-01-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-02-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-03-11",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-04-08",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-04-30",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-05-21",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-06-13",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-07-15",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-08-08",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-09-04",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-10-07",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-10-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-11-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2014-12-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-01-21",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-02-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-03-17",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-04-08",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-04-30",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-05-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-06-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-07-15",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-08-07",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-09-15",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-10-07",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-10-30",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-11-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2015-12-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2016-01-29",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2016-03-15",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2016-04-28",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2016-06-16",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2016-07-29",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2016-09-21",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2016-11-01",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2016-12-20",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2017-01-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2017-03-16",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2017-04-27",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2017-06-16",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2017-07-20",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2017-09-21",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2017-10-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2017-12-21",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2018-01-23",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2018-03-09",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2018-04-27",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2018-06-15",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2018-07-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2018-09-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2018-10-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2018-12-20",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2019-01-23",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2019-03-15",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2019-04-25",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2019-06-20",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2019-07-30",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2019-09-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2019-10-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2019-12-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2020-01-21",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2020-03-16",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2020-04-27",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2020-05-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2020-06-16",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2020-07-15",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2020-09-17",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2020-10-29",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2020-12-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2021-01-21",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2021-03-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2021-04-27",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2021-06-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2021-07-16",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2021-09-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2021-10-28",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2021-12-17",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2022-01-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2022-03-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2022-04-28",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2022-06-17",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2022-07-21",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2022-09-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2022-10-28",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2022-12-20",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2023-01-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2023-03-10",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2023-04-28",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2023-06-16",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2023-07-28",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2023-09-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2023-10-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2023-12-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2024-01-23",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2024-03-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2024-04-26",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2024-06-14",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2024-07-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2024-09-20",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2024-10-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2024-12-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2025-01-24",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2025-03-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2025-05-01",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2025-06-17",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2025-07-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2025-09-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2025-10-30",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2025-12-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2026-01-23",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2026-03-19",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2026-04-28",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2026-06-16",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2026-07-31",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2026-09-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2026-10-30",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  }
+ ],
+ "bojAhead": [
+  {
+   "date": "2026-12-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2027-01-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2027-03-18",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2027-04-28",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2027-06-11",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2027-07-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2027-09-22",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2027-10-29",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  },
+  {
+   "date": "2027-12-17",
+   "time": null,
+   "window": "11:00-14:00",
+   "tz": "Asia/Tokyo"
+  }
+ ],
+ "snb": [
+  {
+   "date": "2013-03-14",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2013-06-20",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2013-09-19",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2013-12-12",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2014-03-20",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2014-06-19",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2014-09-18",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2014-12-11",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2015-03-19",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2015-06-18",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2015-09-17",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2015-12-10",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2016-03-17",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2016-06-16",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2016-09-15",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2016-12-15",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2017-03-16",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2017-06-15",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2017-09-14",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2017-12-14",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2018-03-15",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2018-06-21",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2018-09-20",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2018-12-13",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2019-03-21",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2019-06-13",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2019-09-19",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2019-12-12",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2020-03-19",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2020-06-18",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2020-09-24",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2020-12-17",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2021-03-25",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2021-06-17",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2021-09-23",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2021-12-16",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2022-03-24",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2022-06-16",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2022-09-22",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2022-12-15",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2023-03-23",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2023-06-22",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2023-09-21",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2023-12-14",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2024-03-21",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2024-06-20",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2024-09-26",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2024-12-12",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2025-03-20",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2025-06-19",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2025-09-25",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2025-12-11",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2026-03-19",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2026-06-18",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2026-09-24",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2026-12-10",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  }
+ ],
+ "snbAhead": [
+  {
+   "date": "2027-03-18",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2027-06-24",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2027-09-23",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  },
+  {
+   "date": "2027-12-16",
+   "time": "09:30",
+   "tz": "Europe/Zurich"
+  }
+ ],
+ "ukcpi": [
+  {
+   "date": "2013-03-19",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2013-04-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2013-05-21",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2013-06-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2013-07-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2013-08-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2013-09-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2013-10-15",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2013-11-12",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2013-12-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-01-14",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-02-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-03-25",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-04-15",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-05-20",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-06-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-07-15",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-08-19",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-09-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-10-14",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-11-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2014-12-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-01-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-02-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-03-24",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-04-14",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-05-19",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-06-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-07-14",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-08-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-09-15",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-10-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-11-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2015-12-15",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-01-19",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-02-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-03-22",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-04-12",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-05-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-06-14",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-07-19",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-08-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-09-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-10-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-11-15",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2016-12-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-01-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-02-14",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-03-21",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-04-11",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-05-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-06-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-07-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-08-15",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-09-12",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-10-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-11-14",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2017-12-12",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-01-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-02-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-03-20",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-04-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-05-23",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-06-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-07-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-08-15",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-09-19",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-10-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-11-14",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2018-12-19",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-01-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-02-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-03-20",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-04-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-05-22",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-06-19",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-07-17",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-08-14",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-09-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-10-16",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-11-13",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2019-12-18",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-01-15",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-02-19",
+   "time": "09:30",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-03-25",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-04-22",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-05-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-06-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-07-15",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-08-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-09-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-10-21",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-11-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2020-12-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-01-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-02-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-03-24",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-04-21",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-05-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-06-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-07-14",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-08-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-09-15",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-10-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-11-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2021-12-15",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-01-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-02-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-03-23",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-04-13",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-05-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-06-22",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-07-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-08-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-09-14",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-10-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-11-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2022-12-14",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-01-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-02-15",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-03-22",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-04-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-05-24",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-06-21",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-07-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-08-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-09-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-10-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-11-15",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2023-12-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-01-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-02-14",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-03-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-04-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-05-22",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-06-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-07-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-08-14",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-09-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-10-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-11-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2024-12-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-01-15",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-02-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-03-26",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-04-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-05-21",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-06-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-07-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-08-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-09-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-10-22",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-11-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2025-12-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-01-21",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-02-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-03-25",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-04-22",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-05-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-06-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-07-22",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-08-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-09-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-10-21",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2026-11-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  }
+ ],
+ "ukcpiAhead": [
+  {
+   "date": "2026-12-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-01-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-02-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-03-24",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-04-21",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-05-19",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-06-16",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-07-21",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-08-18",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-09-15",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-10-20",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-11-17",
+   "time": "07:00",
+   "tz": "Europe/London"
+  },
+  {
+   "date": "2027-12-15",
+   "time": "07:00",
+   "tz": "Europe/London"
+  }
+ ],
+ "aulfs": [
+  {
+   "date": "2020-01-23",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-02-20",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-03-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-04-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-05-14",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-06-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-07-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-08-13",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-09-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-10-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-11-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2020-12-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-01-21",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-02-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-03-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-04-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-05-20",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-06-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-07-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-08-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-09-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-10-14",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-11-11",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2021-12-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-01-20",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-02-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-03-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-04-14",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-05-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-06-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-07-14",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-08-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-09-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-10-20",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-11-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2022-12-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-01-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-02-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-03-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-04-13",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-05-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-06-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-07-20",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-08-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-09-14",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-10-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-11-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2023-12-14",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-01-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-02-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-03-21",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-04-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-05-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-06-13",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-07-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-08-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-09-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-10-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-11-14",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2024-12-12",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-01-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-02-20",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-03-20",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-04-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-05-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-06-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-07-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-08-14",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-09-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-10-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-11-13",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2025-12-11",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-01-22",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-02-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-03-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-04-16",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-05-21",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-06-25",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-07-23",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-08-20",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-09-24",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-10-15",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2026-11-19",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  }
+ ],
+ "aulfsAhead": [
+  {
+   "date": "2026-12-17",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-01-21",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-02-18",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-03-25",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-04-22",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  },
+  {
+   "date": "2027-05-20",
+   "time": "11:30",
+   "tz": "Australia/Sydney"
+  }
+ ],
+ "gdp": [
+  {
+   "date": "2013-04-26",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-07-31",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-11-07",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-01-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-04-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-07-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-10-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-01-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-04-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-07-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-10-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-01-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-04-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-07-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-10-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-01-27",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-04-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-07-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-10-27",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-01-26",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-04-27",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-07-27",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-10-26",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-02-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-04-26",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-07-26",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-10-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-01-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-04-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-07-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-10-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-01-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-04-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-07-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-10-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-01-27",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-04-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-07-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-10-27",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-01-26",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-04-27",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-07-27",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-10-26",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-01-25",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-04-25",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-07-25",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-10-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-01-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-04-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-07-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-12-23",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-02-20",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-04-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-07-30",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-10-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  }
+ ],
+ "gdpAhead": [
+  {
+   "date": "2027-01-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-04-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-07-29",
+   "time": "08:30",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-10-28",
+   "time": "08:30",
+   "tz": "America/New_York"
+  }
+ ],
+ "ismm": [
+  {
+   "date": "2013-03-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-06-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-09-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-11-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-12-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-01-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-02-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-03-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-06-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-09-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-11-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-01-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-02-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-03-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-06-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-08-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-09-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-11-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-01-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-02-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-03-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-05-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-06-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-09-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-10-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-11-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-01-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-02-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-03-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-04-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-06-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-07-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-09-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-10-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-11-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-01-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-02-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-03-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-04-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-06-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-07-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-09-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-11-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-12-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-01-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-02-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-03-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-06-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-09-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-11-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-12-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-01-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-02-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-03-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-06-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-08-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-09-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-11-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-01-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-02-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-03-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-05-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-06-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-08-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-09-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-11-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-01-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-02-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-03-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-05-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-06-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-09-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-10-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-11-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-01-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-02-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-03-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-04-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-06-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-07-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-09-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-10-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-11-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-01-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-02-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-03-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-06-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-09-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-11-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-12-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-01-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-02-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-03-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-06-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-08-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-09-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-11-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-01-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-02-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-03-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-04-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-05-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-06-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-07-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-08-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-09-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-10-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-11-02",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-12-01",
+   "time": "10:00",
+   "tz": "America/New_York"
+  }
+ ],
+ "ismmAhead": [
+  {
+   "date": "2027-01-05",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-02-01",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-03-01",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-04-01",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-05-03",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-06-01",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-07-01",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-08-02",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-09-01",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-10-01",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-11-01",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-12-01",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  }
+ ],
+ "isms": [
+  {
+   "date": "2013-03-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-04-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-05-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-06-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-07-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-08-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-09-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-10-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-11-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-12-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-01-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-02-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-03-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-04-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-05-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-06-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-07-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-08-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-09-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-10-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-11-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-12-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-01-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-02-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-03-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-04-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-05-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-06-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-07-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-08-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-09-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-10-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-11-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-12-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-01-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-02-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-03-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-04-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-05-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-06-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-07-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-08-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-09-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-10-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-11-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-12-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-01-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-02-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-03-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-04-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-05-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-06-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-07-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-08-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-09-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-10-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-11-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-12-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-01-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-02-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-03-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-04-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-05-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-06-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-07-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-08-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-09-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-10-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-11-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-12-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-01-07",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-02-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-03-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-04-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-05-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-06-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-07-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-08-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-09-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-10-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-11-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-12-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-01-07",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-02-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-03-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-04-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-05-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-06-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-07-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-08-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-09-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-10-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-11-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-12-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-01-07",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-02-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-03-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-04-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-05-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-06-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-07-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-08-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-09-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-10-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-11-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-12-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-01-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-02-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-03-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-04-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-05-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-06-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-07-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-08-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-09-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-10-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-11-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-12-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-01-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-02-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-03-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-04-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-05-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-06-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-07-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-08-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-09-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-10-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-11-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-12-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-01-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-02-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-03-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-04-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-05-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-06-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-07-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-08-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-09-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-10-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-11-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-12-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-01-07",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-02-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-03-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-04-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-05-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-06-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-07-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-08-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-09-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-10-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-11-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-12-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-01-07",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-02-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-03-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-04-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-05-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-06-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-07-06",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-08-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-09-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-10-05",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-11-04",
+   "time": "10:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-12-03",
+   "time": "10:00",
+   "tz": "America/New_York"
+  }
+ ],
+ "ismsAhead": [
+  {
+   "date": "2027-01-07",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-02-03",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-03-03",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-04-05",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-05-05",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-06-03",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-07-06",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-08-04",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-09-03",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-10-05",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-11-03",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  },
+  {
+   "date": "2027-12-03",
+   "time": "10:00",
+   "tz": "America/New_York",
+   "rule": true
+  }
+ ]
+}

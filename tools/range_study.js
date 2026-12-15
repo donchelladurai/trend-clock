@@ -33,7 +33,7 @@ const INSTRUMENTS = [
   ['AUD/JPY', 'audjpy', 'IG:AUDJPY', 100, 'FX — other crosses'], ['Spot Gold', 'xauusd', 'IG:SPOTGOLD', 1, 'Commodities'], ['Chicago Wheat', null, 'IG:CHICAGOWHEAT', 1, 'Commodities'],
 ];
 const keyOf = label => label.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const args = process.argv.slice(2), cmd = args[0], flags = {};
+const args = require.main === module ? process.argv.slice(2) : [], cmd = args[0], flags = {};   // another tool's command line is not this one's: active_hour.js, range_stats.js load the file
 for (let i = 1; i < args.length; i++) if (args[i].startsWith('--')){ flags[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true; }
 const q = (a, p) => { if (!a.length) return NaN; const i = p * (a.length - 1), f = Math.floor(i); return a[f] + (a[Math.min(a.length - 1, f + 1)] - a[f]) * (i - f); };
 
@@ -241,7 +241,7 @@ function hourProfile(B){ const acc = {}; for (let i = 0; i < B.n; i++){ const a 
 // of a thousand points on 26 Mar 2025), and the wick is cut back to the neighbours'. A wick that IG's daily
 // bars contain is left alone, however sharp: a flash crash is on the owner's chart too.
 // A weekday with HOUR_HOLES or more hour-long holes between 08:00 and 21:00 UK is no trading day for the ATR:
-// histdata's 2023 files have every other hour missing on some 113 weekdays between 17 Feb and 31 Jul (at the
+// histdata's 2023 files have every other hour missing on some 113 weekdays from 20 Feb to 28 Jul (at the
 // source: a second download on 12 Dec 2026 was byte for byte the same), and the range of what is left ran
 // 3-6% under the day's. More than ten such days in a row restart the ATR, as any hole does.
 const AUDIT_TOL = { Indices: 0.035, other: 0.005 }, SPIKE = 0.2, HOUR_HOLE = 55, HOUR_HOLES = 3;
@@ -273,11 +273,20 @@ function clockCheck(closes){
   }
   return out;
 }
-function pass1Hist(label, sym){
-  const t0 = Date.now(), A = {}; for (const ch of CHARTS) A[ch] = new R.Bars(ch);   // the bars of each chart
+// One instrument's history through the audit, as the bars of the charts asked for (A[ch], an R.Bars with the daily ATR
+// in force on each bar) and the record of what the audit did. pass1Hist reads the trends from it and
+// tools/active_hour.js the hours of the day, with opt (pass1Hist gives none, so the range study reads as it did):
+//   fill   { rows: [[utc minute, o, h, l, c], ...] in time order, replace: [from, to) in UTC minutes, or null }: another
+//          feed's minutes, taken where histdata has none, or inside replace in place of histdata's (Dukascopy's)
+//   trust  a weekday without a candle of its own in IG's daily file, on which band.trading() says IG traded (the pairs'
+//          calendar, a sibling US index's candle), is read unaudited instead of being dropped
+//   clip   a lone wick past IG's band is clipped to IG's own candle of the minute (a pair's runs from 17:00 New York,
+//          an index's from midnight UK) instead of being cut back to its neighbours, which cut real flash moves
+function histBars(label, sym, charts = CHARTS, opt = {}){
+  const A = {}; for (const ch of charts) A[ch] = new R.Bars(ch);
   const ins = INSTRUMENTS.find(x => x[0] === label), band = flags.noaudit ? null : igBandOf(ins[2]), tol = AUDIT_TOL[ins[4]] || AUDIT_TOL.other;
   if (!band && !flags.noaudit) throw new Error(`${label}: no IG daily file in data/tv to audit against (node tools/fetch_tv.js --out data/tv --res D --board ig)`);
-  const D = new R.DailyAtr(15, 24), pst = {}; let rows = 0, last = -1, skipped = 0, noBand = 0, outside = 0; const dayAll = new Map(), dayBad = new Map(), holed = [], spikes = [], closes = [];
+  const D = new R.DailyAtr(15, 24), pst = {}, trustDays = new Set(); let rows = 0, last = -1, skipped = 0, noBand = 0, outside = 0, filled = 0; const dayAll = new Map(), dayBad = new Map(), holed = [], spikes = [], closes = [];
   const igDaily = ATR_IG_DAILY.includes(label) && !flags.ownatr ? atrFromIgDaily(ins[2]) : null;
   let gDay = -1, gLast = -1, gCnt = 0, pp = null, pend = null;
   // A kept row goes to the ATR and the three charts.
@@ -285,32 +294,41 @@ function pass1Hist(label, sym){
     if (r.day !== gDay){ gDay = r.day; gCnt = 0; gLast = -1; }
     if (lm >= 480 && lm < 1260 && gLast >= 480 && lm - gLast - 1 >= HOUR_HOLE && ++gCnt === HOUR_HOLES){ D.spoil(); holed.push(r.day); }
     gLast = lm;
-    const ia = igDaily ? igDaily.get(r.day) : 0, atr = igDaily ? (ia > 0 ? ia : NaN) : own; for (const ch of CHARTS) A[ch].add(r.u, r.off, r.h, r.l, r.c, atr); };
+    const ia = igDaily ? igDaily.get(r.day) : 0, atr = igDaily ? (ia > 0 ? ia : NaN) : own; for (const ch of charts) A[ch].add(r.u, r.off, r.h, r.l, r.c, atr); };
   // The lone-wick test on row C, between the row before it (pp) and the row after (N), then C is consumed.
+  // opt.clip: IG's own candle of the minute, by the day it is dated to (band.dlo, band.dhi).
+  const fxDay = /^FX/.test(ins[4] || ''), candle = C => { if (!fxDay) return C.day; const ny = C.u - R.usOff(C.u), d = Math.floor(ny / R.DAYMIN); return d + (ny - d * R.DAYMIN >= 1020 ? 1 : 0); };
+  const ownHi = C => { const k = band && band.dhi ? candle(C) - band.d0 : -1; return k >= 0 && k < band.dhi.length ? band.dhi[k] : -Infinity; }, ownLo = C => { const k = band && band.dlo ? candle(C) - band.d0 : -1; return k >= 0 && k < band.dlo.length ? band.dlo[k] : Infinity; };
   const settle = (C, N) => { const a = igDaily ? igDaily.get(C.day) : D.atr;
     if (a > 0 && band){ let hiN = -Infinity, loN = Infinity; if (pp && C.u - pp.u <= 3){ hiN = pp.h; loN = pp.l; } if (N && N.u - C.u <= 3){ if (N.h > hiN) hiN = N.h; if (N.l < loN) loN = N.l; }
       if (hiN > -Infinity){ const i = C.day - band.d0, top = Math.max(C.o, C.c, hiN), bot = Math.min(C.o, C.c, loN);
-        if (C.h > band.hi[i] && C.h - top > SPIKE * a){ spikes.push([C.loc, +((C.h - top) / a).toFixed(2)]); C.h = top; }
-        if (C.l < band.lo[i] && bot - C.l > SPIKE * a){ spikes.push([C.loc, -((bot - C.l) / a).toFixed(2)]); C.l = bot; } } }
+        if (C.h > band.hi[i] && C.h - top > SPIKE * a){ spikes.push([C.loc, +((C.h - top) / a).toFixed(2)]); C.h = opt.clip ? Math.max(top, Math.min(C.h, ownHi(C))) : top; }
+        if (C.l < band.lo[i] && bot - C.l > SPIKE * a){ spikes.push([C.loc, -((bot - C.l) / a).toFixed(2)]); C.l = opt.clip ? Math.min(bot, Math.max(C.l, ownLo(C))) : bot; } } }
     consume(C); pp = C; };
   // A row through the audit band, then the lone-wick test (one row behind) and on to the charts.
   const release = row => { const day = row.day;
     if (band){ dayAll.set(day, (dayAll.get(day) || 0) + 1); const i = day - band.d0, lo = i >= 0 && i < band.lo.length ? band.lo[i] : Infinity;
-      if (lo === Infinity){ noBand++; dayBad.set(day, (dayBad.get(day) || 0) + 1); return; }
-      if (row.l < lo * (1 - tol) || row.h > band.hi[i] * (1 + tol)){ outside++; dayBad.set(day, (dayBad.get(day) || 0) + 1); return; } }
+      if (lo === Infinity){ if (!(opt.trust && i >= 0 && i < band.lo.length && band.trading(day))){ noBand++; dayBad.set(day, (dayBad.get(day) || 0) + 1); return; } trustDays.add(day); }
+      else if (row.l < lo * (1 - tol) || row.h > band.hi[i] * (1 + tol)){ outside++; dayBad.set(day, (dayBad.get(day) || 0) + 1); return; } }
     if (pend) settle(pend, row); pend = row; };
   // histdata repeats a minute now and then: from late June 2026 gold carries some two thousand, US Tech 100 six
   // hundred, at other prices and never more than a minute late - two feeds interleaved, one of them often flat
   // (12 Dec 2026). A row is held BUF_MIN minutes: a repeat of a held minute is merged into it (the first open, the
   // higher high, the lower low, the later close) and a late minute is put in its place; anything older is skipped.
   const buf = [], BUF_MIN = 3, mk = (u, off, o, h, l, c) => { const loc = u + off; return { u, off, loc, day: Math.floor(loc / R.DAYMIN), o, h, l, c }; }; let merged = 0, late = 0;
-  R.streamHistdata(sym, (utcMin, off, o, h, l, c) => {
+  // opt.fill: the other feed's minutes go in ahead of the histdata minute they precede; where both have a minute
+  // histdata's stands, and inside replace the other feed's stand alone.
+  const FR = opt.fill ? opt.fill.rows : null, rep = opt.fill && opt.fill.replace, inRep = u => !!rep && u >= rep[0] && u < rep[1]; let fi = 0;
+  const feed = (utcMin, off, o, h, l, c) => {
     if (utcMin <= last){ const r = buf.find(x => x.u === utcMin);
       if (r){ if (h > r.h) r.h = h; if (l < r.l) r.l = l; r.c = c; merged++; return; }
       if (utcMin > last - BUF_MIN){ let k = buf.length; while (k > 0 && buf[k - 1].u > utcMin) k--; buf.splice(k, 0, mk(utcMin, off, o, h, l, c)); late++; return; }
       skipped++; return; }
     if (last >= 0 && utcMin - last >= R.DAYMIN) closes.push(last); last = utcMin;
-    buf.push(mk(utcMin, off, o, h, l, c)); while (buf[0].u <= utcMin - BUF_MIN) release(buf.shift()); }, { stats: pst });
+    buf.push(mk(utcMin, off, o, h, l, c)); while (buf[0].u <= utcMin - BUF_MIN) release(buf.shift()); };
+  const flush = u => { while (fi < FR.length && FR[fi][0] < u){ const x = FR[fi++]; if (!rep || inRep(x[0])){ feed(x[0], R.ukOff(x[0]), x[1], x[2], x[3], x[4]); filled++; } } };
+  R.streamHistdata(sym, FR ? (utcMin, off, o, h, l, c) => { flush(utcMin); if (inRep(utcMin)) return; if (fi < FR.length && FR[fi][0] === utcMin) fi++; feed(utcMin, off, o, h, l, c); } : feed, { stats: pst });
+  if (FR) flush(Infinity);
   while (buf.length) release(buf.shift());
   if (pend) settle(pend, null);
   D.close();
@@ -320,11 +338,14 @@ function pass1Hist(label, sym){
   const holedWd = holed.filter(d => { const w = R.weekdayOf(d); return w >= 1 && w <= 5; });
   const audit = band ? { against: ins[2], tol, rowsKept: rows, rowsOutside: outside, rowsNoIgBar: noBand, rowsUnreadable: pst.dropped || 0, daysDropped: lostAll.length, daysTrimmed: lostSome.length, dropped: runs(lostAll), trimmed: runs(lostSome), atrRestarts: D.resets,
     wicksClipped: spikes.length, wicks: spikes.slice(0, 60).map(([m, s]) => [isoMin(m), s]), holedDays: holedWd.length, holed: runs(holedWd.slice()) } : null;
-  const clock = clockCheck(closes), key = keyOf(label);
+  return { A, D, band, igDaily, audit, clock: clockCheck(closes), filled, trusted: trustDays.size, rows, skipped, merged, late, unreadable: pst.dropped || 0, outside, noBand, daysLost: lostAll.length, daysTrimmed: lostSome.length, wicks: spikes.length, holed: holedWd.length };
+}
+function pass1Hist(label, sym){
+  const t0 = Date.now(), X = histBars(label, sym), { A, D, band, igDaily, audit, clock, rows, skipped, merged, late } = X, key = keyOf(label);
   for (const ch of CHARTS){ const H = harvest(A[ch], ch, { label, source: 'histdata:' + sym, atrBasis: igDaily ? 'ig-daily' : 'own', m1rows: rows, skipped, merged, late, audit: ch === 15 ? audit : undefined, clock: ch === 15 ? clock : undefined, hourProf: ch === 15 ? hourProfile(A[15]) : undefined }, band); R.saveTrends(OUT, key, ch, H.rows, H.meta);
     console.log(`${label} ${ch}-minute: ${A[ch].n} bars, ${H.meta.validDays.length} valid days, ${H.rows.length} episodes in hours`); }
   fs.writeFileSync(path.join(OUT, `${key}_daily.json`), JSON.stringify({ label, source: 'histdata:' + sym, cols: ['ukDay', 'range', 'tr', 'atr', 'close'], days: D.days }));
-  console.log(`${label}: ${rows} M1 rows kept (${merged} repeated minutes merged, ${late} late ones put in place, ${skipped} out of order, ${pst.dropped || 0} unreadable${band ? `, ${outside} outside IG's range on ${lostAll.length} days dropped and ${lostSome.length} trimmed, ${noBand} on days IG has no bar for, ${spikes.length} lone wicks clipped, ${holedWd.length} weekdays with hour-long holes left out of the ATR, ATR restarted ${D.resets} times` : ', no audit'}), ${D.days.length} trading days, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(`${label}: ${rows} M1 rows kept (${merged} repeated minutes merged, ${late} late ones put in place, ${skipped} out of order, ${X.unreadable} unreadable${band ? `, ${X.outside} outside IG's range on ${X.daysLost} days dropped and ${X.daysTrimmed} trimmed, ${X.noBand} on days IG has no bar for, ${X.wicks} lone wicks clipped, ${X.holed} weekdays with hour-long holes left out of the ATR, ATR restarted ${D.resets} times` : ', no audit'}), ${D.days.length} trading days, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   const cl = e => e ? `${e.ny} keep the New York time, ${e.uk} the UK time, ${e.other} neither (of ${e.gap})` : 'none';
   console.log(`   clock: week closes in the clock-gap weeks to 2018: ${cl(clock.to2018)}; from 2019: ${cl(clock.from2019)}`);
   if (audit && audit.dropped.length) console.log(`   dropped: ${audit.dropped.slice(0, 12).join(', ')}${audit.dropped.length > 12 ? ` and ${audit.dropped.length - 12} more runs` : ''}`);
@@ -1087,5 +1108,5 @@ if (cmd === 'pass1'){
 }
 
 module.exports = { INSTRUMENTS, CHARTS, DAY_CHARTS, SWING_CHARTS, isSwing, bridgeOf, SE_MAX, EXT_BARS, FIT, TH, OUT, TV, HOURS, DAY0, DAY1, inDay, DAY_HOURS, DAYMASK, MIN_DENS, SETTLE, RUNON, SESSIONS, OUT_CELLS, FX_CELLS, GRID, QI, SIBLINGS, SHRINK, N_FULL, N_PRIOR, GIVE_MIN, MIN_DAYS, MIN_TRENDS, WINSOR, WD_MIN, WD_Z, WD_HALF,
-  EXT_RUN, EXT_GB, EXT_SINCE, EXT_KEYS, EXT_NSES, EXT_SLICES, EXT_FROM, EXT_SIZE, EXT_MIN, EXT_VIEWS, REGIME_DAYS, REGIME_CLASS, REG_Q, GROUPS, keyOf, isoDay, tvFile, atrFromIgDaily, harvest, select, wstats, q, clockCheck,
+  EXT_RUN, EXT_GB, EXT_SINCE, EXT_KEYS, EXT_NSES, EXT_SLICES, EXT_FROM, EXT_SIZE, EXT_MIN, EXT_VIEWS, REGIME_DAYS, REGIME_CLASS, REG_Q, GROUPS, keyOf, isoDay, tvFile, igBandOf, atrFromIgDaily, histBars, holidayDay, easterOf, harvest, select, wstats, q, clockCheck,
   ownSample, poolOf, wquant, wmean, cellStats, segStats, segGate, shrinkRow, regimeOf, regimeFit, calendarNotes, loadEvents, hourStd, classSamples, dayFx, gateDayFx, pava, lookup, jackknife, seOf, extIdx, extLoad, extSkill, extTable, atrInfo, igCandleAtr, rawFx, combineDL, FIG, tableRow, table };

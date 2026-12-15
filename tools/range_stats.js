@@ -15,7 +15,6 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const argv = process.argv.slice(2), has = k => argv.includes('--' + k), val = k => { const i = argv.indexOf('--' + k); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : null; };
-process.argv.length = 2;                                   // range_study.js reads its own command from argv when --deep loads it
 const J = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'range_table.json'), 'utf8'));
 const { Ranges: RG } = require(path.join(ROOT, 'ranges.js'));
 const DEF = J.def, ALL = DEF.charts.map(String), DAYC = DEF.dayCharts.map(String), SWC = DEF.swingCharts.map(String);

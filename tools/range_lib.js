@@ -188,15 +188,16 @@ function igBand(file, opts){
   if (!fs.existsSync(file)) return null;
   const bars = JSON.parse(fs.readFileSync(file, 'utf8')).bars; if (!bars.length) return null;
   const dayOf = b => Math.floor((b[0] / 60000 + 360) / DAYMIN), d0 = dayOf(bars[0]) - 1, d1 = dayOf(bars[bars.length - 1]) + 1, n = d1 - d0 + 1;
-  const lo = new Float64Array(n).fill(Infinity), hi = new Float64Array(n).fill(-Infinity), own = new Uint8Array(n);
-  for (const b of bars){ if (!(b[3] > 0) || !(b[2] >= b[3])) continue; const d = dayOf(b), w = weekdayOf(d); if (w >= 1 && w <= 5) own[d - d0] = 1; for (let k = d - 1; k <= d + 1; k++){ const i = k - d0; if (b[3] < lo[i]) lo[i] = b[3]; if (b[2] > hi[i]) hi[i] = b[2]; } }
+  // dlo, dhi: each day's own candle alone (a day being the one its candle is dated to, as for own).
+  const lo = new Float64Array(n).fill(Infinity), hi = new Float64Array(n).fill(-Infinity), own = new Uint8Array(n), dlo = new Float64Array(n).fill(Infinity), dhi = new Float64Array(n).fill(-Infinity);
+  for (const b of bars){ if (!(b[3] > 0) || !(b[2] >= b[3])) continue; const d = dayOf(b), w = weekdayOf(d); if (w >= 1 && w <= 5) own[d - d0] = 1; if (b[3] < dlo[d - d0]) dlo[d - d0] = b[3]; if (b[2] > dhi[d - d0]) dhi[d - d0] = b[2]; for (let k = d - 1; k <= d + 1; k++){ const i = k - d0; if (b[3] < lo[i]) lo[i] = b[3]; if (b[2] > hi[i]) hi[i] = b[2]; } }
   const first = dayOf(bars[0]), last = dayOf(bars[bars.length - 1]);
   for (let i = 0; i < n; i++){ const w = weekdayOf(d0 + i); if (w >= 1 && w <= 5 && !own[i]){ lo[i] = Infinity; hi[i] = -Infinity; } }
   const alt = new Uint8Array(n), cal = opts && opts.calendar;
   for (const f of (opts && opts.others) || []){ if (!fs.existsSync(f)) continue;
     for (const b of JSON.parse(fs.readFileSync(f, 'utf8')).bars){ if (!(b[3] > 0) || !(b[2] >= b[3])) continue; const d = dayOf(b), w = weekdayOf(d); if (w >= 1 && w <= 5 && d >= d0 && d <= d1 && !(opts.except && opts.except(d))) alt[d - d0] = 1; } }
   const trading = d => { const w = weekdayOf(d); if (w < 1 || w > 5) return false; if (cal) return !!cal(d); return d < first || d > last ? true : !!(own[d - d0] || alt[d - d0]); };
-  return { d0, d1, lo, hi, own, alt, first, last, trading, dayOf: u => Math.floor((u + 360) / DAYMIN) };
+  return { d0, d1, lo, hi, own, alt, dlo, dhi, first, last, trading, dayOf: u => Math.floor((u + 360) / DAYMIN) };
 }
 function sma(c, n, len = MA_LEN){ const e = new Float64Array(n).fill(NaN); let s = 0;
   for (let i = 0; i < n; i++){ s += c[i]; if (i >= len) s -= c[i - len]; if (i >= len - 1){ if ((i & 4095) === 0){ s = 0; for (let j = i - len + 1; j <= i; j++) s += c[j]; } e[i] = s / len; } } return e; }

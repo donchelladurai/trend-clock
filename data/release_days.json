@@ -1,6 +1,6 @@
 {
  "generated": "2026-12-16",
- "notes": "Scheduled release days for tools/active_hour.js (CLAUDE.md section 14), beside the payrolls, the Fed and its minutes in us_events.json. cpi, ecb and boe are dates (their times below); every other list's items carry the release's local time and zone. A list's Ahead dates count once they have passed. cpi: the US Consumer Price Index, 08:30 New York, from the BLS archive list (https://www.bls.gov/bls/news-release/cpi.htm) and schedule (https://www.bls.gov/schedule/news_release/cpi.htm); October 2025 was not published. ecb: the Governing Council's monetary policy decisions (https://www.ecb.europa.eu, the press release lists of 2013-2026 and the meeting calendar), out at 12:45 UK until June 2022 and at 13:15 UK since 21 Jul 2022, the press conference 45 and 30 minutes later. boe: the Bank of England's rate announcements, 12:00 UK (its voting record and https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates); scheduled:false marks the special meetings of March 2020 (11 Mar, announced at 07:00, and 19 Mar); time marks the three scheduled announcements of 2020 made at 07:00 UK with the Monetary Policy Report (7 May, 6 Aug, 5 Nov), which tools/active_hour.js does not read at 12:00. 26 Mar 2020 was a scheduled meeting. Read 15 Dec 2026. Read 15 Dec 2026. Each item carries the release's local time and zone, the zone's own clock changes applying (Wellington, Sydney and New York change on other dates than London). Times checked on the 2-minute bars of sources(): the bar at the stated minute against the twelve before it, median and share of days at 3x or more. rbnz: the Reserve Bank of New Zealand's scheduled OCR decisions, 09:00 Wellington on Thursdays to 2018 (NZD/USD x12.9, 100%) and 14:00 on Wednesdays from 2019 (x15.6, 95%); the review of 25 Mar 2020 was cancelled and the emergency cut of 16 Mar 2020 is left out; dates from the RBNZ's yearly schedule releases and its decision timeline (https://www.rbnz.govt.nz/monetary-policy/monetary-policy-decisions), read through a web search because rbnz.govt.nz refuses automated fetches; ahead: 'OCR decision dates and Financial Stability Report dates to Feb 2028' (eight a year from 2027). rba: the Reserve Bank of Australia's monetary policy decisions, 14:30 Sydney (x10.7 median, the peak bar at 14:30 on 116 of 142 days), from the RBA's media-release lists (https://www.rba.gov.au/media-releases/) and its board meeting schedule (https://www.rba.gov.au/schedules-events/board-meeting-schedules.html); the unscheduled meeting of 19 Mar 2020 left out. calfs and cacpi: Statistics Canada's Labour Force Survey (table 14-10-0287) and CPI (18-10-0004), 08:30 Toronto, the day the table changed in StatCan's web data service (getChangedCubeList) or the CPI data point's release time, July 2014 onward (the service's change log starts mid-2014); USD/CAD x10.4 at 08:30 on LFS days (98% at 3x), x6.6 on CPI days (86%); nfp:true marks the 94 of 150 LFS days (59 of 96 since 2019) that are also US payrolls days. Ahead: the LFS from StatCan's 2027 release calendar (https://www150.statcan.gc.ca/release-diffusion/2027-eng.pdf, as quoted by a web search: the PDF refuses a direct fetch), the CPI's from StatCan's major-releases schedule (https://www150.statcan.gc.ca/n1/dai-quo/cal1-eng.htm, whose data run to 31 Mar 2027), checked with the Daily of 14 Dec 2026, which names Monday 18 Jan 2027; every past LFS and CPI date checked against that schedule and the Daily's own PDFs on 15 Dec 2026 (the corrected LFS re-release of 15 Aug 2014 is not a scheduled release and is left out). retail: the Census Bureau's advance monthly retail sales, 08:30 New York, from ALFRED's release dates (https://alfred.stlouisfed.org/release/downloaddates?rid=9) without the annual revisions; ahead from https://www.census.gov/retail/release_schedule.html (December 2027 not yet set). ppi: the BLS producer price index, 08:30, from https://www.bls.gov/bls/news-release/ppi.htm (October 2025 was not published) and https://www.bls.gov/schedule/news_release/ppi.htm. boc: the Bank of Canada's scheduled rate announcements from its yearly schedule releases, 10:00 Toronto to 2023 and 09:45 from January 2024 (the 2024-2026 spikes are at 09:44-09:46, x3.6-10.5; the 2024 schedule page as read said 10:00); the unscheduled cuts of 13 and 27 Mar 2020 left out; ahead from the 2027 schedule (09:45). boj: the last day of each Monetary Policy Meeting (https://www.boj.or.jp/en/mopo/mpmsche_minu/), no fixed minute: the statement comes between 11:00 and 14:00 Tokyo (the BoJ printed it for 2013-2015: 11:41 to 13:54). snb: the SNB's quarterly monetary policy assessments, 09:30 Zurich (USD/CHF x3.8, 62%), unscheduled decisions of 18 Dec 2014, 15 Jan 2015, 25 Mar and 11 May 2020 left out. ukcpi: ONS consumer price inflation, 09:30 UK to 19 Feb 2020 (GBP/USD x4.8, 82%) and 07:00 from 25 Mar 2020 (x8.9, 90%), dates from the ONS's FOI-2026-3796 list of publication dates (15 Nov 2015 bulletin page says 11 Nov, the FOI 17 Nov; both days spike at 09:30, the FOI kept), ahead from the ONS release pages. aulfs: the ABS Labour Force, Australia, 11:30 Canberra (AUD/USD x7.5, 89%), the release pages' dcterms.issued from January 2020 only (the ABS's older pages now redirect). gdp: BEA's advance GDP estimate, 08:30, from ALFRED (rid=53, the first release of each quarter; the shutdown delayed 7 Nov 2013, 28 Feb 2019 and 23 Dec 2025), ahead from https://www.bea.gov/news/schedule. ismm and isms: ISM's manufacturing and services reports, 10:00 New York, by ISM's stated rule (manufacturing the first business day, services the third; from 2018 January a business day later; Good Friday no business day), because ISM's calendar needs a login; the rule day spikes at 10:00 on 61% / 48% of EUR/USD days and a neighbouring day spiked more on 13 / 25 of 166 months.  Checked 15 Dec 2026 against the official calendars: every scheduled ECB, Bank of England, RBNZ and RBA date from 2019 (the RBA's from 2013), and every date to come; the ECB's and the RBA's 2028 dates added from the Governing Council calendar (https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) and the Monetary Policy Board schedule (https://www.rba.gov.au/schedules-events/board-meeting-schedules.html). Unscheduled actions are left out: the ECB's PEPP announcement of 18 Mar 2020 and its ad hoc meeting of 15 Jun 2022, the RBNZ's entries of 16 Mar, 23 Mar and 7 Apr 2020, the RBA's of 19 Mar 2020. wasde: USDA's World Agricultural Supply and Demand Estimates, 12:00 New York from 11 Jan 2013 (08:30 before; USDA's announcement of 19 Sep 2012, the NASS notice of 8 Jan 2013, and the release times in OCE's Consolidated Historical WASDE Report Data: 08:30 for WASDE-481 to 513, 12:00 for 514 to 678), the 165 reports WASDE-514 to WASDE-678 by the approval date printed on each (the ESMIS archive, https://esmis.nal.usda.gov, identifier wasde); none in October 2013, January 2019 or October 2025 (government shutdowns), and November 2025 on the 14th instead of the 10th; reposted corrections (July 2013, December 2018, December 2024, May and June 2026) keep the first date. Ahead: the 2027 dates printed in WASDE-676 to 678 and on the OCE WASDE page (https://www.usda.gov/oce/commodity/wasde, \"2027 WASDE Release Dates (12:00pm ET)\"), the days of NASS's noon Crop Production in its 2027 schedule; no 2028 schedule published. Federal Register 2026-25483 (15 Dec 2026) re-examines the noon release time, comments due 14 Jan 2027: the time and the 2027 dates may change. Checked 16 Dec 2026, twice, the second time from OCE's own data and every report's PDF.",
+ "notes": "Scheduled release days for tools/active_hour.js (CLAUDE.md section 14), beside the payrolls, the Fed and its minutes in us_events.json. cpi, ecb and boe are dates (their times below); every other list's items carry the release's local time and zone. A list's Ahead dates count once they have passed. cpi: the US Consumer Price Index, 08:30 New York, from the BLS archive list (https://www.bls.gov/bls/news-release/cpi.htm) and schedule (https://www.bls.gov/schedule/news_release/cpi.htm); October 2025 was not published. ecb: the Governing Council's monetary policy decisions (https://www.ecb.europa.eu, the press release lists of 2013-2026 and the meeting calendar), out at 12:45 UK until June 2022 and at 13:15 UK since 21 Jul 2022, the press conference 45 and 30 minutes later. boe: the Bank of England's rate announcements, 12:00 UK (its voting record and https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates); scheduled:false marks the special meetings of March 2020 (11 Mar, announced at 07:00, and 19 Mar); time marks the three scheduled announcements of 2020 made at 07:00 UK with the Monetary Policy Report (7 May, 6 Aug, 5 Nov), which tools/active_hour.js does not read at 12:00. 26 Mar 2020 was a scheduled meeting. Read 15 Dec 2026. Read 15 Dec 2026. Each item carries the release's local time and zone, the zone's own clock changes applying (Wellington, Sydney and New York change on other dates than London). Times checked on the 2-minute bars of sources(): the bar at the stated minute against the twelve before it, median and share of days at 3x or more. rbnz: the Reserve Bank of New Zealand's scheduled OCR decisions, 09:00 Wellington on Thursdays to 2018 (NZD/USD x12.9, 100%) and 14:00 on Wednesdays from 2019 (x15.6, 95%); the review of 25 Mar 2020 was cancelled and the emergency cut of 16 Mar 2020 is left out; dates from the RBNZ's yearly schedule releases and its decision timeline (https://www.rbnz.govt.nz/monetary-policy/monetary-policy-decisions), read through a web search because rbnz.govt.nz refuses automated fetches; ahead: 'OCR decision dates and Financial Stability Report dates to Feb 2028' (eight a year from 2027). rba: the Reserve Bank of Australia's monetary policy decisions, 14:30 Sydney (x10.7 median, the peak bar at 14:30 on 116 of 142 days), from the RBA's media-release lists (https://www.rba.gov.au/media-releases/) and its board meeting schedule (https://www.rba.gov.au/schedules-events/board-meeting-schedules.html); the unscheduled meeting of 19 Mar 2020 left out. calfs and cacpi: Statistics Canada's Labour Force Survey (table 14-10-0287) and CPI (18-10-0004), 08:30 Toronto, the day the table changed in StatCan's web data service (getChangedCubeList) or the CPI data point's release time, July 2014 onward (the service's change log starts mid-2014); USD/CAD x10.4 at 08:30 on LFS days (98% at 3x), x6.6 on CPI days (86%); nfp:true marks the 94 of 150 LFS days (59 of 96 since 2019) that are also US payrolls days. Ahead: the LFS from StatCan's 2027 release calendar (https://www150.statcan.gc.ca/release-diffusion/2027-eng.pdf, as quoted by a web search: the PDF refuses a direct fetch), the CPI's from StatCan's major-releases schedule (https://www150.statcan.gc.ca/n1/dai-quo/cal1-eng.htm, whose data run to 31 Mar 2027), checked with the Daily of 14 Dec 2026, which names Monday 18 Jan 2027; every past LFS and CPI date checked against that schedule and the Daily's own PDFs on 15 Dec 2026 (the corrected LFS re-release of 15 Aug 2014 is not a scheduled release and is left out). retail: the Census Bureau's advance monthly retail sales, 08:30 New York, from ALFRED's release dates (https://alfred.stlouisfed.org/release/downloaddates?rid=9) without the annual revisions; ahead from https://www.census.gov/retail/release_schedule.html (December 2027 not yet set). ppi: the BLS producer price index, 08:30, from https://www.bls.gov/bls/news-release/ppi.htm (October 2025 was not published) and https://www.bls.gov/schedule/news_release/ppi.htm. boc: the Bank of Canada's scheduled rate announcements from its yearly schedule releases, 10:00 Toronto to 2023 and 09:45 from January 2024 (the 2024-2026 spikes are at 09:44-09:46, x3.6-10.5; the 2024 schedule page as read said 10:00); the unscheduled cuts of 13 and 27 Mar 2020 left out; ahead from the 2027 schedule (09:45). boj: the last day of each Monetary Policy Meeting (https://www.boj.or.jp/en/mopo/mpmsche_minu/), no fixed minute: the statement comes between 11:00 and 14:00 Tokyo (the BoJ printed it for 2013-2015: 11:41 to 13:54). snb: the SNB's quarterly monetary policy assessments, 09:30 Zurich (USD/CHF x3.8, 62%), unscheduled decisions of 18 Dec 2014, 15 Jan 2015, 25 Mar and 11 May 2020 left out. ukcpi: ONS consumer price inflation, 09:30 UK to 19 Feb 2020 (GBP/USD x4.8, 82%) and 07:00 from 25 Mar 2020 (x8.9, 90%), dates from the ONS's FOI-2026-3796 list of publication dates (15 Nov 2015 bulletin page says 11 Nov, the FOI 17 Nov; both days spike at 09:30, the FOI kept), ahead from the ONS release pages. aulfs: the ABS Labour Force, Australia, 11:30 Canberra (AUD/USD x7.5, 89%), the release pages' dcterms.issued from January 2020 only (the ABS's older pages now redirect). gdp: BEA's advance GDP estimate, 08:30, from ALFRED (rid=53, the first release of each quarter; the shutdown delayed 7 Nov 2013, 28 Feb 2019 and 23 Dec 2025), ahead from https://www.bea.gov/news/schedule. ismm and isms: ISM's manufacturing and services reports, 10:00 New York, by ISM's stated rule (manufacturing the first business day, services the third; from 2018 January a business day later; Good Friday no business day), because ISM's calendar needs a login; the rule day spikes at 10:00 on 61% / 48% of EUR/USD days and a neighbouring day spiked more on 13 / 25 of 166 months.  Checked 15 Dec 2026 against the official calendars: every scheduled ECB, Bank of England, RBNZ and RBA date from 2019 (the RBA's from 2013), and every date to come; the ECB's and the RBA's 2028 dates added from the Governing Council calendar (https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) and the Monetary Policy Board schedule (https://www.rba.gov.au/schedules-events/board-meeting-schedules.html). Unscheduled actions are left out: the ECB's PEPP announcement of 18 Mar 2020 and its ad hoc meeting of 15 Jun 2022, the RBNZ's entries of 16 Mar, 23 Mar and 7 Apr 2020, the RBA's of 19 Mar 2020. wasde: USDA's World Agricultural Supply and Demand Estimates, 12:00 New York from 11 Jan 2013 (08:30 before; USDA's announcement of 19 Sep 2012, the NASS notice of 8 Jan 2013, and the release times in OCE's Consolidated Historical WASDE Report Data: 08:30 for WASDE-481 to 513, 12:00 for 514 to 678), the 165 reports WASDE-514 to WASDE-678 by the approval date printed on each (the ESMIS archive, https://esmis.nal.usda.gov, identifier wasde); none in October 2013, January 2019 or October 2025 (government shutdowns), and November 2025 on the 14th instead of the 10th; reposted corrections (July 2013, December 2018, December 2024, May and June 2026) keep the first date. Ahead: the 2027 dates printed in WASDE-676 to 678 and on the OCE WASDE page (https://www.usda.gov/oce/commodity/wasde, \"2027 WASDE Release Dates (12:00pm ET)\"), the days of NASS's noon Crop Production in its 2027 schedule; no 2028 schedule published. Federal Register 2026-25483 (15 Dec 2026) re-examines the noon release time, comments due 14 Jan 2027: the time and the 2027 dates may change. Checked 16 Dec 2026, twice, the second time from OCE's own data and every report's PDF. grain: NASS's Grain Stocks report, 12:00 New York on the last business day of March (with Prospective Plantings and Rice Stocks), June (with Acreage and Rice Stocks) and September (with the Small Grains Annual Summary); the Thursday before Good Friday in 2013, 2018 and 2024. January's comes out on the WASDE's day, at the same minute, and is not listed. The 42 reports from 28 Mar 2013 to 30 Sep 2026 by the release date printed on each (the ESMIS archive, https://esmis.nal.usda.gov/publication/grain-stocks), each matching its companion report's; at noon by NASS's calendar files (2013-17, 2020-26), its executive briefings headed 12:00 PM (March 2013 to September 2019) and the ESMIS release calendar (from September 2018). None was postponed or moved. Ahead: the 2027 dates in NASS's calendar (https://data.nass.usda.gov/Publications/Calendar/reports_by_date.php), its 2027 schedule of principal economic indicators (Noon release) and OMB's for 2027. Federal Register 2026-25483 (15 Dec 2026, comments due 14 Jan 2027) asks whether to move the March, June and September reports to the WASDE's day of the following month and whether to keep the noon time: moved onto the WASDE's day, they are no longer listed, as January's are not. Checked 16 Dec 2026, every date against the report's own text.",
  "cpi": [
   {
    "date": "2013-03-15"
@@ -12330,6 +12330,235 @@
   },
   {
    "date": "2027-12-10",
+   "time": "12:00",
+   "tz": "America/New_York"
+  }
+ ],
+ "grain": [
+  {
+   "date": "2013-03-28",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-06-28",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2013-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2014-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2015-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2016-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2017-09-29",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-03-29",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-06-29",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2018-09-28",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-03-29",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-06-28",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2019-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2020-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2021-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2022-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2023-09-29",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-03-28",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-06-28",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2024-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2025-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2026-09-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  }
+ ],
+ "grainAhead": [
+  {
+   "date": "2027-03-31",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-06-30",
+   "time": "12:00",
+   "tz": "America/New_York"
+  },
+  {
+   "date": "2027-09-30",
    "time": "12:00",
    "tz": "America/New_York"
   }

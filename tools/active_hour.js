@@ -68,10 +68,12 @@
 // Gold's history is histdata's, its 2023 hours filled from Dukascopy's like the pairs'. Wheat's is Dukascopy's CBOT wheat
 // (WHEAT.CMD/USX, tools/fetch_duka_m1.js), from November 2018 to 5 July 2024, when Dukascopy stopped quoting it, its corn
 // with it; IG's own wheat bars from TradingView stop at 17:20 UTC every day, the session TradingView declares for the
-// symbol, an hour before IG's close in summer and two in winter, and are left out (IG's daily candles run to the close,
-// and give the ATR). The breaks IG's chart has too, where ProRealTime's average runs on: wheat's nightly close, weekends
-// and the exchange's holidays are bridged, not holes (bridgeFor() below); spot gold's daily pause, 17:00-18:00 New
-// York, does not count against the history's density (pauseFor() below).
+// symbol, an hour before IG's close in summer and two in winter, and are left out. IG's daily candles give the ATR: they
+// ran to the close until September 2024 and stop at 17:20 UTC as well from October 2024 (a day's open lies a median of
+// 1-5 cents a month from the previous close, where it had lain 0.1-0.2), after wheat's history ends. The breaks IG's
+// chart has too, where ProRealTime's average runs on: wheat's nightly close, weekends and the exchange's holidays are
+// bridged, not holes (bridgeFor() below); spot gold's daily pause, 17:00-18:00 New York, does not count against the
+// history's density (pauseFor() below).
 // Sources and traps: CLAUDE.md §13.2.
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -87,7 +89,7 @@ const BOOT = +(flags.boot || 2000);
 // clocks: New York's for the US indices; New York's five hours on (ny5) for gold and wheat, which is London's but in the
 // weeks the UK and US clocks are out of step, when their day lands an hour earlier on London's: wheat trades CBOT's hours
 // (Chicago's clock six hours on is the same clock), and gold's hour is New York's too (in those weeks, 124 days, it read
-// 13:30 UK x3.58 and 14:30 x2.27 on London's clock). The day still ends at midnight UK in ordinary weeks, so that a Friday,
+// 13:30 UK x3.47 and 14:30 x2.20 on London's clock). The day still ends at midnight UK in ordinary weeks, so that a Friday,
 // cut at New York's 17:00, keeps three quarters of its hours; on New York's own clock it would lose seven. London's for the rest.
 const clsOf = l => US.includes(l) ? 'US' : EU.includes(l) ? 'Europe' : l === GOLD ? 'Gold' : l === WHEAT ? 'Wheat' : 'FX';
 const clockOf = l => { const c = clsOf(l); return c === 'US' ? 'ny' : c === 'Wheat' || c === 'Gold' ? 'ny5' : 'uk'; }, round = cls => cls === 'FX' || cls === 'Gold';
@@ -95,6 +97,11 @@ const offOf = clock => clock === 'ny' ? u => -R.usOff(u) : clock === 'ny5' ? u =
 const SESSION = { Europe: [480, 990], US: [570, 960], FX: [0, 1440], Gold: [0, 1440], Wheat: [60, 1155] };   // minutes on the instrument's clock
 const HOURS = { Wheat: [[60, 825], [870, 1160]] };                                           // IG's dealing hours where they are not the session's, for the page: wheat's night and day sessions
 const PAUSE = { Wheat: [825, 870] };                                                            // CBOT's pause, 07:45-08:30 Chicago: no hour that straddles it competes
+// The quarter-hours a market pauses in, on its clock: gold's daily break (17:00-18:00 New York) and CBOT's pause. They are
+// no part of the session's average quarter-hour, whatever a feed prints in them (a quote at 07:45 Chicago, the minute CBOT's
+// night session closes, put wheat's 13:45 quarter into the 15-minute chart's average on 271 days, and with it the
+// pause's next two quarters on 9 and 110, and the multiple 0.05 high).
+const SHUT = { Gold: [1320, 1380], Wheat: PAUSE.Wheat }, shut = (cls, i) => { const z = SHUT[cls]; return !!z && i * STEP >= z[0] && i * STEP < z[1]; };
 const FIXED = { Europe: 480, US: 570, FX: 900, Gold: 810, Wheat: 870 };                         // one hour for the whole class, the yardstick of the walk-forward: the cash open, 15:00 UK for every pair, 13:30 for gold (the US data), CBOT's day session for wheat
 const isoDay = d => { const c = R.civilFromDays(d); return `${c.y}-${String(c.m).padStart(2, '0')}-${String(c.d).padStart(2, '0')}`; };
 const dayNum = s => { const [y, m, d] = s.split('-').map(Number); return R.daysFromCivil(y, m, d); }, yearOf = d => R.civilFromDays(d).y;
@@ -114,9 +121,12 @@ const starts = cls => { const [a, b] = SESSION[cls], p = PAUSE[cls], o = []; for
 // year's last session. New York: the national days of mourning, and the 13:00 closes of 3 July and the day after
 // Thanksgiving, which have no last three hours. Checked day by day against the official index files for 2019 to 2026.
 // Gold: the day after Thanksgiving, when its bars stop at 17:45 UK (2023) or 19:45 (2024-25); it trades its full day on
-// 3 July and on the days of mourning. Wheat: the day after Thanksgiving, CBOT's day session alone to 12:05 Chicago (12:30
-// in 2021-22), and 9 Jan 2025, to 12:15 (CBOT's calendar as TradingView carries it for CBOT:ZW1!); its other short days,
-// the day after Independence Day, Christmas or New Year with the day session alone, have too few hours to be read.
+// 3 July and on the days of mourning. Wheat: the day after Thanksgiving, CBOT's day session alone to 12:05 Chicago (12:00
+// in 2019), the eve of Independence Day in 2019 and 2020 (3 Jul 2019 and 2 Jul 2020, to 12:00 and 12:05: Dukascopy's
+// minutes stop there, and on no other weekday of its file but Christmas Eve and in the limit days of March 2022), and
+// 9 Jan 2025, to 12:15 (CBOT's calendar as TradingView carries it for CBOT:ZW1!; after the end of Dukascopy's file); its
+// other short days, the day after Independence Day, Christmas or New Year with the day session alone, have too few hours
+// to be read.
 const thanksFri = (c, w) => w === 5 && c.m === 11 && c.d >= 23 && c.d <= 29;
 function closedDay(label, d){
   const c = R.civilFromDays(d), w = R.weekdayOf(d), s = isoDay(d);
@@ -125,7 +135,7 @@ function closedDay(label, d){
   if (label === 'Germany 40') return (c.y <= 2021 && (d === S.easterOf(c.y) + 50 || (c.m === 10 && c.d === 3))) || (c.m === 12 && (c.d === 30 || (w === 5 && c.d >= 28 && c.d <= 29)));
   if (US.includes(label)) return ['2018-12-05', '2025-01-09'].includes(s) || (c.m === 7 && c.d === 3 && w <= 5) || thanksFri(c, w);
   if (label === GOLD) return thanksFri(c, w);
-  if (label === WHEAT) return s === '2025-01-09' || thanksFri(c, w);
+  if (label === WHEAT) return ['2019-07-03', '2020-07-02', '2025-01-09'].includes(s) || thanksFri(c, w);
   return false;
 }
 const clockGap = d => { const u = d * 1440 + 900; return R.ukOff(u) + R.usOff(u) !== 300; };   // New York not five hours behind London at 15:00 UTC
@@ -223,9 +233,10 @@ const IG_ATR = (() => { const f = path.join(S.OUT, 'ig_atr.json'); return fs.exi
 // the break for one of IG's (no day IG traded - a weekday with a candle of its own in IG's daily file - lies inside it,
 // and on this native feed it is a night or touches a day IG did not trade) and it runs from a close (the last bar from
 // 18:00 on wheat's clock, the early closes at 12:05 Chicago among them) to an open (a first bar by 02:44, or by 15:29
-// where the day session opens the day): an outage of Dukascopy's feed stays a hole. Until 2021 Dukascopy opened wheat at
-// 01:00 UTC all year, 02:00 on wheat's clock while New York keeps summer time, an hour after CBOT (165 nights a year;
-// 01:00 with CBOT from 2022): those nights lack the first hour, and the starts that need it read on the other days.
+// where the day session opens the day): an outage of Dukascopy's feed stays a hole. Until March 2022 Dukascopy opened
+// wheat at 01:00 UTC whatever the season (the last such night 16 Mar 2022; none from 17 to 28 Mar, then 19:00 Chicago):
+// while New York keeps summer time that is 02:00 on wheat's clock, an hour after CBOT, and those nights lack the first
+// hour, which the starts that need it read on the other days (cbotRows below takes the hour's move out of the reopen).
 // Unbridged, the nightly close would restart the average every morning, and the 15-minute chart could read nothing
 // before 06:00 (in the build before the window took 02:00 in, it read no year to 2021). Gold: the daily pause, 17:00-18:00 New York,
 // is under three hours and no hole, but counted in the history's density as an hour of bars missing it would leave the
@@ -236,9 +247,40 @@ function bridgeFor(label){
   if (label !== WHEAT) return null; const ig = S.INSTRUMENTS.find(x => x[0] === label)[2];
   return (B, ch) => { const f = S.bridgeOf(B, ch, true, bandOf(ig), true); return i => { const a = ny5Min(B.t[i - 1]), b = ny5Min(B.t[i]); return a >= 1080 && ((b >= 60 && b < 165) || (b >= 870 && b < 930)) && f(i); }; };
 }
+// The break as histdata prints it: the last minute from 16:47 to 17:36 New York (16:59 or 17:00 from mid-2014; 17:14 or
+// 17:15 in 2012-14, when its quotes ran on a quarter-hour longer), the next from 17:40 to 18:15. A gap of up to 75 minutes
+// that lies within 16:45-18:20 is the break, on every chart. Until 16 Dec 2026 the last bar had to end by 17:05, and the
+// 15-minute chart, whose bar holds a 17:00 minute until 17:15, missed the break on most days of 2013-14 and 2017-18 and
+// on two of 2026 (21 Sep, 1 Oct): those days, unread, were left out.
 function pauseFor(label){
   if (label !== GOLD) return null;
-  return (B, ch) => i => { const g = B.t[i] - B.t[i - 1] - ch, a = nyMin(B.t[i - 1] + ch), b = nyMin(B.t[i]); return g > 0 && g <= 75 && a >= 1010 && a <= 1025 && b >= 1075 && b <= 1090; };
+  return (B, ch) => i => { const g = B.t[i] - B.t[i - 1] - ch, a = nyMin(B.t[i - 1] + ch), b = nyMin(B.t[i]); return g > 0 && g <= 75 && a >= 1005 && b <= 1100 && b > a; };
+}
+// Dukascopy's CBOT wheat is the front contract run on as one series, as quoted: it rolls to the next contract at an
+// evening reopen (once fourteen minutes into one, 19:14 Chicago on 27 Apr 2022), a step of 8 to 28 cents that IG's chart
+// does not have; and until March 2022 it lacked an hour of CBOT's at one end of the day: the night session's first while
+// New York keeps summer time (above) and, from November 2019, the day session's last in winter (its minutes stop at 12:19
+// Chicago, not 13:20). Bridged, each puts its move into the reopen's quarter-hour (on the 146 winter weekdays the 01:00
+// quarter read x7.3 against x2.5 on the others, 15-minute chart). So the minutes are back-adjusted: at each roll, and at
+// each weeknight reopen whose break runs an hour long (370 minutes or more, CBOT's being 340), the gap is taken out and
+// every earlier minute moved by it. A gap where nothing is missing stays: a cent or less on most nights (a median of 0.85
+// cents from April 2022). The minutes it prints while CBOT is shut (16, from 19:21 to 00:59 on wheat's clock: a quote
+// after the close or before the open, two of which, on 30 Mar and 22 Aug 2022, broke the night's bridge) are dropped.
+// The rolls, by the Chicago date of the reopen, are where IG's close minus Dukascopy's moved by 6 to 21 cents across a
+// reopen and stayed (the median of the seven sessions after against the seven before, against a scatter of 1-4 cents),
+// August 2020's among them (8.6 cents: Dukascopy's day ran to CBOT's close then, and its night opened an hour late);
+// November 2020's, when Dukascopy's day stopped an hour early and the closes cannot be compared, by its weekend gap
+// against IG's (11.9 cents against 1.3; August's, 13.0 against 4.8, agrees). A roll that falls in the winters of the
+// early close at a weeknight reopen goes with the hour; February 2022's, at none of them, is not placed.
+const ROLLS = ['2019-02-27', '2020-08-30', '2020-11-29', '2022-06-28', '2022-08-17', '2022-11-16', '2023-02-14', '2023-04-16', '2023-08-17', '2023-11-16', '2024-04-16', '2024-06-16'], ROLL_AT = [Date.parse('2022-04-28T00:14Z') / 60000];
+function cbotRows(raw){
+  const chi = u => isoDay(Math.floor((u - R.usOff(u) - 60) / 1440)), rows = raw.filter(r => { const m = ny5Min(r[0]); return m >= 60 && m <= 1160; }), J = [], o = { dropped: raw.length - rows.length, lost: 0, roll: 0, cents: 0 };
+  for (let i = 1; i < rows.length; i++){ const u = rows[i][0], g = u - rows[i - 1][0], b = ny5Min(u), reopen = g >= 180 && b >= 60 && b < 165;
+    const k = (reopen && ROLLS.includes(chi(u))) || ROLL_AT.includes(u), l = !k && reopen && g >= 370 && g < 480 && ny5Min(rows[i - 1][0]) >= 1080;
+    if (k || l){ const v = rows[i][1] - rows[i - 1][4]; J.push([i, v]); o[k ? 'roll' : 'lost']++; o.cents += Math.abs(v); } }
+  const out = new Array(rows.length); let c = 0, j = J.length - 1;
+  for (let i = rows.length - 1; i >= 0; i--){ const r = rows[i]; out[i] = c ? [r[0], r[1] + c, r[2] + c, r[3] + c, r[4] + c, ...r.slice(5)] : r; while (j >= 0 && J[j][0] === i){ c += J[j][1]; j--; } }
+  out.adjusted = o; return out;
 }
 // The native feeds besides IG's own, each a minute file of Dukascopy's on the ATR of IG's daily candles: its Dow for Wall
 // Street, its CBOT wheat for Chicago Wheat. IG's own bars from TradingView are left out where TradingView cuts IG's day.
@@ -253,7 +295,7 @@ function sources(label){
     if (from){ const D = S.histBars(from, S.INSTRUMENTS.find(x => x[0] === from)[1], CHARTS, histOpt(from)).A; A = Object.fromEntries(CHARTS.map(ch => [ch, lend(A[ch], D[ch], ch, SESSION[clsOf(label)])])); }
     out.push({ src: 'histdata', native: false, A, until: () => Infinity, scale: X.igDaily ? 1 : atrVsHist(label), filled: X.filled, trusted: X.trusted, pause: pauseFor(label) }); }
   else { const n = NATIVE[label], f = path.join(R.ROOT, 'data', n || ''); if (!n || !fs.existsSync(f)) throw new Error(`${label}: no data/${n} (tools/fetch_duka_m1.js, CLAUDE.md §14.6)`);
-    const rows = JSON.parse(fs.readFileSync(f, 'utf8')); out.push({ src: 'dukascopy', native: true, A: pick(() => rows, S.atrFromIgDaily(ig)), until: () => Infinity, bridge: bridgeFor(label) }); }
+    const raw = JSON.parse(fs.readFileSync(f, 'utf8')), rows = label === WHEAT ? cbotRows(raw) : raw; out.push({ src: 'dukascopy', native: true, A: pick(() => rows, S.atrFromIgDaily(ig)), until: () => Infinity, bridge: bridgeFor(label), adjusted: rows.adjusted }); }
   for (const ch of CHARTS) if (!(out[0].A[ch].n > 0)) throw new Error(`${label}: no ${ch}-minute history on disk (tools/fetch_histdata.js)`);
   if (!NO_IG[label] && fs.existsSync(S.tvFile(ig, '60'))){ const h = R.readTv(S.tvFile(ig, '60')), atr = R.atrByDay(h, 60).map, own = Object.fromEntries(CHARTS.map(ch => [ch, R.readTv(S.tvFile(ig, ch === 2 ? '1' : String(ch)))]));
     out.push({ src: 'ig', native: true, A: pick(ch => own[ch], atr), until: ch => Math.min(h.fetchedDay, own[ch].fetchedDay), bridge: bridgeFor(label) }); }
@@ -317,11 +359,11 @@ function dayHours(label, from, also){
 // ---- the index ---------------------------------------------------------------------------------------------------------
 // Mean per start on one chart, and per quarter-hour of the session (fi: the field of its record); keep(d) picks the days.
 function means(days, f, n, keep){ const s = new Float64Array(n), c = new Float64Array(n); for (const x of days){ if (keep && !keep(x.d)) continue; const a = x[f]; for (let j = 0; j < n; j++) if (a[j] === a[j]){ s[j] += a[j]; c[j]++; } } return { m: s.map((v, j) => c[j] ? v / c[j] : NaN), c }; }
-function qmeans(days, ch, span, fi, keep){ const s = new Float64Array(96), c = new Float64Array(96); for (const x of days){ if (keep && !keep(x.d)) continue; for (let i = span[0] / STEP; i < span[1] / STEP; i++){ const p = i * W; if (x.q[p + 1] >= NEEDQ[ch]){ s[i] += x.q[p + fi]; c[i]++; } } } return s.map((v, i) => c[i] ? v / c[i] : NaN); }
+function qmeans(days, ch, span, fi, keep, cls){ const s = new Float64Array(96), c = new Float64Array(96); for (const x of days){ if (keep && !keep(x.d)) continue; for (let i = span[0] / STEP; i < span[1] / STEP; i++){ const p = i * W; if (!shut(cls, i) && x.q[p + 1] >= NEEDQ[ch]){ s[i] += x.q[p + fi]; c[i]++; } } } return s.map((v, i) => c[i] ? v / c[i] : NaN); }
 // The index per start: each chart's means over an hour's worth of the session (av), then the charts' mean. An hour's worth
 // is four mean quarter-hours for the three measures of ground; for the share and the range, which are no sums, the mean of
 // the hours. per: the charts' own.
-function index(H, f, keep){ const n = H.st.length, per = {}, P = new Float64Array(n); for (const ch of CHARTS){ const { m, c } = means(H.days[ch], f, n, keep), av = GROUND[f] ? LEN * avg(qmeans(H.days[ch], ch, H.span, GROUND[f], keep)) : avg(m); per[ch] = { m, c, av, x: m.map(v => v / av) }; for (let j = 0; j < n; j++) P[j] += per[ch].x[j] / CHARTS.length; } return { P, per }; }
+function index(H, f, keep){ const n = H.st.length, per = {}, P = new Float64Array(n); for (const ch of CHARTS){ const { m, c } = means(H.days[ch], f, n, keep), av = GROUND[f] ? LEN * avg(qmeans(H.days[ch], ch, H.span, GROUND[f], keep, H.cls)) : avg(m); per[ch] = { m, c, av, x: m.map(v => v / av) }; for (let j = 0; j < n; j++) P[j] += per[ch].x[j] / CHARTS.length; } return { P, per }; }
 const best = (P, ok) => { let b = -1; for (let j = 0; j < P.length; j++) if (P[j] === P[j] && (!ok || ok(j)) && (b < 0 || P[j] > P[b])) b = j; return b; };
 const apart = (H, i, j) => { const g = Math.abs(H.st[i] - H.st[j]); return round(H.cls) ? Math.min(g, 1440 - g) : g; }, clear = (H, b) => j => apart(H, j, b) >= 60;
 
@@ -332,7 +374,7 @@ let seed = SEED; const rand = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; l
 // more: other rivals, whose leads are read on the same resamples ([lo, hi] each, in the order given).
 function resample(H, b, r, more = []){
   const n = H.st.length, key = x => Math.floor((x.d + 3) / BLOCK), ids = [...new Set(CHARTS.flatMap(ch => H.days[ch].map(key)))].sort((a, c) => a - c), at = new Map(ids.map((x, i) => [x, i])), nb = ids.length, N = n + 96;
-  const T = CHARTS.map(ch => { const s = new Float64Array(nb * N), c = new Float64Array(nb * N); for (const x of H.days[ch]){ const i = at.get(key(x)) * N, a = x.post; for (let j = 0; j < n; j++) if (a[j] === a[j]){ s[i + j] += a[j]; c[i + j]++; } for (let k = H.span[0] / STEP; k < H.span[1] / STEP; k++) if (x.q[k * W + 1] >= NEEDQ[ch]){ s[i + n + k] += x.q[k * W + 3]; c[i + n + k]++; } } return { s, c }; });
+  const T = CHARTS.map(ch => { const s = new Float64Array(nb * N), c = new Float64Array(nb * N); for (const x of H.days[ch]){ const i = at.get(key(x)) * N, a = x.post; for (let j = 0; j < n; j++) if (a[j] === a[j]){ s[i + j] += a[j]; c[i + j]++; } for (let k = H.span[0] / STEP; k < H.span[1] / STEP; k++) if (!shut(H.cls, k) && x.q[k * W + 1] >= NEEDQ[ch]){ s[i + n + k] += x.q[k * W + 3]; c[i + n + k]++; } } return { s, c }; });
   const won = new Float64Array(n), lead = [], alt = more.map(() => []), w = new Uint16Array(nb), P = new Float64Array(n), S1 = new Float64Array(N), C1 = new Float64Array(N);
   for (let k = 0; k < BOOT; k++){ w.fill(0); for (let i = 0; i < nb; i++) w[Math.floor(rand() * nb)]++; P.fill(0);
     for (const t of T){ S1.fill(0); C1.fill(0); for (let i = 0; i < nb; i++) if (w[i]) for (let j = 0, p = i * N; j < N; j++, p++){ S1[j] += w[i] * t.s[p]; C1[j] += w[i] * t.c[p]; }
@@ -358,7 +400,12 @@ const yearly = L => { const v = L.map(Math.log), k = v.length, m = avg(v), se = 
 // beats it on the same days with a 95% interval above 1 (20,000 resamples of the days), still does with the two days that
 // weigh most on the ratio left out (the heavier first, then the heavier of the rest), and, where the hour was searched
 // for, the odd and the even days both pick it, give or take thirty minutes.
-const EV_SEED = { nfp: 510, fomc: 840, cpi: 511, ecb: 795, boe: 720, minutes: 841, retail: 512, ppi: 513, gdp: 514, calfs: 515, cacpi: 516, ismm: 600, isms: 601, boc: 585, snb: 570, ukcpi: 420, aulfs: 690, rbnz: 842, rba: 870, wasde: 721 };
+const EV_SEED = { nfp: 510, fomc: 840, cpi: 511, ecb: 795, boe: 720, minutes: 841, retail: 512, ppi: 513, gdp: 514, calfs: 515, cacpi: 516, ismm: 600, isms: 601, boc: 585, snb: 570, ukcpi: 420, aulfs: 690, rbnz: 842, rba: 870, wasde: 721, grain: 722 };
+// The fewest days a kind is read on, on each chart: twenty, but ten for USDA's end-of-quarter Grain Stocks report, whose
+// days in wheat's history (November 2018 to July 2024) read 13, 11 and 10 on the 15-, 5- and 2-minute charts; drawn as such a
+// kind's days at noon New York, ten ordinary days of wheat fired the rule on 1 of the 1,565 sets read in 2,000 draws
+// (0.06%; the interval cleared 1 on 3). The other kinds' rates: CLAUDE.md 14.4.
+const MIN_EV = { grain: 10 }, minEv = kind => MIN_EV[kind] || 20;
 function events(H, I, usual, K, kind, from){
   // sh(d): from the release's clock to the row's (London's, New York's for the US indices, New York's five hours on for
   // wheat) on day d, the release's minute taken down to its quarter-hour; a release that falls on another day on the row's
@@ -372,7 +419,7 @@ function events(H, I, usual, K, kind, from){
   const D = CHARTS.map(ch => H.days[ch].filter(x => on(x.d)).map(x => ({ d: x.d, u: x.post[usual] / I.per[ch].av, v: cand.map(m => { const j = jOf.get(m + sh.get(x.d)); return j === undefined ? NaN : x.post[j] / I.per[ch].av; }) })));
   // The hour c against the usual one over the days on which a chart reads both; w(d): how often a day counts.
   const pair = (c, w) => { let X = 0, U = 0, n = Infinity; for (const L of D){ let x = 0, u = 0, k = 0; for (const r of L){ const q = w ? w(r.d) : 1; if (q && r.v[c] === r.v[c] && r.u === r.u){ x += q * r.v[c]; u += q * r.u; k += q; } } X += x / k / CHARTS.length; U += u / k / CHARTS.length; n = Math.min(n, k); } return { X, U, n, r: X / U }; };
-  const pick = w => best(cand.map((m, c) => pair(c, w).X)), b = pick(), A = pair(b); if (!(A.n >= 20)) return null;
+  const pick = w => best(cand.map((m, c) => pair(c, w).X)), b = pick(), A = pair(b); if (!(A.n >= minEv(kind))) return null;
   const ds = [...new Set(D.flatMap(L => L.map(x => x.d)))].sort((x, y) => x - y), rank = new Map(ds.map((d, i) => [d, i]));
   const spread = keep => { const own = ds.filter(keep), at = new Map(own.map((d, i) => [d, i])), L = D.map(l => l.filter(x => at.has(x.d) && x.v[b] === x.v[b] && x.u === x.u).map(x => [at.get(x.d), x.v[b], x.u])), w = new Uint16Array(own.length), lead = []; seed = SEED + (EV_SEED[kind] ?? 1000 + KINDS.indexOf(kind));
     for (let k = 0; k < EV_DRAWS; k++){ w.fill(0); for (let i = 0; i < own.length; i++) w[Math.floor(rand() * own.length)]++; let X = 0, U = 0; for (const l of L){ let x = 0, u = 0; for (const [i, v, y] of l){ x += w[i] * v; u += w[i] * y; } let c = 0; for (const [i] of l) c += w[i]; X += x / c; U += u / c; } if (isFinite(X / U)) lead.push(X / U); } lead.sort((x, y) => x - y); return [pc(lead, 0.025), pc(lead, 0.975)]; };
@@ -386,10 +433,10 @@ function events(H, I, usual, K, kind, from){
   // How often the release's hour was the busiest of such a day's whole hours counted from it, as the usual hour's busiest
   // share is counted (days read on all three charts, three quarters of the hours readable): top, the chance, the days.
   const tops = new Map(); for (const ch of CHARTS) for (const x of H.days[ch]) if (on(x.d)){ const o = tops.get(x.d) || { v: new Float64Array(H.st.length), k: 0 }; x.post.forEach((p, j) => o.v[j] += p / I.per[ch].av / CHARTS.length); o.k++; tops.set(x.d, o); }
-  let top = 0, topN = 0, cells = 0; for (const [d, o] of tops){ if (o.k < CHARTS.length) continue; const s0 = cand[b] + sh.get(d), j0 = H.st.indexOf(s0), v = []; H.st.forEach((s, j) => { if ((s - s0) % 60 === 0) v.push(o.v[j]); }); cells = v.length; const me = j0 >= 0 ? o.v[j0] : NaN, ok = v.filter(x => x === x); if (me !== me || ok.length < FULL * v.length || !(Math.max(...ok) > 0)) continue; topN++; if (me >= Math.max(...ok)) top++; }
+  let top = 0, topN = 0, cells = 0; for (const [d, o] of tops){ if (o.k < CHARTS.length) continue; const s0 = cand[b] + sh.get(d), j0 = H.st.indexOf(s0), v = []; H.st.forEach((s, j) => { if ((s - s0) % 60 === 0 && CHARTS.every(c => I.per[c].c[j] > 0)) v.push(o.v[j]); }); cells = v.length; const me = j0 >= 0 ? o.v[j0] : NaN, ok = v.filter(x => x === x); if (me !== me || ok.length < FULL * v.length || !(Math.max(...ok) > 0)) continue; topN++; if (me >= Math.max(...ok)) top++; }
   const late = d => d >= from ? 1 : 0, Z = pair(b, late), zi = spread(d => d >= from);
   // Such a day by the quarter-hour, on the release's clock, over an ordinary day's average quarter-hour.
-  const prof = new Float64Array(96); for (const ch of CHARTS){ const s = new Float64Array(96), c = new Float64Array(96); for (const x of H.days[ch]) if (on(x.d)) for (let i = H.span[0] / STEP; i < H.span[1] / STEP; i++){ const p = i * W; if (x.q[p + 1] >= NEEDQ[ch]){ const j = ((i - sh.get(x.d) / STEP) % 96 + 96) % 96; s[j] += x.q[p + 3]; c[j]++; } } const top = Math.max(...c); for (let j = 0; j < 96; j++) prof[j] += (c[j] >= 0.5 * top ? s[j] / c[j] : 0) / (I.per[ch].av / LEN) / CHARTS.length; }
+  const prof = new Float64Array(96); for (const ch of CHARTS){ const s = new Float64Array(96), c = new Float64Array(96); for (const x of H.days[ch]) if (on(x.d)) for (let i = H.span[0] / STEP; i < H.span[1] / STEP; i++){ const p = i * W; if (!shut(H.cls, i) && x.q[p + 1] >= NEEDQ[ch]){ const j =((i - sh.get(x.d) / STEP) % 96 + 96) % 96; s[j] += x.q[p + 3]; c[j]++; } } const top = Math.max(...c); for (let j = 0; j < 96; j++) prof[j] += (c[j] >= 0.5 * top ? s[j] / c[j] : 0) / (I.per[ch].av / LEN) / CHARTS.length; }
   return { at: cand[b], x: rnd(A.X, 2), usual: rnd(A.U, 2), r: rnd(A.r, 2), lo: rnd(ci[0], 2), hi: rnd(ci[1], 2), n: A.n, from: isoDay(ds[0]), busier: rnd(full.filter(o => o[0] > o[1]).length / full.length, 3), nb: full.length, top: topN ? [rnd(top / topN, 3), rnd(1 / cells, 3), topN] : null, tried: cand.length, halves: half.map(h => cand[h]),
     since: { n: Z.n, r: rnd(Z.r, 2), lo: rnd(zi[0], 2), hi: rnd(zi[1], 2) }, d2: { r: rnd(G.r, 2), lo: rnd(gi[0], 2), hi: rnd(gi[1], 2), days: [...gone].map(isoDay) }, own, held, moves: ci[0] > 1 && gi[0] > 1 && held && !own, prof: Array.from(prof, v => rnd(v, 2)) };
 }
@@ -411,10 +458,11 @@ function rowOf(label, drop = [], all0 = null){
     ch[c] = { days: read(c, b), from: isoDay(D[0].d), to: isoDay(D[D.length - 1].d), ig: D.filter(x => x.src === 'ig').length, hour: H.st[best(o.x)], x: rnd(o.x[b], 2), post: rnd(o.m[b], 4), postAv: rnd(o.av, 4), trav: rnd(tv.m[b], 4), travAv: rnd(tv.av, 4),
       before: rnd(1 - ow[b] / o.m[b], 3), share: rnd(sh[b], 3), shareAv: rnd(avg(sh), 3), shareHour: H.st[best(sh)], shareTop: rnd(sh[best(sh)], 3), rng: rnd(rg[b], 4), rngAv: rnd(avg(rg), 4) }; }
   // The session by the quarter-hour, on the same scale (1 = the average), for the page's profile.
-  const prof = new Float64Array(96); for (const c of CHARTS){ const m = qmeans(H.days[c], c, span, 3); for (let i = 0; i < 96; i++) prof[i] += m[i] / (I.per[c].av / LEN) / CHARTS.length; }
+  const prof = new Float64Array(96); for (const c of CHARTS){ const m = qmeans(H.days[c], c, span, 3, null, H.cls); for (let i = 0; i < 96; i++) prof[i] += m[i] / (I.per[c].av / LEN) / CHARTS.length; }
   // How often the hour was the busiest of its day, against the session's other whole hours counted from it (an index's odd
-  // half-hour is in none of them); and the hour on the median day, which a few big days do not pull.
-  const cells = []; for (let j = 0; j < n; j++) if ((H.st[j] - H.st[b]) % 60 === 0) cells.push(j);
+  // half-hour is in none of them), those that can be read at all (not gold's two that straddle its daily break); and the
+  // hour on the median day, which a few big days do not pull.
+  const live = j => CHARTS.every(c => I.per[c].c[j] > 0), cells = []; for (let j = 0; j < n; j++) if ((H.st[j] - H.st[b]) % 60 === 0 && live(j)) cells.push(j);
   const byDay = new Map(); for (const c of CHARTS) for (const x of H.days[c]){ const o = byDay.get(x.d) || { v: new Float64Array(cells.length), k: 0 }; cells.forEach((j, i) => o.v[i] += x.post[j] / I.per[c].av / CHARTS.length); o.k++; byDay.set(x.d, o); }
   // rest: the other whole hours, each on its own median day.
   let hit = 0; const mine = [], rest = cells.map(() => []), wdays = [0, 0, 0, 0, 0]; for (const [d, o] of byDay){ if (o.k < CHARTS.length) continue; const me = o.v[cells.indexOf(b)], v = Array.from(o.v).filter(x => x === x); if (me !== me || v.length < FULL * cells.length || !(Math.max(...v) > 0)) continue; mine.push(me); o.v.forEach((x, i) => { if (x === x && cells[i] !== b) rest[i].push(x); }); wdays[R.weekdayOf(d) - 1]++; if (me >= Math.max(...v)) hit++; }
@@ -600,7 +648,7 @@ function print(){
   head("IG's bars against the history's on the days both hold"); for (const r of T.rows) console.log(L(r), Object.entries(r.ig).map(([c, v]) => `${c}m ${v.days} days, level x${v.level}, hours' correlation ${v.r}, best ${hhmm(v.hist)} / ${hhmm(v.ig)}`).join(' | ') || 'none', `| IG's days in the table ${CHARTS.map(c => r.ch[c].ig).join('/')}`);
   { const O = T.rows.filter(r => CHARTS.every(c => r.ch[c].hour === r.hour)), far = T.rows.flatMap(r => r.wd.map((v, i) => [r, v, i]).filter(([, v]) => away(r, v.hour) > 30)); head(`all three charts pick the same hour on ${O.length} of ${T.rows.length} rows; a weekday's best hour lies more than 30 minutes away on ${far.length}: ${far.map(([r, v, i]) => `${r.label} ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri'][i]} ${hhmm(v.hour)}`).join(', ')}`); }
 }
-module.exports = { CHARTS, LABELS, SESSION, PAUSE, FIXED, GOLD, WHEAT, NATIVE, NO_IG, round, offOf, bridgeFor, pauseFor, LEND, NEED, NEEDQ, NIGHT, FULL, FROM, EV_FROM, HF, W, clockGap, clsOf, clockOf, starts, counts, closedDay, usHol, eveDay, ukShut, releases, rel, ahead, KINDS, KIND, wallOf, instantOf, lend, sources, quarters, hoursOf, dayHours, index, qmeans, best, resample, yearly, events, rowOf, poolOf, pools, slim, hhmm };
+module.exports = { CHARTS, LABELS, SESSION, PAUSE, SHUT, shut, MIN_EV, EV_SEED, FIXED, GOLD, WHEAT, NATIVE, NO_IG, ROLLS, ROLL_AT, cbotRows, round, offOf, bridgeFor, pauseFor, LEND, NEED, NEEDQ, NIGHT, FULL, FROM, EV_FROM, HF, W, clockGap, clsOf, clockOf, starts, counts, closedDay, usHol, eveDay, ukShut, releases, rel, ahead, KINDS, KIND, wallOf, instantOf, lend, sources, quarters, hoursOf, dayHours, index, qmeans, best, resample, yearly, events, rowOf, poolOf, pools, slim, hhmm };
 if (require.main === module){
   const go = async () => { if (args[0] === 'row') process.stdout.write(JSON.stringify(rowOf(flags.label))); else if (args[0] === 'print') print(); else if (args[0] && !args[0].startsWith('--')) throw new Error(`no such command: ${args[0]}`); else await build(); };
   go().catch(e => { console.error(e.message); process.exit(1); });

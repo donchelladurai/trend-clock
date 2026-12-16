@@ -18,9 +18,10 @@ trading day cut into 52 fifteen-minute windows:
 - **Market Close** (since 22 Oct 2026) — on the day being traded, how often did the last 90 and the
   final 15 minutes of the cash session follow or reverse the day's 20SMA trend, on the six index
   rows (§12).
-- **Most active hour** (since 15 Dec 2026) — for each index the hour of its cash session, and for each FX pair the
-  hour of the twenty-four, in which trends cover the most ground, the three day charts together; on the day of a
-  release that moves it (payrolls, the Fed, the ECB, the RBNZ and six more), the release's hour (§14).
+- **Most active hour** (since 15 Dec 2026) — for each index the hour of its cash session, for each FX pair and Spot
+  Gold the hour of the twenty-four, and for Chicago Wheat the hour of IG's trading day (gold and wheat since 16 Dec
+  2026), in which trends cover the most ground, the three day charts together; on the day of a release that moves it
+  (payrolls, the Fed, the ECB, the RBNZ, USDA's WASDE crop report and six more), the release's hour (§14).
 - **Trend range** (since 12 Dec 2026) — how far a trend travels from its swing low to its high (or
   high to low), wick to wick, in the points ProRealTime shows: the average, the best quarter and the
   top tenth per instrument on all six charts the owner trades (15-, 5- and 2-minute for day trading;
@@ -130,7 +131,8 @@ records in `data/close_study.json`.
 { built, from, to,
   rel: { nfp: { tz: "America/New_York", t: 510 }, ... },   // each release kind that moves a row: its zone and its minute there
   dates: { nfp: ["2027-01-08", ...], ... },               // its UK days to come
-  rows: [ { label, cls: "Europe" | "US" | "FX", clock: "uk" | "ny", session: [from, to],   // minutes on the row's clock, as every hour below
+  rows: [ { label, cls: "Europe" | "US" | "FX" | "Gold" | "Wheat", clock: "uk" | "ny" | "ny5", session: [from, to],   // minutes on the row's clock, as every hour below
+            hours,                                 // wheat: IG's dealing hours, [[from, to], ...], where they are not the session
             hour, x, days, since, lent,            // the hour's start and its multiple; the days behind it (15-minute chart) and the first; whose nights are lent
             next: { hour, x, r, ahead: [k, n], lost: [years], level, top },   // the best hour that does not overlap it; the lead; the years it led; level where they are;
                                                    // top [hour, x, years, n]: the best, where a rival level with the hour is shown in its place
@@ -139,7 +141,8 @@ records in `data/close_study.json`.
             ch: { "2": [x, before], "5": ..., "15": ... },   // each chart's multiple and earlier part
             share: { "2": [hour, session], "5": ..., "15": ... }, rng: [hour, average hour], day24,   // trending share; high to low in ATRs; x over 24 hours (indices)
             ev: { nfp: { at, x, usual, n, nb, from, busier, top: [share, chance, days], prof }, ... },   // the kinds that move the hour; at and prof (96) on the release's clock; nb the days behind busier
-            prof: [...] } ],                       // the session by the quarter-hour, x 100
+            hol: { days, from, x, med, lo, hi, uk }, eve: { ... },   // gold only: its own hour on New York's holidays (uk: with London shut too) and on Christmas Eve
+            prof: [...] } ],                       // the session by the quarter-hour, x 100; null where the market pauses (gold's daily break, wheat's midday one)
   gap: { days, a: [start, x], b: [start, x] },     // all pairs together in the clock-gap weeks, UK clock
   hol: { days, from, level, a, b, span, over, usual, ordinary, keep: [[label, x]], uk },   // New York's market holidays with London open, below
   eve: { days, from, level, a, b, span, over, usual, ordinary, keep } }                   // and Christmas Eve
@@ -151,8 +154,12 @@ pairs' usual hours on the same days and the usual hours against an ordinary day'
 interval), an ordinary day's usual hour (`ordinary`), and the pairs whose own hour still beats the pooled one (`keep`, with its multiple of an ordinary day's average hour);
 `hol.uk` reads the days with London shut as well, and carries `days`, `from`, `level`, `a`, `span`, `over` and `usual` only.
 
-Twenty rows, six indices and fourteen pairs, in the order the page draws them; written by
-`tools/active_hour.js` (§14).
+A row's `hol` and `eve` (gold's only) give its own hour's ground on such days against an ordinary day's average hour, the
+median day's and the 95% interval: the pairs' pooled reading does not apply to gold, which hardly trades on them.
+
+Twenty-two rows, six indices, fourteen pairs, Spot Gold and Chicago Wheat, in the order the page draws them; written by
+`tools/active_hour.js` (§14). `ny5` is New York's clock five hours on: London's in ordinary weeks, an hour later in the
+clock-gap weeks.
 
 ### Invariants — all hold on every board; a rebuild must preserve them
 
@@ -465,11 +472,11 @@ row's flat-day figure beside it ("turn 32% (row 15%)") because a tier is a relat
   threshold. The key says what "trending" means here: the 20SMA is moving; it says nothing about
   which way price goes next (§7).
 - **Most active hour** (`#hours`, `buildHours` / `updateHours`, since 15 Dec 2026): under the dashboard, a row
-  for each index and pair with the hour in which trends cover the most ground, its session drawn by the
+  for each index and pair, Spot Gold and Chicago Wheat (since 16 Dec 2026) with the hour in which trends cover the most ground, its session drawn by the
   quarter-hour with the clock's line across it, the multiple of an average hour, the next best hour and how often
   the hour was the busiest of its day; and a **Most active hour** row in the header (`#hourlist`, `hoursHead`)
   with what is in its hour now and what comes next. The days of the releases that move a row (payrolls, Fed
-  decisions, US CPI and retail sales, the ECB, the Bank of England, the RBNZ, the RBA, Canada's jobs and CPI), New
+  decisions, US CPI and retail sales, the ECB, the Bank of England, the RBNZ, the RBA, Canada's jobs and CPI, USDA's WASDE), New
   York's holidays, Christmas Eve, closed exchanges, early closes and the clock-gap weeks change what it says; the date
   decides, never the Day profile. Strings in `MV.hours`, data `ACTIVE` (§1, §14).
 - **Market Close** (`#close`, `buildClose` / `updateClose`, since 22 Oct 2026): under the most active hours,
@@ -750,7 +757,7 @@ so rather than nothing.
 | Trend ranges | `node tools/range_stats.js` prints "ranges.js RANGE_DATA: matches data/range_table.json"; `ranges.html` lists 22 rows on both chart groups with no `NaN` / `undefined` in the text or the tooltips, and its detail, side panel and calculator fill for a selected row; `ranges-print.html` lays out as four A4 pages, none past 278 mm; `swing.html` carries a range line under each of its 20 names in each of its three sections; no page throws without the helper or from `file://` |
 | Market Close | 32 cells, none `na`, no `NaN`; on a weekday profile the note names the weekday and each cell's third line carries the all-days figure; the `CLOSE` literal is found by `^const CLOSE = {...};$` |
 | Market close heads-up | before 15:00 UK the header row lists both markets' last-90 windows with times and six chips; 15:00–16:30 Europe shows its final 15; after 16:30 the US alone; after 21:00 "today's closes are done"; "—" out of hours |
-| Most active hour | 20 rows under three headings, no `NaN` / `undefined`; four bright quarter-hours a row; on an ordinary weekday 08:00 ×3, 14:30 ×3 and USD/JPY, 15:00 ×13, the amber line at the clock's time and `now` on the rows whose hour it is; frozen at Fri 8 Jan 2027 13:40 UK nine pairs and FTSE 100 carry `Payrolls` (USD/JPY keeps 14:30), at Wed 27 Jan 2027 19:20 eleven pairs and the US indices `Fed`, at Thu 17 Dec 2026 12:10 GBP/USD and EUR/GBP `BoE` now and five pairs `ECB` at 13:15, at Wed 10 Feb 2027 01:20 NZD/USD and EUR/NZD `RBNZ` at 01:00, at Fri 12 Mar 2027 13:40 USD/CAD and EUR/CAD `Canada jobs`, at Mon 18 Jan 2027 the US rows `closed`, twelve pairs `not today`, USD/CAD `Canada CPI`, EUR/CAD `US holiday` and the note the pairs' own hour, at Tue 16 Mar 2027 14:00 the US rows at 13:30, EUR/USD and USD/JPY `US retail` at 12:30 and the clock-gap note, on 24 Dec 2026 Germany 40 `closed`, the pairs `Christmas Eve` and the early closes in the note, on 25 Dec every row `closed` (outside the calendar feed's week the page knows a release only from `ACTIVE.dates`, which holds the days after the build's last: after a rebuild, move a check whose day has passed to the kind's next date); the `ACTIVE` literal is found by `^const ACTIVE = {...};$` |
+| Most active hour | 22 rows under five headings, no `NaN` / `undefined`; four bright quarter-hours a row; on an ordinary weekday 08:00 ×3, 14:30 ×3, USD/JPY, Spot Gold and Chicago Wheat, 15:00 ×13, four empty quarter-hours on gold's strip and three on wheat's, the amber line at the clock's time and `now` on the rows whose hour it is; frozen at Fri 8 Jan 2027 13:40 UK nine pairs, FTSE 100 and Spot Gold carry `Payrolls` (USD/JPY keeps 14:30), at Wed 27 Jan 2027 19:20 eleven pairs, the US indices and Spot Gold `Fed`, at Thu 17 Dec 2026 12:10 GBP/USD and EUR/GBP `BoE` now and five pairs `ECB` at 13:15, at Wed 10 Feb 2027 01:20 NZD/USD and EUR/NZD `RBNZ` at 01:00 and Chicago Wheat `WASDE` at 17:00, at Tue 12 Jan 2027 17:10 Chicago Wheat `WASDE` now, at Fri 12 Mar 2027 13:40 USD/CAD and EUR/CAD `Canada jobs`, at Mon 18 Jan 2027 the US rows and Chicago Wheat `closed`, twelve pairs and Spot Gold `not today`, USD/CAD `Canada CPI`, EUR/CAD `US holiday` and the note the pairs' own hour, at Tue 16 Mar 2027 14:00 the US rows, Spot Gold and Chicago Wheat at 13:30, EUR/USD and USD/JPY `US retail` at 12:30 and the clock-gap note, on 24 Dec 2026 Germany 40 `closed`, the pairs and Spot Gold `Christmas Eve` and the early closes in the note (Chicago's at 18:05), on 25 Dec every row `closed`, on Fri 26 Mar 2027 (Good Friday) Spot Gold and Chicago Wheat `closed` (outside the calendar feed's week the page knows a release only from `ACTIVE.dates`, which holds the days after the build's last: after a rebuild, move a check whose day has passed to the kind's next date); the `ACTIVE` literal is found by `^const ACTIVE = {...};$` |
 | Section headings | each panel's sections name its chart |
 | Composite badges | Europe 3×, US 3×, USD pairs 7×, EUR crosses 6× on every panel |
 | Invariants | `build_board.js` prints invariant 1 ok and invariant 3 worst ≤ 0.26 on each chart; `board_stats.js` prints count recovery 0 of 7800 differ per chart and max `lambda` < 100 |
@@ -1139,7 +1146,10 @@ go: for a trade already on, read the bar-level table (13.5).
   a history accumulates that the feed no longer serves): on 12 Dec 2026 the last 5–10 trading days of
   2-minute bars (built from 1-minute; resolution 2 is refused), 20–28 of 5-minute, 51–92 of 15- and
   30-minute, 225–470 of 1-hour and 4-hour, and the daily bars. Where IG has a day and hour, it replaces
-  the history.
+  the history. Two of the files are not IG's whole day (found on 16 Dec 2026, §14.2): IG:SPOTGOLD has no bar
+  at 20:00–21:00 UTC on any day of 2026, besides gold's daily break, and IG:CHICAGOWHEAT stops at 17:20 UTC,
+  an hour (in winter two) before CBOT's close. This table reads both as they are; check what they do to gold's
+  and wheat's figures at its next refresh.
 - **Wall Street**: Dukascopy's 1-minute candles (`tools/fetch_dukascopy.js`, then `tools/duka2m1.py` →
   `data/usa30_m1.json`), 969 weekdays from March 2020, 934 of them valid on the 15-minute chart, with gaps
   (2021 mostly missing: Dukascopy's runs of 503s). That is the table of 12 Dec 2026: since 15 Dec the file holds
@@ -1149,7 +1159,9 @@ go: for a trade already on, read the bar-level table (13.5).
   15 minutes saved as is (`data/yahoo/zw_<n>m_60d_<date>.json`), for what IG's bars do not cover, on
   IG's ATR, its trends scaled by IG's daily range over the future's on the days both have (×0.965 on 49
   days: on the 15- and 5-minute charts the future's own trends ran 4–7% larger than IG's; on the 2-minute
-  chart's 10 days IG's ran larger, and the scaling there rests on the daily ranges alone).
+  chart's 10 days IG's ran larger, and the scaling there rests on the daily ranges alone). Dukascopy's CBOT
+  wheat (`data/wheat_m1.json`, November 2018 to July 2024, §14.2) could give the day charts years where
+  this has weeks.
 - **1,810,041 trends** behind the table, from 20 Jun 2000: 240,154 on the 15-minute chart, 461,614 on
   the 5-minute, 763,505 on the 2-minute, 215,620 on the 30-minute, 103,442 on the 1-hour, 25,706 on the
   4-hour. histdata's European indices slept at night until 2019, so on the 1-hour and 4-hour charts
@@ -1443,14 +1455,17 @@ definition beside the committed one. `data/ranges/` (about 350 MB of episodes) i
 The owner's question (15 Dec 2026): "For every index, find the most active 1 hour window statistically in terms of a
 trend, within the respective cash session. For every FX pair, use 24hours", with TradingView's or Alpaca's data beside
 the rest. Six indices (the European cash session 08:00–16:30 UK, the US one 09:30–16:00 New York) and the fourteen
-pairs; Spot Gold and Chicago Wheat are neither an index nor a pair and are left out. `node tools/active_hour.js print`
-prints the figures of this section, except the one-off checks that are named as such; a refresh is a diff against its
-output. Two rounds of four independent reviews of the data, their findings checked by others, changed the table the
-same day (14.3).
+pairs; Spot Gold and Chicago Wheat, neither an index nor a pair, were added at the owner's request that evening ("Yes I
+want them added"; built on 16 Dec 2026): gold over the twenty-four hours, like a pair, and wheat over IG's trading day,
+01:00–13:45 and 14:30–19:20 UK, CBOT's night and day sessions. `node tools/active_hour.js print` prints the figures of
+this section, except the one-off checks that are named as such; a refresh is a diff against its output. Two rounds of
+four independent reviews of the data, their findings checked by others, changed the table the same day (14.3).
 
 **The answer.** The first hour of the cash session on every index — 08:00–09:00 UK in Europe, 09:30–10:30 New York
-(14:30–15:30 UK) in the US — and 15:00–16:00 UK on thirteen of the fourteen pairs, with USD/JPY at 14:30–15:30. On the
-day of a release that moves it (14.4), a row's hour is the release's.
+(14:30–15:30 UK) in the US — and 15:00–16:00 UK on thirteen of the fourteen pairs, with USD/JPY at 14:30–15:30. Spot
+Gold and Chicago Wheat are busiest at 14:30–15:30 UK: gold in the first hour of New York's cash session, wheat in the
+first hour of CBOT's day session (08:30 Chicago); both follow New York's clock, so in the clock-gap weeks they come at
+13:30 UK. On the day of a release that moves it (14.4), a row's hour is the release's.
 
 | Instrument | Hour | × | Next best | Lead: resampled; by year | Ahead in | Busiest of its day |
 |---|---|---|---|---|---|---|
@@ -1474,14 +1489,17 @@ day of a release that moves it (14.4), a row's hour is the release's.
 | EUR/CHF | 15:00 | ×2.81 | 08:15 ×2.42 | 1.16 (1.05–1.29; 0.99–1.35) **level** | 7 of 8 (not 2024) | 18% |
 | EUR/NZD | 15:00 | ×2.28 | 08:15 ×1.70 | 1.34 (1.20–1.49; 1.09–1.63) | 7 of 8 (not 2024) | 14% |
 | AUD/JPY | 15:00 | ×2.22 | 14:00 ×1.72 | 1.29 (1.18–1.41; 1.19–1.40) | 8 of 8 | 14% |
+| Spot Gold | 14:30 NY+5 | ×3.26 | 13:15 ×2.58 | 1.26 (1.15–1.39; 1.12–1.42) | 8 of 8 | 21% |
+| Chicago Wheat | 14:30 NY+5 | ×3.80 | 15:30 ×2.40 | 1.59 (1.42–1.76; 1.36–2.05) | 5 of 5 (no 2021) | 38% |
 
-Hours on the New York clock for the US rows, the UK's for the rest; 1,529–1,795 days a row on the 15-minute chart.
+Hours on the New York clock for the US rows, on New York's five hours on for gold and wheat (NY+5: the UK's in
+ordinary weeks), the UK's for the rest; 1,529–1,795 days a row on the 15-minute chart, wheat's 835 (2019–24).
 **Next best**: the best hour that does not overlap it. Every other start clear of the hour that reads 90% of it or more
 is tested the same way, and one level with the hour where the best is not would be shown in its place; on this table
 the best is shown on every row. **Lead**: the hour over it, with the 95% interval of 2,000 resamples of four-week
 blocks, then the 95% t interval of the yearly leads; **level** where either reaches 1. **Ahead in**: the years in which
 it beat that hour. **Busiest**: the share of days on which it was the busiest of the session's hours counted from it
-(chance is 13% in Europe, 17% in the US, 4% on a pair).
+(chance is 13% in Europe, 17% in the US, 4% on a pair and on gold, 6% on wheat).
 
 ### 14.1 Definitions (the header of `tools/active_hour.js`)
 
@@ -1490,10 +1508,11 @@ it beat that hour. **Busiest**: the share of days on which it was the busiest of
 | trend | the trend-range study's episode (§13.1) at the board's levels, on the three day charts (15-, 5- and 2-minute) |
 | activity | the ground trends cover **once the 20SMA has confirmed them**: every further wick past the furthest so far, from the bar after the confirming one to the trend's last extreme, in daily ATRs, credited to the quarter-hour the bar opened in. The ground before the confirmation is left out: nobody reading the average could have been told of it |
 | ATR | the range study's (§13.2): Wilder's 14 over UK weekdays with bars in 24 quarter-hours or more and fewer than three holes of 55 minutes between 08:00 and 21:00, restarted after more than ten days without such a day. The history's is put on IG's scale by the range study's ratio (`ig_atr.json` `atrVsHist`), which moves the points the page prints and no multiple |
-| × | the hour's mean activity over an hour's worth of the whole session's (four times its mean quarter-hour), per chart, then the mean of the three charts. An index is measured against its cash session and a pair against the twenty-four hours, nights included, so the two do not compare: against the twenty-four the index hours read ×3.1–4.3, and each is still the best of its day |
-| hour | sixty minutes from every quarter-hour: 31 in Europe, 23 in the US, 96 on a pair (from 23:15 on into the next day). All compete, none is excluded |
-| ordinary day | Monday to Friday from 2 Jan 2019, less the market holidays (`range_study.js` `holidayDay`), for an index the days its exchange was shut or closed early (`closedDay`, checked day by day against the official index files), the days of a US payrolls release or of any Fed decision on every row, and on a row the days of any other scheduled release that moves its hour (14.4). Each kind of day is read on its own |
-| readable | an hour with nine tenths of its bars, a day with three quarters of its hours, and for an index only a day whose feed ran through the five hours before the open |
+| × | the hour's mean activity over an hour's worth of the whole session's (four times its mean quarter-hour), per chart, then the mean of the three charts. An index is measured against its cash session, a pair and gold against the twenty-four hours, nights included, and wheat against IG's trading day, so they do not compare: against the twenty-four the index hours read ×3.1–4.3, and each is still the best of its day |
+| hour | sixty minutes from every quarter-hour: 31 in Europe, 23 in the US, 96 on a pair and on gold (from 23:15 on into the next day), 64 on wheat (01:00–12:45 and 14:30–18:15 on its clock: none spans CBOT's pause, 13:45–14:30, nor runs past 19:15). All compete, none is excluded |
+| clock | London's for Europe and the pairs, New York's for the US indices, and for gold and wheat New York's five hours on (`ny5`): London's in ordinary weeks, an hour ahead of it in the clock-gap weeks, so their hours land an hour earlier in UK time then, as New York's do. Wheat's sessions are CBOT's, on Chicago's clock, an hour behind New York's all year. Gold's hour follows New York's: in its 124 clock-gap days since 2019 the hour on its clock, 13:30 UK, read ×3.48, and 14:30 UK, where London's clock would have put it, ×2.20 (wheat's 63 such days: ×4.23 against ×2.72). New York's own clock would cut a Friday at gold's 17:00 close and drop it as unreadable; five hours on, the close falls at 22:00 |
+| ordinary day | Monday to Friday from 2 Jan 2019, less the market holidays (`range_study.js` `holidayDay`, New York's among them on every row), for an index the days its exchange was shut or closed early (`closedDay`, checked day by day against the official index files), for gold and wheat the day after Thanksgiving (CME's early close; for wheat also 9 Jan 2025, when CBOT closed at 12:15 Chicago for President Carter's funeral), the days of a US payrolls release or of any Fed decision on every row, and on a row the days of any other scheduled release that moves its hour (14.4). Each kind of day is read on its own |
+| readable | an hour with nine tenths of its bars, a day with three quarters of its hours, and for an index only a day whose feed ran through the five hours before the open. Gold's daily break, 17:00–18:00 New York, is no hole and is not counted as bars missing; wheat's nightly close and weekend are bridged, as IG's chart bridges them (14.2) |
 
 **Why not the trending share, the board's own figure.** A 20-period average looks back 40 minutes on the 2-minute chart
 and five hours on the 15-minute, so the share of bars on which it is trending peaks after the trend it describes: on the
@@ -1506,10 +1525,11 @@ choose the hour.
 ### 14.2 The bars
 
 histdata's 1-minute history through the range study's audit (`range_study.js` `histBars`, §13.2), from 2019, when its
-European indices began to run at night; Dukascopy's candles for Wall Street, from March 2020; and **IG's own bars from
-TradingView** (`data/tv`, `tools/fetch_tv.js`) wherever they reach, in place of the history: 39–66 days of the 15-minute
-chart in this build, 16–18 of the 5-minute, 3–5 of the 2-minute. On the 31–72 days both hold, the hours on IG's 15-minute
-bars correlate 0.95–1.00 with the history's and stand at ×0.92–1.06 of their level. TradingView serves nothing older
+European indices began to run at night; Dukascopy's candles for Wall Street, from March 2020, and for Chicago Wheat, from
+November 2018 to July 2024; and **IG's own bars from TradingView** (`data/tv`, `tools/fetch_tv.js`) wherever they reach,
+in place of the history: 39–66 days of the 15-minute chart in this build (gold's 13, below), 16–18 of the 5-minute, 3–5
+of the 2-minute. On the 31–72 days both hold, the hours on IG's 15-minute bars correlate 0.95–1.00 with the history's and
+stand at ×0.92–1.06 of their level. TradingView serves nothing older
 without a login. Alpaca was not used: it needs an account's keys, none is set up here, and it carries neither FX nor the
 European indices.
 
@@ -1517,8 +1537,8 @@ The history takes three options of `histBars` that the range table does not yet 
 
 - **Dukascopy's minutes where histdata has none**, from its chart endpoint (`tools/fetch_duka_m1.js`: the same minutes
   as its datafeed's day files, checked on 15 Dec 2026, some thirty thousand a request where the datafeed gives one day
-  and throttles). On the fourteen pairs and on FTSE 100, France 40, US Tech 100 and US 500, fetched for 1 Feb – 11 Aug
-  2023: from 20 Feb to 28 Jul 2023 histdata's files miss about every other hour from late morning, each file its own
+  and throttles). On the fourteen pairs and on FTSE 100, France 40, US Tech 100 and US 500 (and gold, below), fetched
+  for 1 Feb – 11 Aug 2023: from 20 Feb to 28 Jul 2023 histdata's files miss about every other hour from late morning, each file its own
   hours — three hour-long holes between 08:00 and 21:00 (the ATR's rule) on 106–112 weekdays a file, three whole hours
   or more on 109–115. The two feeds quote the same on all but 3–6 of the 78,500–149,400 minutes each instrument has in
   common (73 of 2,572,757 over the eighteen, on five days of 2023); where both have a minute, histdata's stands.
@@ -1535,6 +1555,27 @@ The history takes three options of `histBars` that the range table does not yet 
   EUR/CAD and EUR/USD (120 cuts since 2019 on the 19 audited rows; rebuilt with every wick kept, no hour moves and no
   multiple by more than 0.004 — one-off, by the review).
 
+- **Spot Gold**: histdata's XAUUSD through the same audit, with Dukascopy's minutes for 1 Feb – 11 Aug 2023
+  (`data/xauusd_duka_m1.json`): histdata's 2023 file misses three whole hours or more on all 114 weekdays of 20 Feb –
+  28 Jul, as the pairs' do, and the two feeds quote the same on all but 4 of the 144,362 minutes both hold, on the
+  pairs' three days. Its daily break, 17:00–18:00 New York, is no hole and is not counted as bars missing (`pauseFor`).
+  TradingView's IG gold has no bars at 20:00–21:00 UTC every day besides the break, so its days read seven fewer starts
+  than the history's and stand in only where the history has no day: 13 / 17 / 5 days of the 15- / 5- / 2-minute chart,
+  all from 16 Nov 2026, the 15-minute chart without IG's Mondays (the weekend leaves gold's first hours unread: 73
+  starts on the history, 66 on IG's bars, against the 72 a day needs). On the 41 days both hold, the hours on IG's
+  15-minute bars correlate 0.994 with the history's at ×1.05 of their level. 1,767 / 1,787 / 1,775 days.
+- **Chicago Wheat**: Dukascopy's CBOT wheat future (WHEAT.CMD/USX, `data/wheat_m1.json`, from its chart endpoint), from
+  19 Nov 2018 to 5 Jul 2024, where its series ends: on the ATR of IG's daily candles (`IG:CHICAGOWHEAT`, as for Wall
+  Street), its trends in IG's points. TradingView serves IG's own wheat to 17:20 UTC only, an hour before IG closes (two
+  in winter), so IG's bars are left out (`NO_IG`). CBOT's nightly close (19:20–01:00 UK), its weekends and its holidays
+  are bridged, as IG's chart bridges them (`bridgeFor`, through `range_study.js` `bridgeOf`): the 20SMA runs on across
+  them, as in ProRealTime, while an outage of Dukascopy's feed stays a hole. Until 2021 Dukascopy opened wheat at 01:00
+  UTC all year, an hour after CBOT while New York keeps summer time, so those nights lack their first hour. The days
+  read, the release days among them: 237 / 227 / 6 / 188 / 175 / 120 a year from 2019 to 2024 on the 15-minute chart
+  (2021: Dukascopy kept 65 scattered days, and an isolated day leaves the 15-minute chart's first five hours unread), 11
+  in 2019 on the 2-minute chart (the feed held a median of 687 minutes a day then, against 953–1,026 from 2020); 835 /
+  864 / 673 ordinary days, the WASDE days out (14.4). A day CBOT opens with the day session alone (5 Jul 2024, after Independence Day) holds a
+  quarter of the starts and is not read.
 - **Wall Street**: Dukascopy's file now holds 1,763 weekdays from March 2020 to 14 Dec 2026, from the chart endpoint, and
   the row 1,529 days. The datafeed's 969 (2021 mostly missing: its runs of 503s) gave 875, not a fair sample: on them US
   Tech 100's lead was 1.67 against 1.49 over all its days, and Wall Street read ×1.77 with a lead of 1.71 against ×1.83
@@ -1551,7 +1592,7 @@ The history takes three options of `histBars` that the range table does not yet 
   FTSE 100's lent from Germany 40's within 7%; on IG's own France 40, 47 days of September to November 2026, FTSE 100's
   nights put the 15-minute chart's 08:00 hour 24% low. If the loan leans, it leans against the hour named.
 - **The 2-minute chart lacks 16 Nov – 4 Dec 2026** (the last a payrolls Friday, so the ordinary days lack 16 Nov –
-  3 Dec) on every row but Wall Street, whose Dukascopy minutes run on to 14 Dec: histdata's files on disk end on 13 Nov
+  3 Dec) on every row but Wall Street, whose Dukascopy minutes run on to 14 Dec, and Chicago Wheat, whose end in 2024: histdata's files on disk end on 13 Nov
   and IG's 1-minute bars from TradingView begin on 6 Dec (7 Dec on the indices). The build names such a gap (14.6); a
   refetch of histdata's November and December fills it. Leaving 13 late-2026 days off every chart moves no multiple by
   more than 0.008 (one-off).
@@ -1568,12 +1609,12 @@ The history takes three options of `histBars` that the range table does not yet 
 
 ### 14.3 How far to trust it
 
-- **The measure.** All the ground of the trends, the part before confirmation included, names the same hour on 17 rows
-  (not 14:30 on USD/CAD, NZD/USD and AUD/JPY); the plain high-to-low on 17 (those three again, by 0.03 or less); every
-  hour capped at its 95th percentile on 19 (NZD/USD 14:45, by 0.01); the table with the release days left in on 18
-  (USD/CAD and NZD/USD 14:30). One-off: thresholds at 0.7 and 1.4 times the board's move no hour by more than 30
-  minutes.
-- **The charts.** All three pick the same hour on 16 of the 20 rows; on USD/CAD, NZD/USD, EUR/JPY and AUD/JPY the
+- **The measure.** All the ground of the trends, the part before confirmation included, names the same hour on 19 of
+  the 22 rows (not 14:30 on USD/CAD, NZD/USD and AUD/JPY); the plain high-to-low on 19 (those three again, by 0.03 or
+  less); every hour capped at its 95th percentile on 21 (NZD/USD 14:45, by 0.01); the table with the release days left
+  in on 20 (USD/CAD and NZD/USD 14:30). One-off, on the 20 rows before gold and wheat: thresholds at 0.7 and 1.4 times
+  the board's move no hour by more than 30 minutes.
+- **The charts.** All three pick the same hour on 18 of the 22 rows; on USD/CAD, NZD/USD, EUR/JPY and AUD/JPY the
   15-minute chart picks 14:30. On those four a start of 14:30 does about as well (30–44% of the resamples), so their busy
   stretch is 14:30–16:00, and the page says so.
 - **The years.** The US rows give 09:30 in every year but US 500's 2020 (15:00, 09:30 giving 97% of it); France 40 08:00
@@ -1584,19 +1625,23 @@ The history takes three options of `histBars` that the range table does not yet 
   (07:45–08:15) and EUR/CHF with 08:15–08:30. EUR/USD, USD/CHF and EUR/CAD were level as well until the days of the
   releases that move their hours came out of their ordinary days (14.4): with those days back, payrolls' and the Fed's
   still out, their leads are 1.11, 1.18 and 1.16, still level (one-off); with every release day back, payrolls' and the
-  Fed's included, 1.06, 1.09 and 1.12. Tried forwards — the hour chosen on the years before, on the year after, 139 times — it gave 97% of that
-  year's best hour, the runner-up 74%, one fixed hour per class 97% and an average hour 42%, and fell within 30 minutes
-  of the year's best 86% of the time.
-- **The weekdays** agree to within half an hour on 98 of 100 (not GBP/USD's Thursday, 13:30, nor EUR/JPY's Monday,
-  08:15). The section does not follow the Day profile.
-- **Big days carry the averages.** On the median day the hour holds ×0.86–1.15 on the indices and ×1.00–1.78 on the
-  pairs (another whole hour ×0.37–0.42 and ×0.19–0.33), and less than an average hour's worth on 46–54% and 36–50% of
-  days. It is the busiest of its day two (US 500) to five and a half times (USD/CAD) as often as chance, and on most days
-  another hour is busier. One
+  Fed's included, 1.06, 1.09 and 1.12. Gold gives 14:30 in every year but 2020 (14:45, 14:30 giving 96% of it), wheat
+  in every year it has (2019, 2020, 2022–24). Tried forwards — the hour chosen on the years before, on the year after,
+  150 times — it gave 97% of that year's best hour, the runner-up 74%, one fixed hour per class 96% and an average hour
+  41%, and fell within 30 minutes of the year's best 87% of the time. The fixed hour is the cash open on an index,
+  15:00 on a pair, CBOT's day-session open on wheat and, on gold, 13:30, the hour of the US data, a guess made before the
+  study: there it gave 75% of the year's best, against 99% for the hour chosen.
+- **The weekdays** agree to within half an hour on 108 of 110 (not GBP/USD's Thursday, 13:30, nor EUR/JPY's Monday,
+  08:15; gold's Friday gives 15:00, ×2.99 against 14:30's ×2.93). The section does not follow the Day profile.
+- **Big days carry the averages.** On the median day the hour holds ×0.86–1.15 on the indices, ×1.00–1.78 on the
+  pairs, ×1.57 on gold and ×2.63 on wheat (another whole hour ×0.37–0.42, ×0.19–0.33, ×0.19 and ×0.23), and less than
+  an average hour's worth on 46–54%, 36–50%, 39% and 26% of days. It is the busiest of its day two (US 500) to six
+  (Chicago Wheat) times as often as chance, and on most days another hour is busier. One
   day, 30 Jul 2026 (USD/JPY's high to low 5.76 yen on IG; it closed 3.90 lower), gives over a third of USD/JPY's lead
   (1.17, 1.11 without it; one-off).
 - **About half of the hour belongs to trends already running**: 53% of its ground in Europe, 47% in the US, 62% on the
-  pairs (77 / 63 / 45% on the 15- / 5- / 2-minute chart) comes from trends confirmed before it began. On the pairs
+  pairs (77 / 63 / 45% on the 15- / 5- / 2-minute chart), 61% on gold and 54% on wheat comes from trends confirmed
+  before it began. On the pairs
   together the trends confirmed from 14:15 go furthest, 1.15 times those confirmed from 15:00.
 - **It is mostly the hour in which price moves most.** One-off, by the review, on the build before the fills: with the
   size of every minute's move kept and its direction drawn by coin toss, five indices kept their hour in 20 draws of 20 at
@@ -1626,8 +1671,9 @@ The history takes three options of `histBars` that the range table does not yet 
 
 Every scheduled release on file is a **kind**: payrolls, Fed decisions and the Fed's minutes in `data/us_events.json`;
 in `data/release_days.json` US CPI, retail sales, producer prices, advance GDP and the two ISM surveys, the ECB, the Bank
-of England, the RBNZ, the RBA, the Bank of Canada, the SNB and the Bank of Japan, Canada's jobs and CPI, the UK's CPI and
-Australia's jobs, each with its dates to come (`<kind>Ahead`) and its sources in the file's `notes`. One rule for every
+of England, the RBNZ, the RBA, the Bank of Canada, the SNB and the Bank of Japan, Canada's jobs and CPI, the UK's CPI,
+Australia's jobs and USDA's WASDE report (the World Agricultural Supply and Demand Estimates), each with its dates to
+come (`<kind>Ahead`) and its sources in the file's `notes`. One rule for every
 kind:
 
 - **Its clock.** A kind is read on its own clock, zone and minute (New York's for the US data and the Fed, London's for
@@ -1640,8 +1686,9 @@ kind:
 - **Its days.** Payrolls and Fed days are read on all their days, any other kind only on days with neither and with no
   other listed release at the same minute (retail sales with producer prices, US CPI with Canada's): two releases at
   one minute cannot be told apart.
-- **Its hour.** On a pair, the release's own, from its minute taken down to the quarter-hour; on an index, the half-hour
-  starts from the release on that fall inside the session on every day.
+- **Its hour.** On a pair and on gold, the release's own, from its minute taken down to the quarter-hour; on an index and
+  on wheat, the half-hour starts from the release on that fall inside the session on every day (the WASDE's on wheat
+  17:00, 17:30 and 18:00 on its clock).
 - **It moves the row's hour** where it beats the usual hour on the same days with a 95% interval above 1 (20,000
   resamples of the days), still does without the two days that carry it most, has its odd and even days agreeing within
   30 minutes where it was searched for, and is not the usual hour itself on half the days or more.
@@ -1650,13 +1697,13 @@ kind:
   EUR/CAD to level; taken out of every row as well, the days of kinds that move neither would have taken the level tag
   from USD/JPY (US CPI's) and from EUR/CHF (the Bank of England's), and no hour would have moved (one-off).
 
-Ten kinds move a row. Days to 14 Dec 2026, and those read; the ratio is the release's hour over the usual hour on the
+Eleven kinds move a row. Days to 14 Dec 2026, and those read; the ratio is the release's hour over the usual hour on the
 same days, with its 95% interval:
 
 | Release | On its clock (UK in ordinary weeks) | Days read | Rows it moves |
 |---|---|---|---|
-| US payrolls | 08:30 New York (13:30) | 165 of 165 since March 2013 | EUR/USD 1.93 (1.49–2.49), GBP/USD 1.64 (1.25–2.13), AUD/USD 1.34 (1.07–1.69), USD/CAD 1.95 (1.51–2.51), USD/CHF 2.23 (1.77–2.82), NZD/USD 1.51 (1.20–1.91), EUR/CAD 2.40 (1.86–3.11), EUR/CHF 1.45 (1.14–1.86), EUR/NZD 1.44 (1.14–1.83); FTSE 100 at 09:30 New York, 1.69 (1.24–2.34) |
-| Fed decision | 14:00 New York (19:00) | 110 of 110 | the seven dollar pairs 3.28–6.79 (USD/CAD to NZD/USD), EUR/AUD 1.52 (1.11–2.15), EUR/JPY 2.08 (1.34–3.37), EUR/NZD 1.54 (1.10–2.18), AUD/JPY 2.62 (1.76–4.04); the US indices at 14:30, the press conference, 2.38–4.17 |
+| US payrolls | 08:30 New York (13:30) | 165 of 165 since March 2013 | EUR/USD 1.93 (1.49–2.49), GBP/USD 1.64 (1.25–2.13), AUD/USD 1.34 (1.07–1.69), USD/CAD 1.95 (1.51–2.51), USD/CHF 2.23 (1.77–2.82), NZD/USD 1.51 (1.20–1.91), EUR/CAD 2.40 (1.86–3.11), EUR/CHF 1.45 (1.14–1.86), EUR/NZD 1.44 (1.14–1.83), Spot Gold 1.62 (1.26–2.12); FTSE 100 at 09:30 New York, 1.69 (1.24–2.34) |
+| Fed decision | 14:00 New York (19:00) | 110 of 110 | the seven dollar pairs 3.28–6.79 (USD/CAD to NZD/USD), EUR/AUD 1.52 (1.11–2.15), EUR/JPY 2.08 (1.34–3.37), EUR/NZD 1.54 (1.10–2.18), AUD/JPY 2.62 (1.76–4.04), Spot Gold 3.27 (2.30–4.84); the US indices at 14:30, the press conference, 2.38–4.17 |
 | US CPI | 08:30 New York (13:30) | 134 of 165 | EUR/USD 1.72 (1.30–2.30), AUD/USD 1.69 (1.29–2.21), USD/CHF 1.90 (1.43–2.54), NZD/USD 1.71 (1.30–2.26) |
 | US retail sales | 08:30 New York (13:30) | 100 of 165 | EUR/USD 1.74 (1.30–2.36), USD/JPY 1.82 (1.28–2.62) |
 | ECB | 13:15 London | 35 of 35 since 21 Jul 2022 | EUR/USD 2.20 (1.42–3.40), EUR/AUD 2.87 (1.74–4.86), EUR/CAD 3.01 (2.08–4.43), EUR/CHF 2.77 (1.50–5.50), EUR/NZD 3.05 (2.08–4.71) |
@@ -1665,20 +1712,25 @@ same days, with its 95% interval:
 | RBA | 14:30 Sydney (03:30 in the northern winter, 05:30 in its summer, 04:30 between) | 143 of 144 since March 2013 | AUD/USD 1.54 (1.12–2.11), EUR/AUD 1.80 (1.28–2.53) |
 | Canada's jobs | 08:30 Toronto (13:30) | 43 of 150 since July 2014: most fall on a payrolls Friday | USD/CAD 2.76 (1.73–4.31), EUR/CAD 2.60 (1.54–4.44) |
 | Canada's CPI | 08:30 Toronto (13:30) | 119 of 150 since July 2014 | USD/CAD 1.74 (1.25–2.41) |
+| USDA's WASDE | 12:00 New York (17:00) | 153 of 163 since March 2013; 39 in wheat's history, from December 2018 | Chicago Wheat 1.96 (1.29–2.99) |
 
-On such a day the hour holds, against an ordinary day's average hour, ×3.4–7.4 on the pairs payrolls move and ×2.05 on
-FTSE 100 (whose usual hour holds ×1.22 on the same days); on a Fed day ×7.3–10.7 on the dollar pairs, ×2.6–3.2 on the
-crosses and ×2.8–3.2 on the US indices; US CPI ×4.4–5.4; retail sales ×3.0 and ×4.8; the ECB ×6.2–8.2; the Bank of
-England ×6.3 and ×8.5; the RBNZ ×6.8 and ×8.5; the RBA ×4.0 and ×4.5; Canada's jobs ×7.3 and ×6.8; its CPI ×4.4. The US
-data are read in the clock-gap weeks at 12:30 UK and the Fed at 18:00. The rule reads each kind's whole era; on the
-years since 2019 alone the interval includes 1 for payrolls on GBP/USD 1.38 (0.96–2.01) and AUD/USD 1.19 (0.85–1.67),
-touching it on EUR/CHF, the Fed on EUR/AUD 1.47 (0.94–2.39) and EUR/NZD 1.17 (0.79–1.75), the Bank of England on GBP/USD
+On such a day the hour holds, against an ordinary day's average hour, ×3.4–7.4 on the pairs payrolls move, ×6.3 on gold
+(its usual hour ×3.9 on the same days) and ×2.05 on FTSE 100 (whose usual hour holds ×1.22); on a Fed day ×7.3–10.7
+on the dollar pairs, ×8.3 on gold (×2.5), ×2.6–3.2 on the crosses and ×2.8–3.2 on the US indices; US CPI ×4.4–5.4; retail sales ×3.0 and ×4.8; the ECB ×6.2–8.2; the Bank of
+England ×6.3 and ×8.5; the RBNZ ×6.8 and ×8.5; the RBA ×4.0 and ×4.5; Canada's jobs ×7.3 and ×6.8; its CPI ×4.4; the WASDE ×4.75 on wheat (its usual hour
+×2.43 on the same days). The US data are read in the clock-gap weeks at 12:30 UK, the Fed at 18:00 and the WASDE at 16:00. The rule reads each kind's whole era; on the
+years since 2019 alone the interval includes 1 for payrolls on GBP/USD 1.38 (0.96–2.01), AUD/USD 1.19 (0.85–1.67) and
+Spot Gold 1.37 (0.99–1.90), touching it on EUR/CHF, the Fed on EUR/AUD 1.47 (0.94–2.39) and EUR/NZD 1.17 (0.79–1.75), the Bank of England on GBP/USD
 1.28 (0.84–1.98), the RBA on AUD/USD 1.19 (0.79–1.79) and EUR/AUD 1.41 (0.91–2.20), Canada's CPI on USD/CAD 1.25
 (0.85–1.82) and retail sales on USD/JPY 1.53 (0.95–2.42): these rest more on the earlier years.
 
 The other kinds move no row: the Fed's minutes, producer prices, advance GDP, the ISM surveys (at 10:00 New York, the
 start of the pairs' usual hour), the Bank of Canada (14 days read since it moved to 09:45), the SNB, the UK's CPI and
-Australia's jobs. Nine readings clear 1 and fail the two-day check: payrolls on USD/JPY, 1.28 (1.03–1.59) and
+Australia's jobs. On gold none of them clears 1, nor does the WASDE (0.48; producer prices come nearest, 1.38,
+0.92–2.07); on the US indices and the pairs the WASDE reads 0.33–0.72, and Europe has no hour to read it in, its session
+ending before noon New York. On wheat the US data
+at 08:30 New York come out at 07:30 Chicago, a quarter-hour before CBOT's pause, and the first hour that can start from
+them is the day session's, wheat's own. Nine readings clear 1 and fail the two-day check: payrolls on USD/JPY, 1.28 (1.03–1.59) and
 1.22 (0.99–1.51) without 2 Jun 2017 and 4 Oct 2024; US CPI on GBP/USD, EUR/JPY and Germany 40; the ECB on EUR/GBP, 1.74
 (1.10–2.80) and 1.51 (0.97–2.49) without two days; the RBA and Australia's jobs on AUD/JPY; the SNB on EUR/CHF, 1.99
 (1.06–3.48), 1.37 (0.85–2.21) without 16 Jun 2022 and 18 Sep 2014; advance GDP on EUR/CAD. One-off (the reviews, on the
@@ -1693,13 +1745,19 @@ the ECB's 2.20 clears that).
   every start from 08:15 to 09:00 UK holds ×2.63–2.69 of such a day's own average hour (09:00 won 40% of the resamples),
   and the ground in 09:00–10:00 is 1.65 times (1.25–2.23) that in the pairs' usual hours on the same days. USD/CAD and
   EUR/CAD keep theirs (×1.40 and ×1.43). With London shut as well (12 days since May 2013) the pairs cover ×0.29 and are
-  busiest 09:15–10:15 (×3.12 of such a day's average hour; 2.70, 1.11–4.76, over the usual hours).
+  busiest 09:15–10:15 (×3.12 of such a day's average hour; 2.70, 1.11–4.76, over the usual hours). Gold is read on its
+  own (its row's `hol`), not with the pairs: its hour holds ×0.21 (0.08–0.40) of an ordinary day's average hour on the
+  73 days, nothing at all on the median one (New York is shut, and IG closes gold early), and ×0.50
+  (0.00–1.51) on the 11 with London shut as well. CBOT is shut on all of them, and so is wheat.
 - **Christmas Eve** (9 since 2013): ×0.50 of an ordinary day's ground; the usual hours hold ×0.84 (0.52–1.20) of an
-  ordinary day's average hour, and no hour stands out (14:00 over the usual hours 1.85, 0.70–3.05).
+  ordinary day's average hour, and no hour stands out (14:00 over the usual hours 1.85, 0.70–3.05). Gold's hour holds
+  ×2.27 (0.33–4.78; the median day ×0.49) on 8 of them; IG closes gold at 18:45, and CBOT wheat at 12:05 Chicago (18:05
+  UK), after wheat's hour. Wheat's history holds too few Christmas Eves to read.
 - **The other thin days** (one-off, the pairs together, since 2013): on Easter Monday, 1 May, the UK bank holidays and
   26–31 December the usual hour stands within 8% of the best; on Good Friday the pairs cover ×0.15.
 - **The weeks the clocks are out of step** (107 days since 2019): the US rows keep New York's clock and land at 13:30 UK.
-  The pairs together give 13:30 ×2.39 and 15:00 ×2.34, level, and the page says so in those weeks.
+  The pairs together give 13:30 ×2.39 and 15:00 ×2.34, level, and the page says so in those weeks. Gold and wheat keep
+  New York's clock too and land at 13:30 UK, ×3.48 and ×4.23 on their 124 and 63 such days (14.1).
 
 ### 14.5 On the page
 
@@ -1715,23 +1773,32 @@ high-to-low in points (on the ATR the range lines use), the trending share on ea
   quarter-hour has passed (`×6.8 · ×3.2 from 01:15` on an RBNZ day, most of it in the first quarter-hour; `×8.2 · ×8.7
   from 13:30` on an ECB day, whose press conference follows half an hour on), the usual hour on the same days, how often
   it was the busiest of the day and such days' profile, tagged `Payrolls`, `Fed`, `US CPI`, `US retail`, `ECB`, `BoE`,
-  `RBNZ`, `RBA`, `Canada jobs` or `Canada CPI`. Which releases are today (`hourKeys`): in the week the calendar feed
-  covers, its titles (`HOUR_REL`); outside it, the dated lists (`ACTIVE.dates`). The date decides, never the Day
+  `RBNZ`, `RBA`, `Canada jobs`, `Canada CPI` or `WASDE` (`×4.8 · ×3.0 from 17:15` on wheat). Which releases are today
+  (`hourKeys`): in the week the calendar feed covers, its titles (`HOUR_REL`); outside it, the dated lists
+  (`ACTIVE.dates`), which give the WASDE in every week (the feed lists currencies' releases, not USDA's). The date decides, never the Day
   profile. The hour is placed by the release's own clock (`ACTIVE.rel`, `relShift` through `Intl`; checked against the
-  tool's conversion on every day of 2026–28): the RBNZ at 01:00, 02:00 or 03:00 UK, the US data at 12:30 in the
-  clock-gap weeks. Where two releases move a row on one day, the next still to come is shown, and once both have passed
+  tool's conversion on every day of 2026–28): the RBNZ at 01:00, 02:00 or 03:00 UK, the US data at 12:30 and the
+  WASDE at 16:00 in the clock-gap weeks. Where two releases move a row on one day, the next still to come is shown, and once both have passed
   the larger; a release at the minute of payrolls or a Fed decision gives way to it, as in the study (on a payrolls
   Friday that is also Canada's jobs day, USD/CAD and EUR/CAD show `Payrolls` all day).
-- `closure()` knows the full-day closures of London, Frankfurt, Paris and New York by rule, and the two days the pairs
-  stop (Christmas Day, New Year's Day); such a row is dimmed and tagged `closed`. One-off closures are not foreseen.
-  With New York closed the pairs' hour is dimmed and tagged `not today`, but for USD/CAD and EUR/CAD on New York's
-  holidays with London open (`ACTIVE.hol.keep`); with London shut as well, and on Good Friday, every pair is dimmed. A
-  note gives the reading of all pairs together. `halfDay()` knows the early closes: London at 12:30 UK on the last
-  weekday on or before 24 December and on the last on or before 31 December, Paris at 13:05 UK on 24 and 31 December,
-  Frankfurt at 13:00 UK on its last session of the year (the last weekday on or before 30 December), New York at 13:00
-  its time on Christmas Eve, the day after Thanksgiving and 3 July.
-- A note above the grid explains the clock-gap weeks, the holidays, Christmas Eve, the early closes and Good Friday while
-  they last.
+- `closure()` knows the full-day closures of London, Frankfurt, Paris and New York by rule, the two days the pairs stop
+  (Christmas Day, New Year's Day), and gold's and wheat's: New York's Christmas and New Year (a Saturday Christmas shuts
+  the Friday before, a Sunday one the Monday after; a Sunday New Year the Monday) and Good Friday, and for wheat, which
+  is CBOT's, New York's holidays too. Such a row is dimmed and tagged `closed`. One-off closures are not foreseen. With
+  New York closed the pairs' hour is dimmed and tagged `not today`, but for USD/CAD and EUR/CAD on New York's holidays
+  with London open (`ACTIVE.hol.keep`); with London shut as well, and on Good Friday, every pair is dimmed. A note gives the reading of all pairs together. Gold trades New York's holidays and closes early:
+  its hour is dimmed and tagged `not today` as well, and the tooltip and the note give its own reading (its row's `hol`,
+  or `hol.uk` with London shut too); on Christmas Eve it is tagged `Christmas Eve`, with its row's `eve`. `halfDay()`
+  knows the early closes: London at 12:30 UK on the last weekday on or before 24 December and on the last on or before
+  31 December, Paris at 13:05 UK on 24 and 31 December, Frankfurt at 13:00 UK on its last session of the year (the last
+  weekday on or before 30 December), New York at 13:00 its time on Christmas Eve (a Friday one is shut), the day after
+  Thanksgiving and 3 July, and Chicago at 12:05 its time on Christmas Eve and the day after Thanksgiving; where a row's
+  market shuts before its next best hour ends, the tooltip says so.
+- A note above the grid explains the clock-gap weeks (adding that gold and wheat keep New York's clock), the holidays,
+  Christmas Eve, the early closes and Good Friday while they last.
+- Gold's and wheat's strips draw the quarter-hours their markets pause in empty (gold's daily break, 17:00–18:00 New
+  York; CBOT's, 13:45–14:30 Chicago), with a tooltip that says so; their group headings give the hours, wheat's IG's
+  two sessions on the clock toggle.
 - The header's **Most active hour** row (`#hourlist`, `hoursHead`) lists what is in its hour now and what comes next
   today, soonest first, with the release in brackets on its day; the three indices of a group, or more than four pairs,
   with the same hour are one name (its tooltip lists them).
@@ -1746,14 +1813,15 @@ bars; and per kind its clock, era and days (`kinds`). The page reads `ACTIVE`, a
 a row, with their clocks and days to come (`rel`, `dates`).
 
 ```bash
-for s in <the 14 pairs and the five index CFDs>; do node tools/fetch_histdata.js $s 2019 2026 12 data; done   # to the current month (and the last December, in January); §1b's traps apply
+for s in <the 14 pairs, the five index CFDs and xauusd>; do node tools/fetch_histdata.js $s 2019 2026 12 data; done   # to the current month (and the last December, in January); §1b's traps apply
 node tools/fetch_duka_m1.js USA30IDXUSD 2020-03-01 <tomorrow> data/usa30_m1.json      # Wall Street: adds what the file lacks, rewrites nothing
 node tools/fetch_duka_m1.js DEUIDXEUR 2020-05-20 2023-12-11 data/deu40_m1.json        # once: Germany 40 where histdata's GRXEUR is another index
 for p in EURUSD GBPUSD AUDUSD USDCAD USDJPY USDCHF NZDUSD EURGBP EURAUD EURJPY EURCAD EURCHF EURNZD AUDJPY; do
   node tools/fetch_duka_m1.js $p 2023-02-01 2023-08-12 data/${p,,}_duka_m1.json; done   # once: the hours histdata's 2023 files lack
-for x in GBRIDXGBP:ukxgbp FRAIDXEUR:frxeur USATECHIDXUSD:nsxusd USA500IDXUSD:spxusd; do
-  node tools/fetch_duka_m1.js ${x%%:*} 2023-02-01 2023-08-12 data/${x##*:}_duka_m1.json; done   # once: the same hours on the indices
-node tools/fetch_tv.js --res 1,5,15,60,D --board ig     # IG's bars last, merged into data/tv
+for x in GBRIDXGBP:ukxgbp FRAIDXEUR:frxeur USATECHIDXUSD:nsxusd USA500IDXUSD:spxusd XAUUSD:xauusd; do
+  node tools/fetch_duka_m1.js ${x%%:*} 2023-02-01 2023-08-12 data/${x##*:}_duka_m1.json; done   # once: the same hours on the indices and gold
+node tools/fetch_duka_m1.js WHEAT.CMD/USX 2018-11-01 2024-07-06 data/wheat_m1.json    # once: Chicago Wheat, CBOT's future; Dukascopy's series ends on 5 Jul 2024
+node tools/fetch_tv.js --res 1,5,15,60,D --board ig     # IG's bars last, merged into data/tv (wheat's daily candles carry its ATR)
 node tools/active_hour.js                               # two to three minutes; data/hour_table.json and the ACTIVE literal in index.html
 node tools/active_hour.js print                         # the figures this section cites
 ```
@@ -1761,15 +1829,21 @@ node tools/active_hour.js print                         # the figures this secti
 `--dry` prints without writing, `--out <dir>` writes the table there and leaves the page alone, `--sym "EUR/USD,FTSE
 100"` runs some rows (with one of the two). It reads the range study's zips and files (§13.8), `data/us_events.json` and
 `data/release_days.json`; it stops where an instrument's history is missing, and names a fill file that is missing and
-reads the history without it. It names a chart that lacks a run of recent days the other charts read (this build: the
-2-minute chart, 16 Nov – 3 Dec 2026, on every row but Wall Street). The sample starts in 2019 and grows; it does not follow the board's 26 weeks.
+reads the history without it (Chicago Wheat has no history but `data/wheat_m1.json`, and stops without it). It names a
+chart that lacks a run of recent days the other charts read (this build: the 2-minute chart, 16 Nov – 3 Dec 2026, on
+every row but Wall Street and Chicago Wheat). The sample starts in 2019 and grows; it does not follow the board's 26
+weeks; Chicago Wheat's ends in July 2024, where Dukascopy's series does, until another source of CBOT's minutes is found.
 
 **The release lists need upkeep.** Outside the calendar feed's week the page knows a release only from its dates to
-come. On 15 Dec 2026 they run to December 2027 (the Fed's to its last decision of 2027, 17 November; the RBNZ's to
-February 2028, the ECB's and the RBA's to December 2028), but Canada's jobs only to June 2027 and its CPI to March
-2027, as far as Statistics Canada had published. The lists of the ten kinds that move a row were checked against the
-official calendars that day, every date to come and the past ones of all but payrolls and the Fed (from 2019 on the
-ECB, the Bank of England and the RBNZ, from 2013–14 on the rest): none was wrong. Add each year's dates as the banks
+come. On 16 Dec 2026 they run to December 2027 (the Fed's to its last decision of 2027, 17 November; the WASDE's to
+10 December; the RBNZ's to February 2028, the ECB's and the RBA's to December 2028), but Canada's jobs only to June
+2027 and its CPI to March 2027, as far as Statistics Canada had published. The lists of the ten kinds that moved a row
+on 15 Dec 2026 were checked against the official calendars that day, every date to come and the past ones of all but
+payrolls and the Fed (from 2019 on the ECB, the Bank of England and the RBNZ, from 2013–14 on the rest): none was
+wrong. The WASDE's, every report from 11 Jan 2013 and the 2027 dates, were checked on 16 Dec 2026 against USDA's
+archive, the reports' own pages and OCE's release data, twice: none was wrong. USDA is reviewing its noon release time
+(Federal Register 2026-25483, 15 Dec 2026, comments to 14 Jan 2027): if it moves, give the list's items from that day
+the new time (the tool reads a kind from the first day at its latest time). Add each year's dates as the banks
 and offices publish them (times and sources in the file's `notes`, the Fed's and the payrolls' in
 `data/us_events.json`); a list's dates count as history once they have passed, and the tool refuses one whose UK day is
 not its own.

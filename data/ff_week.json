@@ -1,7 +1,7 @@
 {
  "source": "forexfactory",
  "feed": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
- "fetchedAt": "2026-12-16T03:45:11.518Z",
+ "fetchedAt": "2026-12-16T18:57:25.302Z",
  "events": [
   {
    "title": "BusinessNZ Services Index",
@@ -672,7 +672,7 @@
    "country": "AUD",
    "date": "2026-12-16T19:30:00-05:00",
    "impact": "High",
-   "forecast": "23.0K",
+   "forecast": "21.5K",
    "previous": "-43.5K"
   },
   {
@@ -696,7 +696,7 @@
    "country": "EUR",
    "date": "2026-12-17T04:00:00-05:00",
    "impact": "Low",
-   "forecast": "90.7",
+   "forecast": "90.9",
    "previous": "90.6"
   },
   {

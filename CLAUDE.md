@@ -1899,9 +1899,10 @@ payrolls and the Fed (from 2019 on the ECB, the Bank of England and the RBNZ, fr
 wrong. The WASDE's, every report from 11 Jan 2013 and the 2027 dates, were checked on 16 Dec 2026 against USDA's
 archive, the reports' own pages and OCE's release data, twice: none was wrong. The Grain Stocks report's, the 42 from
 28 Mar 2013 and the three of 2027, were checked the same day against ESMIS, each report's own text, NASS's calendars
-and its briefings: none was moved, and every one came at noon. USDA is reviewing the noon release time and whether to
-move the March, June and September Grain Stocks reports to the WASDE's day of the following month (Federal Register
-2026-25483, 15 Dec 2026, comments to 14 Jan 2027; NASS's 2027 calendar still has them at the end of the month, at noon).
+and its briefings, twice: none was moved, every one came at noon, and NASS's corrections log records no late release.
+USDA is reviewing the noon release time and whether to move the March, June and September Grain Stocks reports to the
+WASDE's day of the following month (Federal Register 2026-25483, 15 Dec 2026, comments to 14 Jan 2027; NASS's 2027
+calendar still has them at the end of the month, at noon).
 If the time moves, give the list's items from that day the new time (the tool reads a kind from the first day at its
 latest time); if the reports move onto the WASDE's day, list them no more, as January's are not: two releases at one
 minute cannot be told apart, and the WASDE's days carry them. Add each year's dates as the banks and offices publish

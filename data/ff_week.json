@@ -1,7 +1,7 @@
 {
  "source": "forexfactory",
  "feed": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
- "fetchedAt": "2026-12-16T18:57:25.302Z",
+ "fetchedAt": "2026-12-17T15:06:31.075Z",
  "events": [
   {
    "title": "BusinessNZ Services Index",
@@ -786,14 +786,6 @@
    "impact": "Low",
    "forecast": "-0.1%",
    "previous": "0.3%"
-  },
-  {
-   "title": "NHPI m/m",
-   "country": "CAD",
-   "date": "2026-12-17T08:30:00-05:00",
-   "impact": "Low",
-   "forecast": "-0.1%",
-   "previous": "-0.2%"
   },
   {
    "title": "RMPI m/m",
